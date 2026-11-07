@@ -45,12 +45,13 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | Markets catalog / allowlist / watchlist / history chart | `backend/src/domain/{instruments,instrumentValuations,marketData,marketHistory,marketHistoryIo,marketUniverse,twelveDataClient,oanorGpwClient,stooqClient,yahooFinanceClient,yahooHistory,yahooGapSyncScheduler,watchlist,seedDemoMarkets}.ts`; routes `marketsRoutes.ts`; CLIs catalog/universe/quotes/history/yahoo/gaps/export/import; UI `MarketsPage`, `InstrumentDetailPage`; data `backend/data/market-universe/`, `backend/data/market-history/demo-eod.ndjson` |
 | Holdings / asset trades / MTM | `backend/src/domain/{holdings,lots,assetTrades,portfolioValuation,seedDemoAssetTrades}.ts`; routes `assetTradesRoutes.ts`; UI `BrokerageHoldingsPanel` on `AccountDetailPage`; clients `holdingsApi.ts` / `assetTradesApi.ts`. Spike notes: [holdings-market-architecture.md](../explanation/holdings-market-architecture.md) |
 | Corporate actions (splits) | Domain `corporateActions.ts`; routes `corporateActionsRoutes.ts`; UI on `BrokerageHoldingsPanel`; client `corporateActionsApi.ts`. How-to: [corporate-actions.md](../how-to/corporate-actions.md) |
+| Position transfers (brokerage) | Domain `positionTransfers.ts`; routes `positionTransfersRoutes.ts`; UI on `BrokerageHoldingsPanel`; client `positionTransfersApi.ts`. How-to: [position-transfers.md](../how-to/position-transfers.md) |
 | Treasury bonds (retail SP) | `backend/src/domain/{bondValuation,bondPositions}.ts`; routes `bondPositionsRoutes.ts`; UI `TreasuryBondsPanel` on `AccountDetailPage`; client `bondPositionsApi.ts`. How-to: [treasury-bonds.md](../how-to/treasury-bonds.md) |
 | Polish tax (PIT-38 + Belka) | Specs: [tax-pl.md](../explanation/tax-pl.md); domain `taxRuleset.ts` / `pit38.ts` / `taxLossCarryforward.ts` / `belka.ts` / `preSellSimulator.ts` / `taxSnapshot.ts`; routes `taxRoutes.ts`; UI `TaxPit38Page` `/tax/:year` + SELL estimate on `BrokerageHoldingsPanel`; client `taxApi.ts`. How-to: [tax-year-workflow.md](../how-to/tax-year-workflow.md) |
 | Router mount | `backend/src/routes/mountRouters.ts` |
 | HTTP helpers / errors | `backend/src/routes/httpSupport.ts`, `backend/src/lib/errors.ts` |
 | Route uid helper | `backend/src/routes/routeSupport.ts` |
-| Prisma schema | `backend/prisma/schema.prisma` (`User`, `Category`, `CategoryDescriptionRule`, `Tag`, `CashTransactionTag`, `Account`, `BondPosition`, `CashTransfer`, `CashTransaction`, `CsvImportPreset`, `ImportBatch`, `FxRateDaily`, `Instrument`, `InstrumentValuation`, `WatchlistItem`, `Holding`, `Lot`, `LotClose`, `AssetTrade`, `CorporateAction`, `TaxBelkaCategory`, `TaxLossCarryforward`, `TaxYearSnapshot`, `AppConfig`) |
+| Prisma schema | `backend/prisma/schema.prisma` (`User`, `Category`, `CategoryDescriptionRule`, `Tag`, `CashTransactionTag`, `Account`, `BondPosition`, `CashTransfer`, `CashTransaction`, `CsvImportPreset`, `ImportBatch`, `FxRateDaily`, `Instrument`, `InstrumentValuation`, `WatchlistItem`, `Holding`, `Lot`, `LotClose`, `AssetTrade`, `CorporateAction`, `PositionTransfer`, `TaxBelkaCategory`, `TaxLossCarryforward`, `TaxYearSnapshot`, `AppConfig`) |
 | Migrations | `backend/prisma/migrations/` |
 | Demo user seed | `backend/prisma/seed.ts`, `backend/src/domain/seedDemoPortfolio.ts`, `seedDemoFxRates.ts`, `seedDemoMarkets.ts`, `seedDemoAssetTrades.ts` |
 | Create user CLI | `backend/src/scripts/createUser.ts` |
@@ -63,7 +64,7 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | Currency state | `frontend/src/state/currency.tsx` |
 | Auth API client | `frontend/src/api/authApi.ts`, `frontend/src/api/client.ts` |
 | Accounts API client | `frontend/src/api/accountsApi.ts` |
-| Holdings / asset trades clients | `frontend/src/api/holdingsApi.ts`, `frontend/src/api/assetTradesApi.ts`, `frontend/src/api/corporateActionsApi.ts` |
+| Holdings / asset trades clients | `frontend/src/api/holdingsApi.ts`, `frontend/src/api/assetTradesApi.ts`, `frontend/src/api/corporateActionsApi.ts`, `frontend/src/api/positionTransfersApi.ts` |
 | Treasury bonds client | `frontend/src/api/bondPositionsApi.ts` |
 | Categories API client | `frontend/src/api/categoriesApi.ts` |
 | Description rules API client | `frontend/src/api/categoryDescriptionRulesApi.ts` |

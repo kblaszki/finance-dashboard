@@ -7,6 +7,7 @@ import {
   type AssetTradeSide,
   type CreateAssetTradeInput,
 } from "../../api/assetTradesApi";
+import { fetchAccounts, type Account } from "../../api/accountsApi";
 import {
   createCorporateAction,
   fetchCorporateActions,
@@ -17,6 +18,10 @@ import {
   type AccountHolding,
 } from "../../api/holdingsApi";
 import { searchInstruments, type Instrument } from "../../api/instrumentsApi";
+import {
+  createPositionTransfer,
+  fetchPositionTransfers,
+} from "../../api/positionTransfersApi";
 import {
   simulatePreSell,
   type PreSellSimulatorResult,
@@ -62,6 +67,14 @@ export function BrokerageHoldingsPanel(props: Props) {
   const [caEffectiveAt, setCaEffectiveAt] = useState(defaultOccurredAtValue);
   const [caNotes, setCaNotes] = useState("");
 
+  const [xferInstrumentId, setXferInstrumentId] = useState("");
+  const [xferToAccountId, setXferToAccountId] = useState("");
+  const [xferQuantity, setXferQuantity] = useState("");
+  const [xferEffectiveAt, setXferEffectiveAt] = useState(
+    defaultOccurredAtValue,
+  );
+  const [xferNotes, setXferNotes] = useState("");
+
   const loadHoldings = useCallback(() => fetchAccountHoldings(accountId), [
     accountId,
   ]);
@@ -94,10 +107,25 @@ export function BrokerageHoldingsPanel(props: Props) {
     reload: reloadCa,
   } = useAsyncData(loadCa);
 
+  const loadXfers = useCallback(
+    () => fetchPositionTransfers(accountId),
+    [accountId],
+  );
+  const {
+    data: xferRows,
+    error: xferError,
+    loading: xferLoading,
+    reload: reloadXfers,
+  } = useAsyncData(loadXfers);
+
+  const loadAccounts = useCallback(() => fetchAccounts(), []);
+  const { data: accountsData } = useAsyncData(loadAccounts);
+
   function reloadPanel() {
     reloadHoldings();
     reloadTrades();
     reloadCa();
+    reloadXfers();
   }
 
   useEffect(() => {
@@ -303,10 +331,64 @@ export function BrokerageHoldingsPanel(props: Props) {
     }
   }
 
+  async function handlePositionTransfer(event: FormEvent) {
+    event.preventDefault();
+    const instrumentId = Number(xferInstrumentId);
+    const toAccountId = Number(xferToAccountId);
+    const quantity = Number(xferQuantity);
+    if (!Number.isInteger(instrumentId) || instrumentId < 1) {
+      setFormError("Pick a holding instrument to transfer");
+      return;
+    }
+    if (!Number.isInteger(toAccountId) || toAccountId < 1) {
+      setFormError("Pick a destination brokerage account");
+      return;
+    }
+    if (!(quantity > 0)) {
+      setFormError("Quantity must be a positive number");
+      return;
+    }
+    let effectiveAtIso: string;
+    try {
+      effectiveAtIso = dateInputToIso(xferEffectiveAt);
+    } catch {
+      setFormError("Invalid transfer date");
+      return;
+    }
+    setBusy(true);
+    setFormError(null);
+    try {
+      await createPositionTransfer(accountId, {
+        toAccountId,
+        instrumentId,
+        quantity,
+        effectiveAt: effectiveAtIso,
+        notes: xferNotes.trim() ? xferNotes.trim() : null,
+      });
+      setXferQuantity("");
+      setXferNotes("");
+      reloadPanel();
+      onChanged();
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : "Position transfer failed",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const holdings: AccountHolding[] = holdingsData?.holdings ?? [];
   const holdingsValue = holdingsData?.holdingsValue ?? 0;
   const trades = tradesPage?.items ?? [];
   const corporateActions = caRows ?? [];
+  const positionTransfers = xferRows ?? [];
+  const peerBrokerages: Account[] = (accountsData ?? []).filter(
+    (a) =>
+      a.id !== accountId &&
+      String(a.accountType).toUpperCase() === "BROKERAGE" &&
+      a.currency === currency,
+  );
 
   return (
     <section className="card" aria-label="Holdings and trades">
@@ -630,6 +712,135 @@ export function BrokerageHoldingsPanel(props: Props) {
                       ? `${row.ratioNum}:${row.ratioDen}`
                       : "—"}
                   </td>
+                  <td>{row.notes ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h3 className="section-title">Position transfers</h3>
+      <p className="muted">
+        Move open quantity to another owned brokerage account with the same
+        currency. FIFO cost basis is preserved; no SELL and no cash movement.
+        Cannot undo.
+      </p>
+      <StatusBlock
+        loading={xferLoading && !xferRows}
+        error={xferError}
+        loadingMessage="Loading position transfers…"
+      />
+      <form
+        className="form-grid"
+        onSubmit={(e) => void handlePositionTransfer(e)}
+      >
+        <label>
+          Instrument
+          <select
+            className="field-control"
+            value={xferInstrumentId}
+            onChange={(e) => setXferInstrumentId(e.target.value)}
+            required
+          >
+            <option value="">Select holding…</option>
+            {holdings.map((h) => (
+              <option key={h.id} value={h.instrumentId}>
+                {h.symbol ?? h.instrumentId}
+                {h.name ? ` · ${h.name}` : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          To account
+          <select
+            className="field-control"
+            value={xferToAccountId}
+            onChange={(e) => setXferToAccountId(e.target.value)}
+            required
+          >
+            <option value="">Select brokerage…</option>
+            {peerBrokerages.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Quantity
+          <input
+            className="field-control"
+            type="number"
+            min={0}
+            step="any"
+            value={xferQuantity}
+            onChange={(e) => setXferQuantity(e.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Effective date
+          <input
+            className="field-control"
+            type="date"
+            value={xferEffectiveAt}
+            onChange={(e) => setXferEffectiveAt(e.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Notes
+          <input
+            className="field-control"
+            value={xferNotes}
+            onChange={(e) => setXferNotes(e.target.value)}
+          />
+        </label>
+        <div className="form-actions-row">
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={busy || peerBrokerages.length === 0}
+          >
+            Transfer position
+          </button>
+        </div>
+      </form>
+      {peerBrokerages.length === 0 ? (
+        <p className="muted">
+          Add another brokerage account in the same currency to transfer.
+        </p>
+      ) : null}
+      {positionTransfers.length === 0 ? (
+        <p className="muted">No position transfers yet.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Instrument</th>
+                <th className="num">Qty</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {positionTransfers.map((row) => (
+                <tr key={row.id}>
+                  <td>{formatOccurredAt(row.effectiveAt)}</td>
+                  <td className="col-text">
+                    {row.instrumentSymbol ?? row.instrumentId}
+                    {row.instrumentName ? (
+                      <div className="muted">{row.instrumentName}</div>
+                    ) : null}
+                  </td>
+                  <td className="num">{row.quantity}</td>
+                  <td>{row.fromAccountId}</td>
+                  <td>{row.toAccountId}</td>
                   <td>{row.notes ?? "—"}</td>
                 </tr>
               ))}

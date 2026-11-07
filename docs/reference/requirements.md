@@ -57,13 +57,14 @@ Hub: [docs/README.md](../README.md).
 | FR-050 | Pre-sell tax simulator | `POST /api/tax/pre-sell-simulator`; Estimate tax on `BrokerageHoldingsPanel` |
 | FR-027 | Belka lean (mapped INCOME) | `TaxBelkaCategory`; `belka` on PIT-38; `GET/PUT /api/tax/belka-categories`; `…/belka.csv` |
 | FR-040 | Stock splits (lean) | `CorporateAction`; `POST/GET …/corporate-actions`; scale open lots; merger/spinoff audit-only |
+| FR-041 | Position transfers | `PositionTransfer`; `POST/GET …/position-transfers`; FIFO cost preserve; BROKERAGE-only |
 
 ## Planned / not in this codebase
 
 | Area | Where to look |
 |------|----------------|
 | Password reset (MVP-003) | [mvp/features/auth/password-reset-api.md](../../mvp/features/auth/password-reset-api.md) |
-| Later Polish tax phases | [tax-pl.md](../explanation/tax-pl.md) — FR-041 transfers / Phase 5+ hub / wrappers; [mvp/features/tax/](../../mvp/features/tax/) |
+| Later Polish tax phases | [tax-pl.md](../explanation/tax-pl.md) — Phase 5 hub / crypto / rental / wrappers; [mvp/features/tax/](../../mvp/features/tax/) |
 | Portfolio page (FR-008), budgets, cross-currency trades, … | [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) |
 
 ### Tax phase map (product)
@@ -74,7 +75,8 @@ Hub: [docs/README.md](../README.md).
 | 1 | PIT-38 report + snapshot + CSV + IKE/IKZE exclude | FR-022, FR-023, MVP-060 lite, FR-048 lite |
 | 2 | *(shipped)* Carryforward, pre-sell sim, detail polish | FR-042, FR-050, FR-023 polish |
 | 3 | *(shipped)* Belka lean from mapped INCOME cash | FR-027 |
-| 4 | *(shipped lean)* Stock splits + CA audit; FR-041 deferred | FR-040 |
+| 4 | *(shipped lean)* Stock splits + CA audit | FR-040 |
+| 4b | *(shipped)* Position transfers between BROKERAGE | FR-041 |
 | 4 | Splits / position transfers | FR-040, FR-041 |
 | 5 | Hub, crypto, rental, PIT/ZG, derivatives notice | FR-045, FR-046, FR-043, FR-026, FR-028, FR-025 |
 | 6 | Wrapper withdrawals + full snapshot UX | MVP-060 full, FR-048 full |

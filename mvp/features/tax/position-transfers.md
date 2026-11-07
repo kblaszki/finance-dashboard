@@ -1,9 +1,9 @@
 ---
 id: FR-041
-status: planned
+status: done
 domain: tax
 title: Position transfers between brokerages
-phase: 4
+phase: 4b
 ---
 
 # Position transfers between brokerages
@@ -16,14 +16,15 @@ Non-taxable move of open qty between owned `BROKERAGE` accounts preserving FIFO 
 
 | Kind | Location |
 |------|----------|
-| API | `POST /api/tax/position-transfers` (or holdings route) |
-| How-to | `docs/how-to/position-transfers.md` (Phase 4) |
+| API | `GET/POST /api/accounts/:accountId/position-transfers` |
+| UI | `BrokerageHoldingsPanel` on `/accounts/:id` |
+| How-to | `docs/how-to/position-transfers.md` |
 
 ## Acceptance
 
-- [ ] Open lots reassigned/cloned with same unitCost/openedAt semantics
-- [ ] No PIT-38 sell row created for the transfer itself
+- [x] Open lots reassigned/cloned with same unitCost/openedAt semantics
+- [x] No PIT-38 sell row created for the transfer itself
 
 ## Implementation notes
 
-- Docs: [fifo-cost-basis.md](../../../docs/explanation/fifo-cost-basis.md)
+- Docs: [fifo-cost-basis.md](../../../docs/explanation/fifo-cost-basis.md), [tax-pl.md](../../../docs/explanation/tax-pl.md) (`POS-XFER-*`)

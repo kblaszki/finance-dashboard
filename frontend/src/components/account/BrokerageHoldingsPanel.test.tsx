@@ -21,6 +21,15 @@ vi.mock("../../api/corporateActionsApi", () => ({
   createCorporateAction: vi.fn(),
 }));
 
+vi.mock("../../api/positionTransfersApi", () => ({
+  fetchPositionTransfers: vi.fn(),
+  createPositionTransfer: vi.fn(),
+}));
+
+vi.mock("../../api/accountsApi", () => ({
+  fetchAccounts: vi.fn(),
+}));
+
 vi.mock("../../api/taxApi", () => ({
   simulatePreSell: vi.fn(),
 }));
@@ -28,12 +37,16 @@ vi.mock("../../api/taxApi", () => ({
 import { fetchAccountHoldings } from "../../api/holdingsApi";
 import { createAssetTrade, fetchAssetTrades } from "../../api/assetTradesApi";
 import { fetchCorporateActions } from "../../api/corporateActionsApi";
+import { fetchPositionTransfers } from "../../api/positionTransfersApi";
+import { fetchAccounts } from "../../api/accountsApi";
 import { dateInputToIso } from "./occurredAt";
 
 describe("BrokerageHoldingsPanel", () => {
   beforeEach(() => {
     cleanup();
     vi.mocked(fetchCorporateActions).mockResolvedValue([]);
+    vi.mocked(fetchPositionTransfers).mockResolvedValue([]);
+    vi.mocked(fetchAccounts).mockResolvedValue([]);
     vi.mocked(fetchAccountHoldings).mockResolvedValue({
       accountId: 1,
       currency: "USD",

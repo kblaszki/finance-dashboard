@@ -49,6 +49,10 @@ import {
   createCorporateAction,
 } from './corporateActionsApi'
 import {
+  fetchPositionTransfers,
+  createPositionTransfer,
+} from './positionTransfersApi'
+import {
   fetchPit38Report,
   freezePit38Report,
   downloadPit38Csv,
@@ -641,6 +645,23 @@ describe('API modules', () => {
     expect(apiClient.post).toHaveBeenCalledWith(
       '/api/accounts/3/corporate-actions',
       expect.objectContaining({ kind: 'SPLIT', ratioNum: 2 }),
+    )
+  })
+
+  it('positionTransfersApi calls account position-transfers endpoints', async () => {
+    await fetchPositionTransfers(3)
+    expect(apiClient.get).toHaveBeenCalledWith(
+      '/api/accounts/3/position-transfers',
+    )
+
+    await createPositionTransfer(3, {
+      toAccountId: 5,
+      instrumentId: 7,
+      quantity: 2,
+    })
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/accounts/3/position-transfers',
+      expect.objectContaining({ toAccountId: 5, instrumentId: 7, quantity: 2 }),
     )
   })
 

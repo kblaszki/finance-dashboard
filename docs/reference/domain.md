@@ -120,6 +120,24 @@ Stock split or audit-only merger/spinoff (FR-040). Does not create PIT-38 sells.
 
 Domain: `corporateActions.ts`. How-to: [corporate-actions.md](../how-to/corporate-actions.md).
 
+## PositionTransfer
+
+Non-taxable move of open quantity between owned `BROKERAGE` accounts (FR-041). No `AssetTrade` / cash legs.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User (`onDelete: Cascade`) |
+| fromAccountId | Int | FK → Account (`onDelete: Restrict`) |
+| toAccountId | Int | FK → Account (`onDelete: Restrict`) |
+| instrumentId | Int | FK → Instrument (`onDelete: Restrict`) |
+| quantity | Decimal | Moved open qty |
+| effectiveAt | DateTime | Transfer date |
+| notes | String? | Optional |
+| createdAt | DateTime | |
+
+Domain: `positionTransfers.ts`. How-to: [position-transfers.md](../how-to/position-transfers.md).
+
 ## TaxBelkaCategory
 
 User-mapped INCOME category that feeds the Belka tax-year section (FR-027 lean).

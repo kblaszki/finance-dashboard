@@ -13,6 +13,7 @@ related_code:
   - backend/src/domain/taxLossCarryforward.ts
   - backend/src/domain/belka.ts
   - backend/src/domain/corporateActions.ts
+  - backend/src/domain/positionTransfers.ts
   - backend/src/domain/preSellSimulator.ts
   - backend/src/domain/taxSnapshot.ts
   - backend/src/domain/lots.ts
@@ -69,6 +70,8 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `SPLIT-LOT-SCALE` | Stock split: open lot `quantityOpen` × ratio, `unitCost` ÷ ratio; Σ(qty×cost) preserved; no realization | Non-taxable cost-basis reorganization | `corporateActions.ts` | Phase 4+ |
 | `CA-AUDIT-ONLY` | Merger/spinoff Phase 4 = audit row only (no lot mutation) | Avoid silent wrong P&L | `corporateActions.ts` | Phase 4+ |
 | `CA-NO-PIT38-SELL` | Corporate action never creates a taxable SELL | Distinct from disposal | `corporateActions.ts` | Phase 4+ |
+| `POS-XFER-NO-SELL` | Inter-brokerage move of open qty is non-taxable; no PIT-38 sell row | Non-disposal transfer of cost basis | `positionTransfers.ts` | Phase 4b+ |
+| `POS-XFER-FIFO-COST` | Destination lots inherit FIFO slice `unitCost`, `openedAt`, commission share | Preserve acquisition cost | `positionTransfers.ts` | Phase 4b+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
 **Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze).
@@ -83,7 +86,8 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 |-------|---------------|----------|
 | 2 | *(shipped)* Loss carryforward ≤50%/year, 5-year window; settlementDate FX; pre-sell sim; sell-row polish | FR-042, FR-050, FR-023 polish |
 | 3 | *(shipped)* Belka lean from mapped INCOME cash (not bond card estimate; not FR-033) | FR-027 |
-| 4 | *(shipped lean)* Stock splits + merger/spinoff audit; **FR-041 position transfers deferred** | FR-040 |
+| 4 | *(shipped lean)* Stock splits + merger/spinoff audit | FR-040 |
+| 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
 | 5 | Overview, calendar, crypto, rental, PIT/ZG, derivatives notice | FR-045–046, FR-043, FR-026, FR-028, FR-025 |
 | 6 | Wrapper withdrawals/contributions; full snapshot correction UX | MVP-060, FR-048 |
 

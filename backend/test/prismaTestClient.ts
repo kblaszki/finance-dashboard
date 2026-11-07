@@ -58,6 +58,7 @@ export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.holding.deleteMany();
   await prisma.assetTrade.deleteMany();
   await prisma.corporateAction.deleteMany();
+  await prisma.positionTransfer.deleteMany();
   await prisma.bondPosition.deleteMany();
   await prisma.taxYearSnapshot.deleteMany();
   await prisma.taxLossCarryforward.deleteMany();

@@ -29,6 +29,7 @@ model User {
   taxLossCarryforwards TaxLossCarryforward[]
   taxBelkaCategories TaxBelkaCategory[]
   corporateActions CorporateAction[]
+  positionTransfers PositionTransfer[]
 }
 
 model Category {
@@ -98,6 +99,8 @@ model Account {
   assetTrades     AssetTrade[]
   bondPositions   BondPosition[]
   corporateActions CorporateAction[]
+  positionTransfersFrom PositionTransfer[] @relation("PositionTransferFrom")
+  positionTransfersTo   PositionTransfer[] @relation("PositionTransferTo")
 
   @@unique([userId, name])
   @@index([userId, accountType])
@@ -290,6 +293,7 @@ model Instrument {
   holdings       Holding[]
   assetTrades    AssetTrade[]
   corporateActions CorporateAction[]
+  positionTransfers PositionTransfer[]
 
   @@unique([provider, providerSymbol])
   @@index([symbol])
@@ -434,6 +438,28 @@ model CorporateAction {
   instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
 
   @@index([accountId, effectiveAt])
+  @@index([userId])
+  @@index([instrumentId])
+}
+
+/// Non-taxable move of open qty between owned BROKERAGE accounts (FR-041).
+model PositionTransfer {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  fromAccountId Int
+  toAccountId   Int
+  instrumentId  Int
+  quantity      Decimal
+  effectiveAt   DateTime
+  notes         String?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromAccount   Account  @relation("PositionTransferFrom", fields: [fromAccountId], references: [id], onDelete: Restrict)
+  toAccount     Account  @relation("PositionTransferTo", fields: [toAccountId], references: [id], onDelete: Restrict)
+  instrument    Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@index([fromAccountId, effectiveAt])
+  @@index([toAccountId, effectiveAt])
   @@index([userId])
   @@index([instrumentId])
 }
