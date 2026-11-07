@@ -94,13 +94,26 @@ Frozen filing-grade tax report for one user/year/report type.
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
 | reportType | String | e.g. `pit38` |
-| rulesetVersion | String | e.g. `pl-tax-2025.2` |
+| rulesetVersion | String | e.g. `pl-tax-2025.3` |
 | inputsHash | String | SHA-256 of in-scope brokerage SELL ids + `updatedAt` |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |
 | createdAt / updatedAt | DateTime | |
 
 Unique `[userId, taxYear, reportType]`. Domain: `taxSnapshot.ts`, `pit38.ts`. Explanation: [tax-pl.md](../explanation/tax-pl.md).
+
+## TaxBelkaCategory
+
+User-mapped INCOME category that feeds the Belka tax-year section (FR-027 lean).
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User (`onDelete: Cascade`) |
+| categoryId | Int | FK → Category (`onDelete: Cascade`); must be owned `INCOME` |
+| createdAt | DateTime | |
+
+Unique `[userId, categoryId]`. Domain: `belka.ts`. How-to: [tax-year-workflow.md](../how-to/tax-year-workflow.md).
 
 ## TaxLossCarryforward
 

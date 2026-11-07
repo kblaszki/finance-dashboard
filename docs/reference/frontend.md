@@ -40,7 +40,7 @@ Hub: [docs/README.md](../README.md).
 | `/markets` | Protected | Under `WealthLayout`. `MarketsPage` — allowlist search + catalog “Add to markets” + watchlist; clients `instrumentsApi` / `watchlistApi`; seed via `market:seed-universe` |
 | `/markets/:instrumentId` | Protected | Under `WealthLayout`. `InstrumentDetailPage` — EOD close chart (`fetchInstrumentHistory`); range 3/6/12 months or calendar-year pager (‹ ›); linked from watchlist symbols |
 | `/tax` | Protected | Redirects to `/tax/{Europe/Warsaw year}` |
-| `/tax/:year` | Protected | Under `WealthLayout`. `TaxPit38Page` — live/frozen PIT-38 report (sell detail + carryforward CRUD), freeze, CSV; client `taxApi.ts`. Pre-sell estimate on `BrokerageHoldingsPanel` (SELL) |
+| `/tax/:year` | Protected | Under `WealthLayout`. `TaxPit38Page` — PIT-38 + Belka section + Belka category mapper + carryforward CRUD, freeze, CSVs; client `taxApi.ts`. Pre-sell estimate on `BrokerageHoldingsPanel` (SELL) |
 | `/organize` | Protected | Redirect → `/organize/categories` |
 | `/organize/categories` | Protected | Under `OrganizeLayout` (Categories \| Tags). `CategoriesPage` (Income / Expense / Transfers sections; optional `?ledgerType=INCOME\|EXPENSE\|TRANSFER` scrolls/focuses that section; CSV Download/Upload merge import — preview summary then Confirm; create/row UI in `components/categories/{CategoryCreateRow,CategoryRow}`; sortable Name column; double-click Name/Parent + Enter to PATCH, Escape or blur cancels; delete; section fixes `ledgerType`; **Description rules** via `DescriptionRulesPanel`) |
 | `/organize/tags` | Protected | Under `OrganizeLayout`. `TagsPage` (flat Name + Actions table; sortable Name; inline create; double-click name + Enter to rename; delete with confirm) |
@@ -89,7 +89,7 @@ Production Docker serves `frontend/dist` from Express (`STATIC_DIR`); deep links
 | `frontend/src/api/accountsApi.ts` | list/create/get/patch/delete accounts; `fetchAccountBalanceHistory`; `ACCOUNT_TYPES` / `supportsAssetTrades`; `ACCOUNT_CURRENCIES` (`PLN`\|`EUR`\|`USD`); equity fields `holdingsValue` / `totalEquity` |
 | `frontend/src/api/holdingsApi.ts` | `fetchAccountHoldings` → `/api/accounts/:id/holdings` (includes `costBasis` / `averageCost` / `unrealizedPnl`) |
 | `frontend/src/api/bondPositionsApi.ts` | `fetchBondPositions` / create / patch / delete → `/api/accounts/:id/bond-positions` |
-| `frontend/src/api/taxApi.ts` | PIT-38 + loss-carryforward CRUD + `simulatePreSell` → `/api/tax/*` |
+| `frontend/src/api/taxApi.ts` | PIT-38 + Belka categories/CSV + loss-carryforward CRUD + `simulatePreSell` → `/api/tax/*` |
 | `frontend/src/api/assetTradesApi.ts` | `fetchAssetTrades`, `createAssetTrade`, `deleteAssetTrade` → `/api/accounts/:id/asset-trades` |
 | `frontend/src/api/categoriesApi.ts` | list/create/patch/delete + CSV export/preview/import → `/api/categories` (`exportCategoriesCsv`, `previewCategoriesImport`, `importCategoriesCsv`); `CategoryLedgerType` includes `TRANSFER`; `flattenCategoryTree` |
 | `frontend/src/api/categoryDescriptionRulesApi.ts` | CRUD → `/api/category-description-rules` |

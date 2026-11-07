@@ -160,9 +160,12 @@ Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calend
 
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
-| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `stale`, `frozenAt`. Frozen without snapshot → `404`. |
-| POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report |
+| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `belka` (base/taxDue/rows/exclusions/categoryIds), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
+| POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report (includes Belka) |
 | GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |
+| GET | `/api/tax/:year/belka.csv` | Bearer | CSV of Belka income rows; query `mode` as above |
+| GET | `/api/tax/belka-categories` | Bearer | Mapped INCOME categories `{ categoryId, name, ledgerType }[]` |
+| PUT | `/api/tax/belka-categories` | Bearer | Body `{ categoryIds: number[] }` replace-all; owned INCOME only. 200 |
 | GET | `/api/tax/loss-carryforwards` | Bearer | List own `TaxLossCarryforward` rows |
 | POST | `/api/tax/loss-carryforwards` | Bearer | Body: `originYear`, `originalAmountPln`, optional `remainingAmountPln`, `notes`. One row per `(userId, originYear)` → `409` on duplicate. 201 |
 | PATCH | `/api/tax/loss-carryforwards/:id` | Bearer | Update `originalAmountPln` / `remainingAmountPln` / `notes`. Owned only. 200 |

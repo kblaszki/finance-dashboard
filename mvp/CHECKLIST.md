@@ -15,7 +15,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 | done | stub | planned | in_progress | total |
 |------|------|---------|-------------|-------|
-| 32 | 0 | 42 | 0 | 74 |
+| 33 | 0 | 41 | 0 | 74 |
 
 ## Master table
 
@@ -76,7 +76,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-023 | Tax report sell-row and instrument detail | done | [features/tax/tax-report-detail-rows.md](features/tax/tax-report-detail-rows.md) | Tax report tables |
 | FR-025 | Derivatives notice on tax report | planned | [features/tax/derivatives-notice.md](features/tax/derivatives-notice.md) | Tax report section |
 | FR-026 | Rental PIT-36 helper section | planned | [features/tax/rental-pit36-helper.md](features/tax/rental-pit36-helper.md) | Tax report |
-| FR-027 | Belka on interest and coupons | planned | [features/tax/belka-interest.md](features/tax/belka-interest.md) | Tax report |
+| FR-027 | Belka on interest and coupons | done | [features/tax/belka-interest.md](features/tax/belka-interest.md) | /tax/:year Belka section |
 | FR-028 | PIT/ZG foreign income helper | planned | [features/tax/pit-zg-helper.md](features/tax/pit-zg-helper.md) | Tax report |
 | MVP-060 | IKE/IKZE/PPK tax wrappers | planned | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | PIT-38 exclusions (Phase 1 lite); settings later |
 | FR-040 | Corporate actions and stock splits | planned | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | Tax settings / holding split |
@@ -186,7 +186,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **done** [FR-023 Tax report sell-row and instrument detail](features/tax/tax-report-detail-rows.md)
 - **planned** [FR-025 Derivatives notice on tax report](features/tax/derivatives-notice.md)
 - **planned** [FR-026 Rental PIT-36 helper section](features/tax/rental-pit36-helper.md)
-- **planned** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)
+- **done** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)
 - **planned** [FR-028 PIT/ZG foreign income helper](features/tax/pit-zg-helper.md)
 - **planned** [MVP-060 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
 - **planned** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)
