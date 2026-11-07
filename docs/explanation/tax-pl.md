@@ -84,7 +84,13 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 
 **Belka lean:** user maps INCOME categories via `TaxBelkaCategory`; report embeds `belka` on PIT-38 JSON + `GET …/belka.csv`. FR-033 IncomeEvent / coupon calendar remains out of scope. Banks often withhold — helper estimate only.
 
-**PIT/ZG lean:** optional `sourceCountry` on INCOME cash; `buildPitZgSection` + overview/`GET …/pit-zg` + CSV. Freeze remains PIT-38/Belka-only in v1.
+**PIT/ZG lean:** optional `sourceCountry` on INCOME cash; `buildPitZgSection` + overview/`GET …/pit-zg` + CSV/freeze (`reportType=pit_zg`).
+
+**Crypto PIT lean:** CRYPTO-account FIFO sells; `buildCryptoPitSection` + overview/`GET …/crypto-pit` + CSV/freeze (`reportType=crypto_pit`). Separate from PIT-38.
+
+**Rental helper lean:** REAL_ESTATE cash income/expense + optional `rentalTaxMethod`; overview/`GET …/rental` + CSV (live only).
+
+**Multi-report freeze:** PIT-38/Belka, PIT/ZG, and crypto each freeze independently. Overview `mode=frozen` fails closed when any of those three snapshots is missing (no silent live fallback).
 
 ## Phase roadmap (rule extensions)
 
@@ -94,9 +100,9 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | 3 | *(shipped)* Belka lean from mapped INCOME cash (not bond card estimate; not FR-033) | FR-027 |
 | 4 | *(shipped lean)* Stock splits + merger/spinoff audit | FR-040 |
 | 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
-| 5 lean | *(shipped)* Overview + checklist + derivatives notice + PIT/ZG lean (`sourceCountry`); crypto/rental placeholders | FR-046, FR-045, FR-025, FR-028 |
+| 5 lean | *(shipped)* Overview + checklist + derivatives + PIT/ZG + crypto PIT + rental helper + wrapper events lite | FR-046, FR-045, FR-025, FR-028, FR-043, FR-026, MVP-060 lite |
 | 5 full | Property sales / richer rental still planned | FR-030, FR-044 |
-| 6 | Wrapper events lite *(shipped)*; FR-048 overview/calendar UX *(shipped lite)*; PPK/limits still planned | MVP-060, FR-048 |
+| 6 | Wrapper withdrawal tax + PPK/limits still planned; FR-048 overview/calendar UX *(shipped lite)* | MVP-060 full, FR-048 |
 
 ## Related
 

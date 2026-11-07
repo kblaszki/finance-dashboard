@@ -39,16 +39,17 @@ related_code:
 ## Steps
 
 1. Open `/tax` → redirects to `/tax/{year}/overview` (current Europe/Warsaw calendar year). Tabs: **Overview** · **PIT-38** · **Calendar**.
-2. On **Overview**, scan PIT-38 / Belka / **PIT/ZG** summaries, any **derivatives notice**, and placeholders for crypto / rental.
+2. On **Overview**, scan PIT-38 / Belka / **PIT/ZG** / **crypto** / **rental** cards, wrapper contribution/withdrawal totals, and any **derivatives notice**.
 3. Open **PIT-38** (`/tax/:year`). Review **live** sell rows (settlement, proceeds/cost PLN, FX as-of, lot closes), totals, tax due (19%), carryforward applications, and **exclusions** (IKE/IKZE sells).
 4. Under **Belka categories**, check the INCOME categories that are interest/coupon income (demo maps “Interest credit”). Save; the **Belka** section lists matching cash rows and a 19% estimate (IKE/IKZE excluded). Distinct from treasury bond card liquidation Belka.
-5. For foreign dividends/interest, set **country** on INCOME ledger rows (account detail). Overview PIT/ZG groups non-`PL` countries in PLN; rows without a country count as unassigned (fail-soft). Download **PIT/ZG CSV** from overview (live only — not part of freeze).
-6. Maintain **Loss carryforward** on the PIT-38 page: one row per origin year (`original` + `remaining`). The report applies oldest-first within the 5-year window and ≤50% of original per origin year — it does **not** rewrite remaining; edit remaining yourself after filing.
-7. If FX mids are missing for a non-PLN as-of day (`settlementDate` when set, else trade/cash day), the API fails closed — sync FX and reload.
-8. **Freeze** when the year is ready for archive (overview or PIT-38 page): stores `TaxYearSnapshot` with `rulesetVersion` (`pl-tax-{YYYY}.11`) + inputs hash (includes Belka cash; remaining CF balances unchanged). Freeze remains PIT-38/Belka-only.
-9. After freeze, **Download CSV** (PIT-38 sells) and **Download Belka CSV**; if you edit trades or Belka-mapped income later, overview / PIT-38 / calendar show a **stale** correction banner — re-freeze after review.
-10. Use **Calendar** (`/tax/calendar`) for the filing checklist — see [tax-calendar.md](tax-calendar.md).
-11. Use live mode to recompute anytime; frozen mode returns the snapshot payload until replaced.
+5. For foreign dividends/interest, set **country** on INCOME ledger rows (account detail). Overview PIT/ZG groups non-`PL` countries in PLN; rows without a country count as unassigned (fail-soft). Freeze **PIT/ZG** from overview when ready; download CSV in live or frozen mode.
+6. Review **crypto** sells on CRYPTO accounts (separate scale from PIT-38). Freeze crypto PIT from overview; download CSV when needed. Review **rental** REAL_ESTATE cash helper (live only).
+7. Maintain **Loss carryforward** on the PIT-38 page: one row per origin year (`original` + `remaining`). The report applies oldest-first within the 5-year window and ≤50% of original per origin year — it does **not** rewrite remaining; edit remaining yourself after filing.
+8. If FX mids are missing for a non-PLN as-of day (`settlementDate` when set, else trade/cash day), the API fails closed — sync FX and reload.
+9. **Freeze** when each report is ready: PIT-38/Belka (`POST …/pit38/freeze`), PIT/ZG, and crypto PIT are independent `TaxYearSnapshot` rows (`rulesetVersion` `pl-tax-{YYYY}.11`). Overview **frozen** mode requires all three — missing any → `404` (fail closed).
+10. After freeze, download CSVs; if you edit underlying inputs later, overview / PIT-38 / calendar show a **stale** correction banner — re-freeze after review.
+11. Use **Calendar** (`/tax/calendar`) for the filing checklist — see [tax-calendar.md](tax-calendar.md).
+12. Use live mode to recompute anytime; frozen mode returns snapshot payloads until replaced.
 
 ## Pre-sell estimate
 

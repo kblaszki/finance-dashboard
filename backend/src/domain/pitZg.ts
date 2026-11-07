@@ -7,38 +7,22 @@ import {
   formatYmdUtc,
   type GetMidFn,
   isFxNbpCurrency,
-  utcDateFromYmd,
 } from "./fx";
 import { minorToMajor } from "./money";
+import {
+  taxYearBoundsWarsaw,
+  taxYearOccurredAtWindow,
+  warsawYmd,
+  ymdMinusOneCalendarDay,
+} from "./taxCalendar";
 import { resolveTaxRuleset } from "./taxRuleset";
 
 type Db = PrismaClient;
 
-const WARSAW_TZ = "Europe/Warsaw";
 const WRAPPER_TYPES = new Set(["IKE", "IKZE"]);
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
-}
-
-function warsawYmd(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: WARSAW_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
-}
-
-function taxYearBounds(taxYear: number): { startYmd: string; endYmd: string } {
-  return { startYmd: `${taxYear}-01-01`, endYmd: `${taxYear}-12-31` };
-}
-
-function ymdMinusOneCalendarDay(ymd: string): Date {
-  const base = utcDateFromYmd(ymd);
-  const prev = new Date(base);
-  prev.setUTCDate(prev.getUTCDate() - 1);
-  return prev;
 }
 
 export type PitZgRateUsed = {
@@ -124,7 +108,8 @@ export async function buildPitZgSection(input: {
   frozenAt?: Date | null;
 }): Promise<PitZgSection> {
   const ruleset = resolveTaxRuleset(input.taxYear);
-  const { startYmd, endYmd } = taxYearBounds(input.taxYear);
+  const { startYmd, endYmd } = taxYearBoundsWarsaw(input.taxYear);
+  const occurredWindow = taxYearOccurredAtWindow(input.taxYear);
 
   const txs = await input.db.cashTransaction.findMany({
     where: {
@@ -132,6 +117,7 @@ export async function buildPitZgSection(input: {
       transferId: null,
       assetTradeId: null,
       account: { userId: input.userId },
+      occurredAt: occurredWindow,
     },
     include: {
       account: {
@@ -227,13 +213,15 @@ export async function hashPitZgInputs(
   userId: number,
   taxYear: number,
 ): Promise<string> {
-  const { startYmd, endYmd } = taxYearBounds(taxYear);
+  const { startYmd, endYmd } = taxYearBoundsWarsaw(taxYear);
+  const occurredWindow = taxYearOccurredAtWindow(taxYear);
   const txs = await db.cashTransaction.findMany({
     where: {
       type: "INCOME",
       transferId: null,
       assetTradeId: null,
       account: { userId },
+      occurredAt: occurredWindow,
     },
     select: {
       id: true,

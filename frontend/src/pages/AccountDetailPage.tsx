@@ -327,6 +327,7 @@ export function AccountDetailPage() {
           <BrokerageHoldingsPanel
             accountId={accountId}
             currency={account.currency}
+            accountType={account.accountType}
             onChanged={() => void refresh()}
           />
         </div>

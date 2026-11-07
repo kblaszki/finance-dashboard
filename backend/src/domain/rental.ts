@@ -6,33 +6,16 @@ import {
   formatYmdUtc,
   type GetMidFn,
   isFxNbpCurrency,
-  utcDateFromYmd,
 } from "./fx";
 import { minorToMajor } from "./money";
+import {
+  taxYearBoundsWarsaw,
+  taxYearOccurredAtWindow,
+  warsawYmd,
+  ymdMinusOneCalendarDay,
+} from "./taxCalendar";
 
 type Db = PrismaClient;
-
-const WARSAW_TZ = "Europe/Warsaw";
-
-function warsawYmd(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: WARSAW_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
-}
-
-function taxYearBounds(taxYear: number): { startYmd: string; endYmd: string } {
-  return { startYmd: `${taxYear}-01-01`, endYmd: `${taxYear}-12-31` };
-}
-
-function ymdMinusOneCalendarDay(ymd: string): Date {
-  const base = utcDateFromYmd(ymd);
-  const prev = new Date(base);
-  prev.setUTCDate(prev.getUTCDate() - 1);
-  return prev;
-}
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -109,7 +92,8 @@ export async function buildRentalSection(input: {
   taxYear: number;
   getMid: GetMidFn;
 }): Promise<RentalSection> {
-  const { startYmd, endYmd } = taxYearBounds(input.taxYear);
+  const { startYmd, endYmd } = taxYearBoundsWarsaw(input.taxYear);
+  const occurredWindow = taxYearOccurredAtWindow(input.taxYear);
   const accounts = await input.db.account.findMany({
     where: { userId: input.userId, accountType: "REAL_ESTATE" },
     select: {
@@ -133,6 +117,7 @@ export async function buildRentalSection(input: {
         transferId: null,
         assetTradeId: null,
         type: { in: ["INCOME", "EXPENSE"] },
+        occurredAt: occurredWindow,
       },
       orderBy: [{ occurredAt: "asc" }, { id: "asc" }],
     });

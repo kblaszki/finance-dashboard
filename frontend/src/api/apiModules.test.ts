@@ -605,6 +605,8 @@ describe('API modules', () => {
 
   it('supportsAssetTrades and supportsTreasuryBonds gate account types', () => {
     expect(supportsAssetTrades('BROKERAGE')).toBe(true)
+    expect(supportsAssetTrades('CRYPTO')).toBe(true)
+    expect(supportsAssetTrades('IKE')).toBe(true)
     expect(supportsAssetTrades('BANK')).toBe(false)
     expect(supportsTreasuryBonds('TREASURY_BONDS')).toBe(true)
     expect(supportsTreasuryBonds('BROKERAGE')).toBe(false)

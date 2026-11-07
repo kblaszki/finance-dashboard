@@ -6,6 +6,7 @@ import type { PrismaClient } from "@prisma/client";
 import { utcDateFromYmd } from "../src/domain/fx";
 import {
   createUserAndToken as createUserAndTokenHarness,
+  registerAndLogin as registerAndLoginHarness,
   resetHttpSuite,
   startHttpSuite,
   stopHttpSuite,
@@ -158,6 +159,20 @@ test("loss carryforward CRUD applies into PIT-38 taxable gain", async () => {
     .delete(`/api/tax/loss-carryforwards/${created.body.id}`)
     .set("Authorization", `Bearer ${token}`);
   assert.equal(del.status, 204);
+});
+
+test("duplicate loss carryforward originYear returns 409", async () => {
+  const { token } = await createUserAndTokenHarness(suite);
+  const first = await request(app)
+    .post("/api/tax/loss-carryforwards")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ originYear: 2023, originalAmountPln: 50 });
+  assert.equal(first.status, 201);
+  const dup = await request(app)
+    .post("/api/tax/loss-carryforwards")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ originYear: 2023, originalAmountPln: 10 });
+  assert.equal(dup.status, 409, dup.text);
 });
 
 test("pre-sell simulator dry-runs FIFO without writing trades", async () => {
@@ -368,6 +383,41 @@ test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () 
   assert.equal(res.body.wrappers.contributionCount, 0);
   assert.ok(Array.isArray(res.body.placeholders));
   assert.equal(res.body.placeholders.length, 0);
+});
+
+test("GET tax overview mode=frozen fails closed without PIT/ZG freeze", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  await seedBrokerSell(userId, "BROKERAGE");
+
+  const freezePit38 = await request(app)
+    .post("/api/tax/2025/pit38/freeze")
+    .set("Authorization", `Bearer ${token}`)
+    .send({});
+  assert.equal(freezePit38.status, 201);
+
+  const missing = await request(app)
+    .get("/api/tax/2025/overview?mode=frozen")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(missing.status, 404, missing.text);
+
+  const freezeZg = await request(app)
+    .post("/api/tax/2025/pit-zg/freeze")
+    .set("Authorization", `Bearer ${token}`)
+    .send({});
+  assert.equal(freezeZg.status, 201);
+  const freezeCrypto = await request(app)
+    .post("/api/tax/2025/crypto-pit/freeze")
+    .set("Authorization", `Bearer ${token}`)
+    .send({});
+  assert.equal(freezeCrypto.status, 201);
+
+  const ok = await request(app)
+    .get("/api/tax/2025/overview?mode=frozen")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(ok.status, 200, ok.text);
+  assert.equal(ok.body.mode, "frozen");
+  assert.equal(ok.body.pitZg.frozenAt != null, true);
+  assert.equal(ok.body.cryptoPit.frozenAt != null, true);
 });
 
 test("wrapper events CRUD and overview year summary", async () => {
@@ -775,4 +825,93 @@ test("tax checklist lists defaults and toggles done", async () => {
     .set("Authorization", `Bearer ${token}`)
     .send({ done: true });
   assert.equal(bad.status, 400);
+});
+
+test("tax mutators return 404 for foreign-user resources (IDOR)", async () => {
+  const owner = await createUserAndTokenHarness(suite);
+  const foreignToken = await registerAndLoginHarness(
+    suite,
+    "tax-idor@test.local",
+    "taxidor",
+    "testpass123",
+  );
+
+  const cf = await request(app)
+    .post("/api/tax/loss-carryforwards")
+    .set("Authorization", `Bearer ${owner.token}`)
+    .send({ originYear: 2022, originalAmountPln: 100 });
+  assert.equal(cf.status, 201, cf.text);
+
+  const foreignList = await request(app)
+    .get("/api/tax/loss-carryforwards")
+    .set("Authorization", `Bearer ${foreignToken}`);
+  assert.equal(foreignList.status, 200);
+  assert.equal(foreignList.body.length, 0);
+
+  const cfPatch = await request(app)
+    .patch(`/api/tax/loss-carryforwards/${cf.body.id}`)
+    .set("Authorization", `Bearer ${foreignToken}`)
+    .send({ remainingAmountPln: 1 });
+  assert.equal(cfPatch.status, 404);
+
+  const cfDel = await request(app)
+    .delete(`/api/tax/loss-carryforwards/${cf.body.id}`)
+    .set("Authorization", `Bearer ${foreignToken}`);
+  assert.equal(cfDel.status, 404);
+
+  const ike = await prisma.account.create({
+    data: {
+      userId: owner.userId,
+      accountType: "IKE",
+      name: "IKE owner",
+      currency: "PLN",
+      cashBalance: 0,
+      openingBalance: 0,
+    },
+  });
+  const wrap = await request(app)
+    .post("/api/tax/wrapper-events")
+    .set("Authorization", `Bearer ${owner.token}`)
+    .send({
+      accountId: ike.id,
+      kind: "CONTRIBUTION",
+      amount: 100,
+      occurredAt: "2025-06-01",
+    });
+  assert.equal(wrap.status, 201, wrap.text);
+
+  const wrapDel = await request(app)
+    .delete(`/api/tax/wrapper-events/${wrap.body.id}`)
+    .set("Authorization", `Bearer ${foreignToken}`);
+  assert.equal(wrapDel.status, 404);
+
+  const ownerCat = await prisma.category.create({
+    data: {
+      userId: owner.userId,
+      name: "Owner interest",
+      nameKey: "owner interest",
+      ledgerType: "INCOME",
+    },
+  });
+  const belkaOwner = await request(app)
+    .put("/api/tax/belka-categories")
+    .set("Authorization", `Bearer ${owner.token}`)
+    .send({ categoryIds: [ownerCat.id] });
+  assert.equal(belkaOwner.status, 200, belkaOwner.text);
+
+  const belkaIdor = await request(app)
+    .put("/api/tax/belka-categories")
+    .set("Authorization", `Bearer ${foreignToken}`)
+    .send({ categoryIds: [ownerCat.id] });
+  assert.equal(belkaIdor.status, 400);
+
+  const ownerFreeze = await request(app)
+    .post("/api/tax/2025/pit38/freeze")
+    .set("Authorization", `Bearer ${owner.token}`);
+  assert.equal(ownerFreeze.status, 201, ownerFreeze.text);
+
+  const foreignFrozen = await request(app)
+    .get("/api/tax/2025/pit38?mode=frozen")
+    .set("Authorization", `Bearer ${foreignToken}`);
+  assert.equal(foreignFrozen.status, 404);
 });

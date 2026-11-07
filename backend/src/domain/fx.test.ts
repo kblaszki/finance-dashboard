@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import {
   assertFxCurrency,
   convertMajor,
+  createCachedGetMid,
   formatYmdUtc,
   utcDateFromYmd,
   type GetMidFn,
@@ -72,4 +73,29 @@ test("convertMajor EUR to USD via PLN pivot", async () => {
     }),
     11.25,
   );
+});
+
+test("createCachedGetMid hits underlying getMid once per currency+asOf", async () => {
+  const asOf = utcDateFromYmd("2026-01-10");
+  let calls = 0;
+  const raw: GetMidFn = async (currency, date) => {
+    calls += 1;
+    assert.equal(currency, "EUR");
+    assert.equal(date.toISOString(), asOf.toISOString());
+    return new Prisma.Decimal(4.2);
+  };
+  const cached = createCachedGetMid(raw);
+  const a = await cached("EUR", asOf);
+  const b = await cached("EUR", asOf);
+  assert.equal(a.toString(), "4.2");
+  assert.equal(b.toString(), "4.2");
+  assert.equal(calls, 1);
+  await convertMajor({
+    amount: 10,
+    from: "EUR",
+    to: "PLN",
+    asOf,
+    getMid: cached,
+  });
+  assert.equal(calls, 1);
 });

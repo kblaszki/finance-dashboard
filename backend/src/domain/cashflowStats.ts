@@ -5,7 +5,7 @@ import { parseMonthParam } from "./categoryBreakdown";
 import {
   assertFxCurrency,
   convertMajor,
-  formatYmdUtc,
+  createCachedGetMid,
   type FxCurrency,
   type GetMidFn,
   isFxCurrency,
@@ -130,18 +130,6 @@ function assertSupportedAccountCurrency(code: string): FxCurrency {
 
 function roundMajor(value: Prisma.Decimal): number {
   return value.toDecimalPlaces(2).toNumber();
-}
-
-function createCachedGetMid(getMid: GetMidFn): GetMidFn {
-  const cache = new Map<string, Prisma.Decimal>();
-  return async (currency, asOf) => {
-    const key = `${currency}:${formatYmdUtc(asOf)}`;
-    const hit = cache.get(key);
-    if (hit) return hit;
-    const mid = await getMid(currency, asOf);
-    cache.set(key, mid);
-    return mid;
-  };
 }
 
 async function convertRowAmount(input: {

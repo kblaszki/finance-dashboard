@@ -7,7 +7,6 @@ import {
   formatYmdUtc,
   type GetMidFn,
   isFxNbpCurrency,
-  utcDateFromYmd,
 } from "./fx";
 import { realizedPnl, type CloseAllocation } from "./lots";
 import {
@@ -20,44 +19,27 @@ import {
   type DerivativesNotice,
 } from "./derivativesNotice";
 import {
+  taxYearBoundsWarsaw,
+  taxYearOccurredAtWindow,
+  warsawYmd,
+  ymdMinusOneCalendarDay,
+} from "./taxCalendar";
+import {
   applyCarryforwardToGain,
   type CarryforwardApplication,
   type CarryforwardRow,
 } from "./taxLossCarryforward";
 import { resolveTaxRuleset, TAX_DISCLAIMER } from "./taxRuleset";
 
+export {
+  taxYearBoundsWarsaw,
+  warsawYmd,
+  ymdMinusOneCalendarDay,
+} from "./taxCalendar";
+
 type Db = PrismaClient;
 
-const WARSAW_TZ = "Europe/Warsaw";
 const WRAPPER_TYPES = new Set(["IKE", "IKZE"]);
-
-/** Europe/Warsaw calendar YYYY-MM-DD for an instant (rule PIT38-YEAR / TRADE-DATE). */
-export function warsawYmd(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: WARSAW_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
-}
-
-/** Calendar day before `ymd` (YYYY-MM-DD), as UTC midnight Date for FX lookup. */
-export function ymdMinusOneCalendarDay(ymd: string): Date {
-  const base = utcDateFromYmd(ymd);
-  const prev = new Date(base);
-  prev.setUTCDate(prev.getUTCDate() - 1);
-  return prev;
-}
-
-export function taxYearBoundsWarsaw(taxYear: number): {
-  startYmd: string;
-  endYmd: string;
-} {
-  return {
-    startYmd: `${taxYear}-01-01`,
-    endYmd: `${taxYear}-12-31`,
-  };
-}
 
 export type Pit38SellRow = {
   tradeId: number;
@@ -229,10 +211,12 @@ export async function buildPit38Report(input: {
   const ruleset = resolveTaxRuleset(input.taxYear);
   const { startYmd, endYmd } = taxYearBoundsWarsaw(input.taxYear);
 
+  const occurredWindow = taxYearOccurredAtWindow(input.taxYear);
   const trades = await input.db.assetTrade.findMany({
     where: {
       side: "SELL",
       account: { userId: input.userId },
+      occurredAt: occurredWindow,
     },
     include: {
       account: {
@@ -463,10 +447,12 @@ export async function hashPit38Inputs(
   taxYear: number,
 ): Promise<string> {
   const { startYmd, endYmd } = taxYearBoundsWarsaw(taxYear);
+  const occurredWindow = taxYearOccurredAtWindow(taxYear);
   const trades = await db.assetTrade.findMany({
     where: {
       side: "SELL",
       account: { userId },
+      occurredAt: occurredWindow,
     },
     select: {
       id: true,

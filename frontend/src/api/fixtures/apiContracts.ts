@@ -22,6 +22,7 @@ import type {
   TransferImportPreview,
 } from "../transfersApi";
 import type { WatchlistItem } from "../watchlistApi";
+import type { TaxOverview } from "../taxApi";
 
 export const authUserFixture: AuthUser = {
   id: 1,
@@ -245,6 +246,54 @@ export const accountBalanceHistoryFixture: AccountBalanceHistory = {
       totalEquity: 12_500,
     },
   ],
+};
+
+export const taxOverviewFixture: TaxOverview = {
+  taxYear: 2025,
+  rulesetVersion: "pl-tax-2025.11",
+  disclaimer: "Informational helper only.",
+  mode: "live",
+  stale: false,
+  frozenAt: null,
+  pit38: {
+    taxableGainPln: 100,
+    taxDuePln: 19,
+    realizedPnlPln: 100,
+    carryforwardAppliedPln: 0,
+    sellCount: 1,
+  },
+  belka: { basePln: 50, taxDuePln: 9.5, rowCount: 1 },
+  pitZg: {
+    basePln: 20,
+    byCountry: [{ country: "US", amountPln: 20, count: 1 }],
+    unassignedIncomeCount: 0,
+    rowCount: 1,
+    stale: false,
+    frozenAt: null,
+  },
+  cryptoPit: {
+    basePln: 30,
+    taxDuePln: 5.7,
+    sellCount: 1,
+    stale: false,
+    frozenAt: null,
+  },
+  rental: {
+    incomePln: 0,
+    expensePln: 0,
+    netPln: 0,
+    accountCount: 0,
+    note: "REAL_ESTATE cash helper",
+  },
+  wrappers: {
+    contributionPln: 0,
+    withdrawalPln: 0,
+    contributionCount: 0,
+    withdrawalCount: 0,
+    note: "IKE/IKZE events",
+  },
+  placeholders: [],
+  derivativesNotice: { show: false, instruments: [] },
 };
 
 export const transferImportPreviewFixture: TransferImportPreview = {
@@ -638,6 +687,50 @@ function assertBalanceHistoryShape(value: AccountBalanceHistory): void {
   }
 }
 
+function assertTaxOverviewShape(value: TaxOverview): void {
+  for (const key of [
+    "taxYear",
+    "rulesetVersion",
+    "disclaimer",
+    "mode",
+    "stale",
+    "frozenAt",
+    "pit38",
+    "belka",
+    "pitZg",
+    "cryptoPit",
+    "rental",
+    "wrappers",
+    "placeholders",
+  ] as const) {
+    if (!(key in value)) throw new Error(`taxOverview.${key}`);
+  }
+  if (value.mode !== "live" && value.mode !== "frozen") {
+    throw new Error("taxOverview.mode");
+  }
+  if (typeof value.pit38.taxableGainPln !== "number") {
+    throw new Error("taxOverview.pit38.taxableGainPln");
+  }
+  if (typeof value.belka.basePln !== "number") {
+    throw new Error("taxOverview.belka.basePln");
+  }
+  if (!Array.isArray(value.pitZg.byCountry)) {
+    throw new Error("taxOverview.pitZg.byCountry");
+  }
+  if (typeof value.cryptoPit.sellCount !== "number") {
+    throw new Error("taxOverview.cryptoPit.sellCount");
+  }
+  if (typeof value.rental.accountCount !== "number") {
+    throw new Error("taxOverview.rental.accountCount");
+  }
+  if (typeof value.wrappers.contributionCount !== "number") {
+    throw new Error("taxOverview.wrappers.contributionCount");
+  }
+  if (!Array.isArray(value.placeholders)) {
+    throw new Error("taxOverview.placeholders");
+  }
+}
+
 export function validateApiContractFixtures(): void {
   assertAuthUserShape(authUserFixture);
   assertAuthConfigShape(authConfigFixture);
@@ -657,4 +750,5 @@ export function validateApiContractFixtures(): void {
   assertAssetTradeShape(assetTradeFixture);
   assertNetWorthShape(netWorthFixture);
   assertBalanceHistoryShape(accountBalanceHistoryFixture);
+  assertTaxOverviewShape(taxOverviewFixture);
 }

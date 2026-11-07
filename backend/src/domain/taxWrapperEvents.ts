@@ -2,24 +2,15 @@ import type { PrismaClient } from "@prisma/client";
 import { badRequest, notFound } from "../lib/errors";
 import { decimalToMinor, minorToMajor, parsePositiveAmount } from "./money";
 import { utcDateFromYmd } from "./fx";
+import {
+  taxYearBoundsWarsaw,
+  taxYearOccurredAtWindow,
+  warsawYmd,
+} from "./taxCalendar";
 
 type Db = PrismaClient;
 
 const WRAPPER_TYPES = new Set(["IKE", "IKZE"]);
-const WARSAW_TZ = "Europe/Warsaw";
-
-function warsawYmd(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: WARSAW_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
-}
-
-function taxYearBounds(taxYear: number): { startYmd: string; endYmd: string } {
-  return { startYmd: `${taxYear}-01-01`, endYmd: `${taxYear}-12-31` };
-}
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -168,9 +159,10 @@ export async function buildWrapperYearSummary(input: {
   userId: number;
   taxYear: number;
 }): Promise<WrapperYearSummary> {
-  const { startYmd, endYmd } = taxYearBounds(input.taxYear);
+  const { startYmd, endYmd } = taxYearBoundsWarsaw(input.taxYear);
+  const occurredWindow = taxYearOccurredAtWindow(input.taxYear);
   const rows = await input.db.taxWrapperEvent.findMany({
-    where: { userId: input.userId },
+    where: { userId: input.userId, occurredAt: occurredWindow },
     select: { kind: true, amount: true, occurredAt: true },
   });
   let contributionPln = 0;

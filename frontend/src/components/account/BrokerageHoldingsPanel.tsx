@@ -38,11 +38,15 @@ import {
 type Props = {
   accountId: number;
   currency: string;
+  /** Account type; pre-sell + position transfers are BROKERAGE-only. */
+  accountType: string;
   onChanged: () => void;
 };
 
 export function BrokerageHoldingsPanel(props: Props) {
-  const { accountId, currency, onChanged } = props;
+  const { accountId, currency, accountType, onChanged } = props;
+  const isBrokerage =
+    String(accountType).trim().toUpperCase() === "BROKERAGE";
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [taxEstimate, setTaxEstimate] = useState<PreSellSimulatorResult | null>(
@@ -564,7 +568,7 @@ export function BrokerageHoldingsPanel(props: Props) {
           <button type="submit" className="btn-primary" disabled={busy}>
             Record trade
           </button>
-          {side === "SELL" ? (
+          {isBrokerage && side === "SELL" ? (
             <button
               type="button"
               className="btn-secondary"
@@ -576,7 +580,7 @@ export function BrokerageHoldingsPanel(props: Props) {
           ) : null}
         </div>
       </form>
-      {taxEstimate ? (
+      {isBrokerage && taxEstimate ? (
         <p className="muted" role="status">
           Pre-sell estimate: P&amp;L{" "}
           {formatMoney(taxEstimate.realizedPnlPln, "PLN")} · marginal tax{" "}
@@ -720,6 +724,8 @@ export function BrokerageHoldingsPanel(props: Props) {
         </div>
       )}
 
+      {isBrokerage ? (
+        <>
       <h3 className="section-title">Position transfers</h3>
       <p className="muted">
         Move open quantity to another owned brokerage account with the same
@@ -848,6 +854,8 @@ export function BrokerageHoldingsPanel(props: Props) {
           </table>
         </div>
       )}
+        </>
+      ) : null}
 
       <h3 className="section-title">Recent trades</h3>
       <StatusBlock

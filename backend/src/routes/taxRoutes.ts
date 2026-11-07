@@ -7,6 +7,7 @@ import {
   parseBelkaCategoryIdsBody,
   setBelkaCategories,
 } from "../domain/belka";
+import { createCachedGetMid } from "../domain/fx";
 import { getMidOnOrBefore } from "../domain/fxRates";
 import { pit38Csv } from "../domain/pit38";
 import {
@@ -39,7 +40,7 @@ import {
   resolvePit38Report,
   resolvePitZgSection,
 } from "../domain/taxSnapshot";
-import { badRequest } from "../lib/errors";
+import { badRequest, conflict } from "../lib/errors";
 import { handleRouteError, notFound, parseIdParam } from "./httpSupport";
 
 function isUniqueConstraintError(error: unknown): boolean {
@@ -99,8 +100,10 @@ export function createTaxRouter(deps: TaxDeps): Router {
   const router = Router();
   const { prisma, requireAuth, uid } = deps;
 
-  const getMid = (currency: "EUR" | "USD", asOf: Date) =>
-    getMidOnOrBefore(prisma, currency, asOf);
+  const makeRequestGetMid = () =>
+    createCachedGetMid((currency: "EUR" | "USD", asOf: Date) =>
+      getMidOnOrBefore(prisma, currency, asOf),
+    );
 
   router.get(
     "/api/tax/loss-carryforwards",
@@ -138,7 +141,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
         if (isUniqueConstraintError(e)) {
           handleRouteError(
             res,
-            badRequest("A carryforward for this originYear already exists"),
+            conflict("A carryforward for this originYear already exists"),
             "Create carryforward failed",
           );
           return;
@@ -210,6 +213,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const body = parsePreSellBody(req.body ?? {});
         const result = await simulatePreSell({
           db: prisma,
@@ -335,6 +339,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const overview = await buildTaxOverview({
@@ -356,6 +361,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const report = await resolvePit38Report({
@@ -377,6 +383,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const { report } = await freezePit38Snapshot({
           db: prisma,
@@ -396,6 +403,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const report = await resolvePit38Report({
@@ -423,6 +431,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const report = await resolvePit38Report({
@@ -450,6 +459,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolvePitZgSection({
@@ -471,6 +481,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const { section } = await freezePitZgSnapshot({
           db: prisma,
@@ -490,6 +501,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolvePitZgSection({
@@ -517,6 +529,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const section = await buildRentalSection({
           db: prisma,
@@ -536,6 +549,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const section = await buildRentalSection({
           db: prisma,
@@ -561,6 +575,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolveCryptoPitSection({
@@ -582,6 +597,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const { section } = await freezeCryptoPitSnapshot({
           db: prisma,
@@ -601,6 +617,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
+        const getMid = makeRequestGetMid();
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolveCryptoPitSection({

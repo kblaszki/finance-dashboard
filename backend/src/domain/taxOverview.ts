@@ -71,7 +71,10 @@ export type TaxOverview = {
   derivativesNotice: DerivativesNotice;
 };
 
-/** Thin aggregator for the tax-year hub. */
+/**
+ * Thin aggregator for the tax-year hub.
+ * `mode=frozen` fails closed: missing PIT-38 / PIT-ZG / crypto freeze → notFound (no silent live fallback).
+ */
 export async function buildTaxOverview(input: {
   db: Db;
   userId: number;
@@ -87,43 +90,21 @@ export async function buildTaxOverview(input: {
     mode: input.mode,
   });
 
-  let pitZg;
-  try {
-    pitZg = await resolvePitZgSection({
-      db: input.db,
-      userId: input.userId,
-      taxYear: input.taxYear,
-      getMid: input.getMid,
-      mode: input.mode,
-    });
-  } catch {
-    pitZg = await resolvePitZgSection({
-      db: input.db,
-      userId: input.userId,
-      taxYear: input.taxYear,
-      getMid: input.getMid,
-      mode: "live",
-    });
-  }
+  const pitZg = await resolvePitZgSection({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
+    mode: input.mode,
+  });
 
-  let cryptoPit;
-  try {
-    cryptoPit = await resolveCryptoPitSection({
-      db: input.db,
-      userId: input.userId,
-      taxYear: input.taxYear,
-      getMid: input.getMid,
-      mode: input.mode,
-    });
-  } catch {
-    cryptoPit = await resolveCryptoPitSection({
-      db: input.db,
-      userId: input.userId,
-      taxYear: input.taxYear,
-      getMid: input.getMid,
-      mode: "live",
-    });
-  }
+  const cryptoPit = await resolveCryptoPitSection({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
+    mode: input.mode,
+  });
 
   const rental = await buildRentalSection({
     db: input.db,

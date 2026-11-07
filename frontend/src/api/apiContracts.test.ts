@@ -16,10 +16,12 @@ import {
   instrumentHistoryFixture,
   netWorthFixture,
   periodSummaryFixture,
+  taxOverviewFixture,
   transferImportPreviewFixture,
   validateApiContractFixtures,
   watchlistItemFixture,
 } from "./fixtures/apiContracts";
+import type { TaxOverview } from "./taxApi";
 import type { Account, AccountBalanceHistory } from "./accountsApi";
 import type { AppConfig } from "./appConfigApi";
 import type { AssetTrade } from "./assetTradesApi";
@@ -134,5 +136,12 @@ describe("API contract fixtures", () => {
     expect(trade.side).toBe("BUY");
     expect(netWorth.byBucket.stock).toBe(2500);
     expect(history.series[0]?.totalEquity).toBe(12_500);
+  });
+
+  it("tax overview fixture locks C1–C5 hub keys", () => {
+    const overview: TaxOverview = taxOverviewFixture;
+    expect(overview.pit38.sellCount).toBe(1);
+    expect(overview.cryptoPit.basePln).toBe(30);
+    expect(overview.placeholders).toEqual([]);
   });
 });

@@ -42,6 +42,19 @@ export type GetMidFn = (
   asOf: Date,
 ) => Promise<Prisma.Decimal>;
 
+/** Request-scoped memoization of getMid by currency + asOf ISO. */
+export function createCachedGetMid(getMid: GetMidFn): GetMidFn {
+  const cache = new Map<string, Prisma.Decimal>();
+  return async (currency, asOf) => {
+    const key = `${currency}:${asOf.toISOString()}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const mid = await getMid(currency, asOf);
+    cache.set(key, mid);
+    return mid;
+  };
+}
+
 /**
  * Convert a major-unit amount between PLN/EUR/USD using NBP mids via PLN.
  * `getMid` must return PLN per 1 unit of the foreign currency on or before asOf.

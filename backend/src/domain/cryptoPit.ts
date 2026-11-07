@@ -7,35 +7,18 @@ import {
   formatYmdUtc,
   type GetMidFn,
   isFxNbpCurrency,
-  utcDateFromYmd,
 } from "./fx";
 import { realizedPnl, type CloseAllocation } from "./lots";
 import { fxWarsawYmd } from "./pit38";
+import {
+  taxYearBoundsWarsaw,
+  taxYearOccurredAtWindow,
+  warsawYmd,
+  ymdMinusOneCalendarDay,
+} from "./taxCalendar";
 import { resolveTaxRuleset, TAX_DISCLAIMER } from "./taxRuleset";
 
 type Db = PrismaClient;
-
-const WARSAW_TZ = "Europe/Warsaw";
-
-function warsawYmd(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: WARSAW_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
-}
-
-function taxYearBounds(taxYear: number): { startYmd: string; endYmd: string } {
-  return { startYmd: `${taxYear}-01-01`, endYmd: `${taxYear}-12-31` };
-}
-
-function ymdMinusOneCalendarDay(ymd: string): Date {
-  const base = utcDateFromYmd(ymd);
-  const prev = new Date(base);
-  prev.setUTCDate(prev.getUTCDate() - 1);
-  return prev;
-}
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -120,12 +103,14 @@ export async function buildCryptoPitSection(input: {
   frozenAt?: Date | null;
 }): Promise<CryptoPitSection> {
   const ruleset = resolveTaxRuleset(input.taxYear);
-  const { startYmd, endYmd } = taxYearBounds(input.taxYear);
+  const { startYmd, endYmd } = taxYearBoundsWarsaw(input.taxYear);
+  const occurredWindow = taxYearOccurredAtWindow(input.taxYear);
 
   const trades = await input.db.assetTrade.findMany({
     where: {
       side: "SELL",
       account: { userId: input.userId, accountType: "CRYPTO" },
+      occurredAt: occurredWindow,
     },
     include: {
       account: { select: { id: true, name: true, accountType: true } },
@@ -229,11 +214,13 @@ export async function hashCryptoPitInputs(
   userId: number,
   taxYear: number,
 ): Promise<string> {
-  const { startYmd, endYmd } = taxYearBounds(taxYear);
+  const { startYmd, endYmd } = taxYearBoundsWarsaw(taxYear);
+  const occurredWindow = taxYearOccurredAtWindow(taxYear);
   const trades = await db.assetTrade.findMany({
     where: {
       side: "SELL",
       account: { userId, accountType: "CRYPTO" },
+      occurredAt: occurredWindow,
     },
     select: { id: true, updatedAt: true, occurredAt: true },
     orderBy: { id: "asc" },

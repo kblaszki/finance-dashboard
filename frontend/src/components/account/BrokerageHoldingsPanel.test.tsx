@@ -107,6 +107,7 @@ describe("BrokerageHoldingsPanel", () => {
       <BrokerageHoldingsPanel
         accountId={1}
         currency="USD"
+        accountType="BROKERAGE"
         onChanged={vi.fn()}
       />,
     );
@@ -139,6 +140,7 @@ describe("BrokerageHoldingsPanel", () => {
       <BrokerageHoldingsPanel
         accountId={1}
         currency="USD"
+        accountType="BROKERAGE"
         onChanged={onChanged}
       />,
     );
