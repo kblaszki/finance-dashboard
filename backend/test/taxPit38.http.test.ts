@@ -114,7 +114,7 @@ test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
     .get("/api/tax/2025/pit38?mode=live")
     .set("Authorization", `Bearer ${token}`);
   assert.equal(res.status, 200);
-  assert.equal(res.body.rulesetVersion, "pl-tax-2025.7");
+  assert.equal(res.body.rulesetVersion, "pl-tax-2025.8");
   assert.equal(res.body.sells.length, 1);
   assert.ok(res.body.belka);
   assert.equal(res.body.belka.basePln, 0);
@@ -468,6 +468,39 @@ test("PIT/ZG groups foreign INCOME by country and excludes IKE", async () => {
   assert.match(csv.text, /cashTransactionId,country/);
   assert.match(csv.text, /DE/);
   assert.match(csv.text, /US/);
+
+  const freeze = await request(app)
+    .post("/api/tax/2025/pit-zg/freeze")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(freeze.status, 201, freeze.text);
+  assert.equal(freeze.body.mode, "frozen");
+  assert.equal(freeze.body.stale, false);
+  assert.equal(freeze.body.basePln, 150);
+
+  await prisma.cashTransaction.create({
+    data: {
+      accountId: bank.id,
+      type: "INCOME",
+      amount: 1_000,
+      occurredAt: utcDateFromYmd("2025-08-10"),
+      description: "new DE",
+      sourceCountry: "DE",
+    },
+  });
+
+  const liveAfter = await request(app)
+    .get("/api/tax/2025/pit-zg?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(liveAfter.status, 200);
+  assert.equal(liveAfter.body.stale, true);
+  assert.equal(liveAfter.body.basePln, 160);
+
+  const frozen = await request(app)
+    .get("/api/tax/2025/pit-zg?mode=frozen")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(frozen.status, 200);
+  assert.equal(frozen.body.basePln, 150);
+  assert.equal(frozen.body.stale, true);
 });
 
 test("PIT-38 derivatives notice flags non-equity assetClass", async () => {

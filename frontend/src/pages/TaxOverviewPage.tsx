@@ -4,6 +4,7 @@ import {
   downloadPitZgCsv,
   fetchTaxOverview,
   freezePit38Report,
+  freezePitZg,
 } from "../api/taxApi";
 import { StatusBlock } from "../components/ui/StatusBlock";
 import { useAsyncData } from "../hooks/useAsyncData";
@@ -31,6 +32,7 @@ export function TaxOverviewPage() {
   const [csvError, setCsvError] = useState<string | null>(null);
   const [freezeBusy, setFreezeBusy] = useState(false);
   const [freezeError, setFreezeError] = useState<string | null>(null);
+  const [pitZgFreezeBusy, setPitZgFreezeBusy] = useState(false);
 
   const load = useCallback(
     () => fetchTaxOverview(year, mode),
@@ -42,7 +44,7 @@ export function TaxOverviewPage() {
     setCsvBusy(true);
     setCsvError(null);
     try {
-      const blob = await downloadPitZgCsv(year);
+      const blob = await downloadPitZgCsv(year, mode);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -66,6 +68,19 @@ export function TaxOverviewPage() {
       setFreezeError(e instanceof Error ? e.message : "Freeze failed");
     } finally {
       setFreezeBusy(false);
+    }
+  }
+
+  async function onFreezePitZg() {
+    setPitZgFreezeBusy(true);
+    setFreezeError(null);
+    try {
+      await freezePitZg(year);
+      reload();
+    } catch (e: unknown) {
+      setFreezeError(e instanceof Error ? e.message : "PIT/ZG freeze failed");
+    } finally {
+      setPitZgFreezeBusy(false);
     }
   }
 
@@ -231,7 +246,27 @@ export function TaxOverviewPage() {
                 source country (omitted from country totals).
               </p>
             ) : null}
-            <p>
+            {data.pitZg.stale ? (
+              <p className="error-banner" role="status">
+                PIT/ZG snapshot is stale relative to current foreign income.
+                Re-freeze after review.
+              </p>
+            ) : null}
+            {data.pitZg.frozenAt ? (
+              <p className="muted">
+                PIT/ZG frozen{" "}
+                {new Date(data.pitZg.frozenAt).toLocaleString()}
+              </p>
+            ) : null}
+            <p className="form-actions-row">
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={pitZgFreezeBusy}
+                onClick={() => void onFreezePitZg()}
+              >
+                {pitZgFreezeBusy ? "Freezing…" : "Freeze PIT/ZG"}
+              </button>
               <button
                 type="button"
                 className="btn-secondary"
@@ -243,8 +278,7 @@ export function TaxOverviewPage() {
             </p>
             {csvError ? <p className="error-banner">{csvError}</p> : null}
             <p className="muted">
-              Live only — freeze still covers PIT-38/Belka. IKE/IKZE income is
-              excluded.
+              Separate freeze from PIT-38/Belka. IKE/IKZE income is excluded.
             </p>
           </section>
 

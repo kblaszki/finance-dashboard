@@ -61,6 +61,7 @@ import {
   downloadPit38Csv,
   downloadBelkaCsv,
   fetchPitZg,
+  freezePitZg,
   downloadPitZgCsv,
   fetchLossCarryforwards,
   createLossCarryforward,
@@ -746,10 +747,18 @@ describe('API modules', () => {
       '/api/tax/2025/belka.csv?mode=live',
     )
 
-    await fetchPitZg(2025)
-    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/2025/pit-zg')
+    await fetchPitZg(2025, 'live')
+    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/2025/pit-zg?mode=live')
 
-    await downloadPitZgCsv(2025)
-    expect(apiClient.getBlob).toHaveBeenCalledWith('/api/tax/2025/pit-zg.csv')
+    await freezePitZg(2025)
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/tax/2025/pit-zg/freeze',
+      {},
+    )
+
+    await downloadPitZgCsv(2025, 'frozen')
+    expect(apiClient.getBlob).toHaveBeenCalledWith(
+      '/api/tax/2025/pit-zg.csv?mode=frozen',
+    )
   })
 })

@@ -185,6 +185,7 @@ export type PitZgByCountry = {
 
 export type PitZgSection = {
   taxYear: number;
+  rulesetVersion: string;
   basePln: number;
   rows: Array<{
     cashTransactionId: number;
@@ -203,6 +204,9 @@ export type PitZgSection = {
   byCountry: PitZgByCountry[];
   unassignedIncomeCount: number;
   ratesUsed: Array<{ currency: string; rateDate: string; mid: number }>;
+  mode: "live" | "frozen";
+  stale: boolean;
+  frozenAt: string | null;
 };
 
 export type TaxOverview = {
@@ -229,6 +233,8 @@ export type TaxOverview = {
     byCountry: PitZgByCountry[];
     unassignedIncomeCount: number;
     rowCount: number;
+    stale: boolean;
+    frozenAt: string | null;
   };
   placeholders: TaxOverviewPlaceholder[];
   derivativesNotice?: DerivativesNotice;
@@ -347,10 +353,22 @@ export async function downloadBelkaCsv(
   return apiClient.getBlob(`/api/tax/${year}/belka.csv?mode=${mode}`);
 }
 
-export async function fetchPitZg(year: number): Promise<PitZgSection> {
-  return apiClient.get<PitZgSection>(`/api/tax/${year}/pit-zg`);
+export async function fetchPitZg(
+  year: number,
+  mode: "live" | "frozen" = "live",
+): Promise<PitZgSection> {
+  return apiClient.get<PitZgSection>(
+    `/api/tax/${year}/pit-zg?mode=${mode}`,
+  );
 }
 
-export async function downloadPitZgCsv(year: number): Promise<Blob> {
-  return apiClient.getBlob(`/api/tax/${year}/pit-zg.csv`);
+export async function freezePitZg(year: number): Promise<PitZgSection> {
+  return apiClient.post<PitZgSection>(`/api/tax/${year}/pit-zg/freeze`, {});
+}
+
+export async function downloadPitZgCsv(
+  year: number,
+  mode: "live" | "frozen" = "live",
+): Promise<Blob> {
+  return apiClient.getBlob(`/api/tax/${year}/pit-zg.csv?mode=${mode}`);
 }

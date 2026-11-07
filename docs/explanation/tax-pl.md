@@ -41,7 +41,7 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.7`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. FR-048 correction UX ships as `.7`.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.8`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. PIT/ZG freeze ships as `.8`.
 
 ## Filing-grade rule matrix (Phase 1–5 lean implemented)
 
@@ -73,7 +73,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `POS-XFER-NO-SELL` | Inter-brokerage move of open qty is non-taxable; no PIT-38 sell row | Non-disposal transfer of cost basis | `positionTransfers.ts` | Phase 4b+ |
 | `POS-XFER-FIFO-COST` | Destination lots inherit FIFO slice `unitCost`, `openedAt`, commission share | Preserve acquisition cost | `positionTransfers.ts` | Phase 4b+ |
 | `DERIV-NOTICE` | Informational banner when holdings/sells look derivative-like; no pricing; no PIT-38 inclusion change | Product boundary vs unsupported instruments | `derivativesNotice.ts`, `pit38.ts` | Phase 5+ |
-| `PITZG-BY-COUNTRY` | Foreign INCOME with `sourceCountry` set and ≠ `PL`, grouped by country in PLN (NBP D-1); missing country fail-soft via `unassignedIncomeCount`; IKE/IKZE excluded; live overview + CSV (no freeze in v1) | PIT/ZG annex practice (country of source) | `pitZg.ts`, `taxOverview.ts` | Phase 5 lean+ |
+| `PITZG-BY-COUNTRY` | Foreign INCOME with `sourceCountry` set and ≠ `PL`, grouped by country in PLN (NBP D-1); missing country fail-soft via `unassignedIncomeCount`; IKE/IKZE excluded; freeze via `reportType=pit_zg` | PIT/ZG annex practice (country of source) | `pitZg.ts`, `taxSnapshot.ts`, `taxOverview.ts` | Phase 5 lean+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
 **Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze).

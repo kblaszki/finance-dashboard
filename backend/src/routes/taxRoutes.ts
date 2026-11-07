@@ -22,11 +22,13 @@ import {
   parseChecklistDoneBody,
   setTaxChecklistItem,
 } from "../domain/taxChecklist";
-import { buildPitZgSection, pitZgCsv } from "../domain/pitZg";
+import { pitZgCsv } from "../domain/pitZg";
 import { buildTaxOverview } from "../domain/taxOverview";
 import {
   freezePit38Snapshot,
+  freezePitZgSnapshot,
   resolvePit38Report,
+  resolvePitZgSection,
 } from "../domain/taxSnapshot";
 import { badRequest } from "../lib/errors";
 import { handleRouteError, notFound, parseIdParam } from "./httpSupport";
@@ -400,15 +402,36 @@ export function createTaxRouter(deps: TaxDeps): Router {
     async (req: AuthedRequest, res) => {
       try {
         const taxYear = parseTaxYear(String(req.params.year));
-        const section = await buildPitZgSection({
+        const mode = parseMode(req.query.mode);
+        const section = await resolvePitZgSection({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+          mode,
+        });
+        res.json(section);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to load PIT/ZG");
+      }
+    },
+  );
+
+  router.post(
+    "/api/tax/:year/pit-zg/freeze",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const { section } = await freezePitZgSnapshot({
           db: prisma,
           userId: uid(req),
           taxYear,
           getMid,
         });
-        res.json(section);
+        res.status(201).json(section);
       } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to load PIT/ZG");
+        handleRouteError(res, e, "Failed to freeze PIT/ZG snapshot");
       }
     },
   );
@@ -419,11 +442,13 @@ export function createTaxRouter(deps: TaxDeps): Router {
     async (req: AuthedRequest, res) => {
       try {
         const taxYear = parseTaxYear(String(req.params.year));
-        const section = await buildPitZgSection({
+        const mode = parseMode(req.query.mode);
+        const section = await resolvePitZgSection({
           db: prisma,
           userId: uid(req),
           taxYear,
           getMid,
+          mode,
         });
         const csv = pitZgCsv(section);
         res.setHeader("Content-Type", "text/csv; charset=utf-8");

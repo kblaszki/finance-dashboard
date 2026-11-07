@@ -1,8 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import type { DerivativesNotice } from "./derivativesNotice";
 import type { GetMidFn } from "./fx";
-import { buildPitZgSection } from "./pitZg";
-import { resolvePit38Report } from "./taxSnapshot";
+import { resolvePit38Report, resolvePitZgSection } from "./taxSnapshot";
 
 type Db = PrismaClient;
 
@@ -18,6 +17,8 @@ export type TaxOverviewPitZg = {
   byCountry: { country: string; amountPln: number; count: number }[];
   unassignedIncomeCount: number;
   rowCount: number;
+  stale: boolean;
+  frozenAt: string | null;
 };
 
 export type TaxOverview = {
@@ -74,12 +75,26 @@ export async function buildTaxOverview(input: {
     getMid: input.getMid,
     mode: input.mode,
   });
-  const pitZg = await buildPitZgSection({
-    db: input.db,
-    userId: input.userId,
-    taxYear: input.taxYear,
-    getMid: input.getMid,
-  });
+  // PIT/ZG frozen mode fails closed if no snapshot — overview keeps live pitZg
+  // summary when frozen pit-zg is missing so the hub still loads.
+  let pitZg;
+  try {
+    pitZg = await resolvePitZgSection({
+      db: input.db,
+      userId: input.userId,
+      taxYear: input.taxYear,
+      getMid: input.getMid,
+      mode: input.mode,
+    });
+  } catch {
+    pitZg = await resolvePitZgSection({
+      db: input.db,
+      userId: input.userId,
+      taxYear: input.taxYear,
+      getMid: input.getMid,
+      mode: "live",
+    });
+  }
   return {
     taxYear: report.taxYear,
     rulesetVersion: report.rulesetVersion,
@@ -104,6 +119,8 @@ export async function buildTaxOverview(input: {
       byCountry: pitZg.byCountry,
       unassignedIncomeCount: pitZg.unassignedIncomeCount,
       rowCount: pitZg.rows.length,
+      stale: pitZg.stale,
+      frozenAt: pitZg.frozenAt,
     },
     placeholders: PLACEHOLDERS,
     derivativesNotice: report.derivativesNotice,

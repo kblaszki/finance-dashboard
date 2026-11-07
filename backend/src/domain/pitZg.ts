@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { badRequest } from "../lib/errors";
 import {
@@ -9,6 +10,7 @@ import {
   utcDateFromYmd,
 } from "./fx";
 import { minorToMajor } from "./money";
+import { resolveTaxRuleset } from "./taxRuleset";
 
 type Db = PrismaClient;
 
@@ -68,11 +70,15 @@ export type PitZgByCountry = {
 
 export type PitZgSection = {
   taxYear: number;
+  rulesetVersion: string;
   basePln: number;
   rows: PitZgRow[];
   byCountry: PitZgByCountry[];
   unassignedIncomeCount: number;
   ratesUsed: PitZgRateUsed[];
+  mode: "live" | "frozen";
+  stale: boolean;
+  frozenAt: string | null;
 };
 
 async function amountToPln(
@@ -113,7 +119,11 @@ export async function buildPitZgSection(input: {
   userId: number;
   taxYear: number;
   getMid: GetMidFn;
+  mode?: "live" | "frozen";
+  stale?: boolean;
+  frozenAt?: Date | null;
 }): Promise<PitZgSection> {
+  const ruleset = resolveTaxRuleset(input.taxYear);
   const { startYmd, endYmd } = taxYearBounds(input.taxYear);
 
   const txs = await input.db.cashTransaction.findMany({
@@ -199,12 +209,53 @@ export async function buildPitZgSection(input: {
 
   return {
     taxYear: input.taxYear,
+    rulesetVersion: ruleset.rulesetVersion,
     basePln,
     rows,
     byCountry,
     unassignedIncomeCount,
     ratesUsed: [...ratesUsed.values()],
+    mode: input.mode ?? "live",
+    stale: input.stale ?? false,
+    frozenAt: input.frozenAt ? input.frozenAt.toISOString() : null,
   };
+}
+
+/** Hash of year-scoped foreign INCOME inputs (no updatedAt on cash rows). */
+export async function hashPitZgInputs(
+  db: Db,
+  userId: number,
+  taxYear: number,
+): Promise<string> {
+  const { startYmd, endYmd } = taxYearBounds(taxYear);
+  const txs = await db.cashTransaction.findMany({
+    where: {
+      type: "INCOME",
+      transferId: null,
+      assetTradeId: null,
+      account: { userId },
+    },
+    select: {
+      id: true,
+      amount: true,
+      sourceCountry: true,
+      occurredAt: true,
+      createdAt: true,
+      account: { select: { accountType: true } },
+    },
+    orderBy: { id: "asc" },
+  });
+  const parts: string[] = [];
+  for (const tx of txs) {
+    const wYmd = warsawYmd(tx.occurredAt);
+    if (wYmd < startYmd || wYmd > endYmd) continue;
+    if (WRAPPER_TYPES.has(tx.account.accountType)) continue;
+    const country = tx.sourceCountry?.trim().toUpperCase() ?? "";
+    parts.push(
+      `${tx.id}:${tx.amount}:${country}:${tx.occurredAt.toISOString()}:${tx.createdAt.toISOString()}`,
+    );
+  }
+  return createHash("sha256").update(parts.join("|")).digest("hex");
 }
 
 export function pitZgCsv(section: PitZgSection): string {

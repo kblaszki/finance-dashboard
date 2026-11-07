@@ -5,6 +5,7 @@ import { pitZgCsv, type PitZgSection } from "./pitZg";
 test("pitZgCsv emits header and rows", () => {
   const section: PitZgSection = {
     taxYear: 2025,
+    rulesetVersion: "pl-tax-2025.8",
     basePln: 100,
     rows: [
       {
@@ -25,6 +26,9 @@ test("pitZgCsv emits header and rows", () => {
     byCountry: [{ country: "DE", amountPln: 100, count: 1 }],
     unassignedIncomeCount: 0,
     ratesUsed: [],
+    mode: "live",
+    stale: false,
+    frozenAt: null,
   };
   const csv = pitZgCsv(section);
   assert.match(csv, /^cashTransactionId,country,/);
