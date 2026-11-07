@@ -17,6 +17,10 @@ import {
 import { SortableTh } from "../ui/SortableTh";
 import { formatMoney } from "../../utils/format";
 import {
+  SOURCE_COUNTRY_OPTIONS,
+  sourceCountryLabel,
+} from "../../utils/sourceCountries";
+import {
   sortBy,
   toggleSort,
   type SortState,
@@ -62,7 +66,8 @@ export type EditableField =
   | "amount"
   | "categoryId"
   | "tagIds"
-  | "description";
+  | "description"
+  | "sourceCountry";
 
 type EditingState = { txId: number; field: EditableField };
 
@@ -80,6 +85,8 @@ function draftFromTx(tx: CashTransaction, field: EditableField): string {
       return tx.categoryId == null ? "" : String(tx.categoryId);
     case "tagIds":
       return encodeTagIds(tx.tagIds ?? []);
+    case "sourceCountry":
+      return tx.sourceCountry ?? "";
   }
 }
 
@@ -117,6 +124,7 @@ function buildPatch(
           patch.categoryId = null;
         }
       }
+      if (type !== "INCOME") patch.sourceCountry = null;
       return patch;
     }
     case "categoryId": {
@@ -142,6 +150,14 @@ function buildPatch(
         throw new Error("Invalid tags");
       }
       return { tagIds };
+    }
+    case "sourceCountry": {
+      const code = draft.trim().toUpperCase();
+      if (code === "") return { sourceCountry: null };
+      if (!SOURCE_COUNTRY_OPTIONS.some((o) => o.code === code)) {
+        throw new Error("Invalid source country");
+      }
+      return { sourceCountry: code };
     }
   }
 }
@@ -293,6 +309,7 @@ export function LedgerTable(props: {
               onToggle={(key) => setSort((prev) => toggleSort(prev, key))}
               className="col-text"
             />
+            <th className="col-text">Country</th>
             <th className="col-actions">Actions</th>
           </tr>
         </thead>
@@ -552,6 +569,46 @@ function LedgerRow(props: {
           />
         ) : (
           (tx.description ?? "—")
+        )}
+      </td>
+      <td
+        className={props.cellClass(
+          tx.id,
+          "sourceCountry",
+          "col-text",
+          !transferLeg && String(tx.type).toUpperCase() === "INCOME",
+        )}
+        title={
+          !transferLeg && String(tx.type).toUpperCase() === "INCOME"
+            ? editHint
+            : undefined
+        }
+        onDoubleClick={() => {
+          if (String(tx.type).toUpperCase() === "INCOME") {
+            onCellDoubleClick("sourceCountry");
+          }
+        }}
+      >
+        {props.isEditing(tx.id, "sourceCountry") ? (
+          <select
+            className="ledger-cell-input"
+            value={props.draft}
+            disabled={props.editBusy}
+            autoFocus
+            onChange={(e) => props.onDraftChange(e.target.value)}
+            onKeyDown={(e) => props.onEditorKeyDown(e, tx)}
+            onBlur={props.onEditorBlur}
+            aria-label="Edit source country"
+          >
+            <option value="">—</option>
+            {SOURCE_COUNTRY_OPTIONS.map((o) => (
+              <option key={o.code} value={o.code}>
+                {o.code} · {o.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          sourceCountryLabel(tx.sourceCountry)
         )}
       </td>
       <td className="col-actions">

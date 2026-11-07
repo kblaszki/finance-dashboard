@@ -215,6 +215,8 @@ model CashTransaction {
   transferId  Int?
   /// Set for ASSET_BUY / ASSET_SELL legs created by AssetTrade.
   assetTradeId Int?
+  /// ISO 3166-1 alpha-2 source country for foreign income (PIT/ZG); INCOME only.
+  sourceCountry String?
   createdAt   DateTime  @default(now())
   account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
   category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
@@ -223,6 +225,7 @@ model CashTransaction {
   cashTransactionTags CashTransactionTag[]
 
   @@index([accountId, occurredAt])
+  @@index([accountId, sourceCountry])
   @@index([categoryId])
   @@index([transferId])
   @@index([assetTradeId])

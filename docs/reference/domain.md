@@ -294,9 +294,10 @@ Single-account cash ledger row. Positive `amount`; type drives signed effect on 
 | categoryId | Int? | FK → Category (`onDelete: SetNull`) |
 | transferId | Int? | FK → CashTransfer (`onDelete: Cascade`); set on transfer legs |
 | assetTradeId | Int? | FK → AssetTrade (`onDelete: Cascade`); set on asset trade cash legs |
+| sourceCountry | String? | ISO 3166-1 alpha-2; set on `INCOME` for PIT/ZG (FR-028); cleared for other types |
 | createdAt | DateTime | Default now |
 
-Indexes: `[accountId, occurredAt]`, `[categoryId]`, `[transferId]`, `[assetTradeId]`. Domain rules: `backend/src/domain/cashLedger.ts` (`CASH_TX_TYPES` vs `LEDGER_TX_TYPES`). Parsing and minor-unit conversion: `backend/src/domain/money.ts`. SQLite stores these integers so cent arithmetic does not pass through REAL. Tags: `backend/src/domain/tags.ts` (`assertOwnedTagIds`, `setTransactionTags`).
+Indexes: `[accountId, occurredAt]`, `[accountId, sourceCountry]`, `[categoryId]`, `[transferId]`, `[assetTradeId]`. Domain rules: `backend/src/domain/cashLedger.ts` (`CASH_TX_TYPES` vs `LEDGER_TX_TYPES`); country parse `sourceCountry.ts`. Parsing and minor-unit conversion: `backend/src/domain/money.ts`. SQLite stores these integers so cent arithmetic does not pass through REAL. Tags: `backend/src/domain/tags.ts` (`assertOwnedTagIds`, `setTransactionTags`).
 
 ## FxRateDaily
 

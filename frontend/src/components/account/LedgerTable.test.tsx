@@ -15,6 +15,7 @@ const coffee: CashTransaction = {
   categoryId: null,
   tagIds: [],
   transferId: null,
+  sourceCountry: null,
   createdAt: "2026-03-01T12:00:00.000Z",
 };
 
@@ -28,6 +29,7 @@ const transferOut: CashTransaction = {
   categoryId: null,
   tagIds: [],
   transferId: 3,
+  sourceCountry: null,
   createdAt: "2026-03-02T12:00:00.000Z",
 };
 

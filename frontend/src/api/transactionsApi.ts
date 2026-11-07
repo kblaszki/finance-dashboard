@@ -14,6 +14,7 @@ export type CashTransaction = {
   categoryId: number | null;
   tagIds: number[];
   transferId: number | null;
+  sourceCountry: string | null;
   createdAt: string;
 };
 
@@ -24,6 +25,7 @@ export type CreateCashTransactionInput = {
   description?: string | null;
   categoryId?: number | null;
   tagIds?: number[];
+  sourceCountry?: string | null;
 };
 
 export type TransactionListPage = {

@@ -76,6 +76,7 @@ export type CashPostInput = {
   categoryId: number | null;
   transferId?: number | null;
   assetTradeId?: number | null;
+  sourceCountry?: string | null;
 };
 
 /** Insert one ledger row and apply its signed minor-unit delta to cashBalance. */
@@ -94,6 +95,7 @@ export async function postCashTransaction(
       categoryId: input.categoryId,
       transferId: input.transferId ?? null,
       assetTradeId: input.assetTradeId ?? null,
+      sourceCountry: input.sourceCountry ?? null,
     },
   });
   await db.account.update({
@@ -141,6 +143,7 @@ export async function updateCashTransaction(
     occurredAt: Date;
     description: string | null;
     categoryId: number | null;
+    sourceCountry: string | null;
   },
 ): Promise<CashTransaction> {
   const oldSigned = signedMinor(parseLedgerTxType(existing.type), existing.amount);
@@ -154,6 +157,7 @@ export async function updateCashTransaction(
       occurredAt: next.occurredAt,
       description: next.description,
       categoryId: next.categoryId,
+      sourceCountry: next.sourceCountry,
     },
   });
   if (delta !== 0) {

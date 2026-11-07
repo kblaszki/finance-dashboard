@@ -10,6 +10,10 @@ import {
 } from "../domain/cashLedger";
 import { minorToDecimal, minorToMajor } from "../domain/money";
 import {
+  parseSourceCountry,
+  sourceCountryForTxType,
+} from "../domain/sourceCountry";
+import {
   buildCashLedgerCsv,
   buildCategoryPathMap,
   cashLedgerExportFilename,
@@ -79,6 +83,7 @@ export function cashTransactionPayload(
     tagIds,
     transferId: tx.transferId ?? null,
     assetTradeId: tx.assetTradeId ?? null,
+    sourceCountry: tx.sourceCountry ?? null,
     createdAt: tx.createdAt.toISOString(),
   };
 }
@@ -243,6 +248,10 @@ export function createCashTransactionsRouter(deps: CashTxDeps): Router {
         );
         const rawTagIds = parseOptionalTagIds(body.tagIds) ?? [];
         const tagIds = await assertOwnedTagIds(prisma, userId, rawTagIds);
+        const sourceCountry = sourceCountryForTxType(
+          type,
+          parseSourceCountry(body.sourceCountry),
+        );
 
         const created = await prisma.$transaction(async (tx) => {
           const row = await postCashTransaction(tx, {
@@ -252,6 +261,7 @@ export function createCashTransactionsRouter(deps: CashTxDeps): Router {
             occurredAt,
             description,
             categoryId,
+            sourceCountry,
           });
           await setTransactionTags(tx, row.id, tagIds);
           return row;
@@ -293,6 +303,7 @@ export function createCashTransactionsRouter(deps: CashTxDeps): Router {
           "description",
           "categoryId",
           "tagIds",
+          "sourceCountry",
         ].some((key) => body[key] !== undefined);
         if (!hasField) throw badRequest("No updatable fields provided");
 
@@ -316,6 +327,11 @@ export function createCashTransactionsRouter(deps: CashTxDeps): Router {
           categoryIdRaw,
           type,
         );
+        const sourceCountryRaw =
+          body.sourceCountry !== undefined
+            ? parseSourceCountry(body.sourceCountry)
+            : existing.sourceCountry;
+        const sourceCountry = sourceCountryForTxType(type, sourceCountryRaw);
 
         const tagIdsProvided = body.tagIds !== undefined;
         const nextTagIds = tagIdsProvided
@@ -333,6 +349,7 @@ export function createCashTransactionsRouter(deps: CashTxDeps): Router {
             occurredAt,
             description,
             categoryId,
+            sourceCountry,
           });
           if (nextTagIds != null) {
             await setTransactionTags(tx, row.id, nextTagIds);

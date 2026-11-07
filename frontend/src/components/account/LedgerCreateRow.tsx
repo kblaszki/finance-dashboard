@@ -13,6 +13,7 @@ import {
   type CashTxType,
   type CreateCashTransactionInput,
 } from "../../api/transactionsApi";
+import { SOURCE_COUNTRY_OPTIONS } from "../../utils/sourceCountries";
 import { CategorySelectWithCreate } from "./CategorySelectWithCreate";
 import { categoryIdsForLedgerType } from "./categoryScope";
 import { LedgerTagField } from "./LedgerTagField";
@@ -44,6 +45,7 @@ export function LedgerCreateRow(props: {
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [tagIds, setTagIds] = useState<number[]>([]);
+  const [sourceCountry, setSourceCountry] = useState("");
   const [createBusy, setCreateBusy] = useState(false);
   const [focusNonce, setFocusNonce] = useState(0);
   const firstInputRef = useRef<HTMLInputElement | null>(null);
@@ -77,6 +79,7 @@ export function LedgerCreateRow(props: {
 
   function onTypeChange(next: CashTxType) {
     setType(next);
+    if (next !== "INCOME") setSourceCountry("");
     if (categoryId !== "") {
       const allowed = categoryIdsForLedgerType(props.categories, next);
       if (!allowed.has(Number(categoryId))) {
@@ -108,12 +111,15 @@ export function LedgerCreateRow(props: {
         description: description.trim() ? description.trim() : null,
         categoryId: categoryId === "" ? null : Number(categoryId),
         tagIds,
+        sourceCountry:
+          type === "INCOME" && sourceCountry !== "" ? sourceCountry : null,
       });
       setLastEnteredType(type);
       setAmount("");
       setDescription("");
       setCategoryId("");
       setTagIds([]);
+      setSourceCountry("");
       // Focus after React re-enables controls (was focusing while still disabled).
       setCreateBusy(false);
       setFocusNonce((n) => n + 1);
@@ -208,6 +214,26 @@ export function LedgerCreateRow(props: {
           aria-label="New description"
           placeholder="Description"
         />
+      </td>
+      <td className="col-text">
+        {type === "INCOME" ? (
+          <select
+            className="ledger-cell-input"
+            value={sourceCountry}
+            onChange={(e) => setSourceCountry(e.target.value)}
+            onKeyDown={onFieldKeyDown}
+            aria-label="New source country"
+          >
+            <option value="">Country (optional)</option>
+            {SOURCE_COUNTRY_OPTIONS.map((o) => (
+              <option key={o.code} value={o.code}>
+                {o.code} · {o.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="muted">—</span>
+        )}
       </td>
       <td className="col-actions">
         <form className="form-actions-row" onSubmit={onFormSubmit}>
