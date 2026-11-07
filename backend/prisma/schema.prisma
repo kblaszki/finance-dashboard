@@ -25,6 +25,7 @@ model User {
   importBatches ImportBatch[]
   categoryDescriptionRules CategoryDescriptionRule[]
   watchlistItems WatchlistItem[]
+  taxYearSnapshots TaxYearSnapshot[]
 }
 
 model Category {
@@ -405,6 +406,28 @@ model AssetTrade {
 
   @@index([accountId, occurredAt])
   @@index([instrumentId])
+}
+
+/// Frozen tax-year report payload (filing-grade archive).
+model TaxYearSnapshot {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  /// Calendar tax year (e.g. 2025).
+  taxYear        Int
+  /// pit38 | …
+  reportType     String
+  rulesetVersion String
+  /// Stable digest of in-scope trade ids + updatedAt.
+  inputsHash     String
+  /// JSON string of report payload at freeze time.
+  payload        String
+  frozenAt       DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taxYear, reportType])
+  @@index([userId, taxYear])
 }
 
 /// Global key/value app settings (e.g. marketLiveApi).
