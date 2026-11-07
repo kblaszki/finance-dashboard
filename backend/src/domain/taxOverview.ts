@@ -58,11 +58,6 @@ export type TaxOverview = {
     carryforwardAppliedPln: number;
     sellCount: number;
   };
-  belka: {
-    basePln: number;
-    taxDuePln: number;
-    rowCount: number;
-  };
   pitZg: TaxOverviewPitZg;
   cryptoPit: TaxOverviewCrypto;
   rental: TaxOverviewRental;
@@ -132,11 +127,6 @@ export async function buildTaxOverview(input: {
       realizedPnlPln: report.totals.realizedPnlPln,
       carryforwardAppliedPln: report.totals.carryforwardAppliedPln,
       sellCount: report.sells.length,
-    },
-    belka: {
-      basePln: report.belka.basePln,
-      taxDuePln: report.belka.taxDuePln,
-      rowCount: report.belka.rows.length,
     },
     pitZg: {
       basePln: pitZg.basePln,

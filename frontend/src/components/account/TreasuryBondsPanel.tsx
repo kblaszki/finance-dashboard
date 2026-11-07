@@ -140,9 +140,10 @@ export function TreasuryBondsPanel(props: Props) {
       <h2 className="section-title">Treasury bonds</h2>
       <p className="muted">
         Net worth and account equity use <strong>gross</strong> value (nominal +
-        accrued). Liquidation net subtracts early-exit fee and an estimated Belka
-        tax (19%). Coupon cash goes through{" "}
-        <Link to="/cashflow">Cashflow</Link> when recorded.
+        accrued). Liquidation net subtracts early-exit fee and an estimated
+        capital gains tax (19%) for early exit — not a filing figure; interest
+        tax on retail SP bonds is usually withheld at source. Coupon cash goes
+        through <Link to="/cashflow">Cashflow</Link> when recorded.
       </p>
 
       <StatusBlock loading={loading} error={error} />
@@ -170,7 +171,7 @@ export function TreasuryBondsPanel(props: Props) {
                     <th className="num">Nominal</th>
                     <th className="num">Gross</th>
                     <th className="num">Fee</th>
-                    <th className="num">Belka</th>
+                    <th className="num">Cap. gains tax</th>
                     <th className="num">Liq. net</th>
                     <th />
                   </tr>
@@ -195,7 +196,10 @@ export function TreasuryBondsPanel(props: Props) {
                         {formatMoney(p.valuation.earlyExitFee, currency)}
                       </td>
                       <td className="num">
-                        {formatMoney(p.valuation.belkaEstimate, currency)}
+                        {formatMoney(
+                          p.valuation.capitalGainsTaxEstimate,
+                          currency,
+                        )}
                       </td>
                       <td className="num">
                         {formatMoney(p.valuation.liquidationNet, currency)}

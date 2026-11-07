@@ -153,7 +153,7 @@ Nested under an owned account. Cross-user or unknown account → `404`. `amount`
 | POST | `/api/accounts/:accountId/corporate-actions` | Bearer | Body: `kind` (`SPLIT`\|`MERGER_AUDIT`\|`SPINOFF_AUDIT`), `instrumentId`; optional `effectiveAt`, `notes`. SPLIT also requires `ratioNum`, `ratioDen` (positive ints). Scales open lots for SPLIT; audit kinds write event only. No cash / SELL. No reverse. 201 |
 | GET | `/api/accounts/:accountId/position-transfers` | Bearer | List position transfers where account is from or to (`effectiveAt` desc). |
 | POST | `/api/accounts/:accountId/position-transfers` | Bearer | Body: `toAccountId`, `instrumentId`, `quantity`; optional `effectiveAt`, `notes`. Both accounts owned `BROKERAGE`, same currency. FIFO-moves open qty; no cash / SELL. No reverse. 201 |
-| GET | `/api/accounts/:accountId/bond-positions` | Bearer | List Polish retail SP bond lots + per-row `valuation` (nominal, accrued, gross, earlyExitFee, costBasis, belkaEstimate, liquidationNet) and `totals` (nominalValue, grossValue, liquidationNet). `TREASURY_BONDS` + PLN only; else 400. 404 if not owned. |
+| GET | `/api/accounts/:accountId/bond-positions` | Bearer | List Polish retail SP bond lots + per-row `valuation` (nominal, accrued, gross, earlyExitFee, costBasis, capitalGainsTaxEstimate, liquidationNet) and `totals` (nominalValue, grossValue, liquidationNet). `TREASURY_BONDS` + PLN only; else 400. 404 if not owned. |
 | POST | `/api/accounts/:accountId/bond-positions` | Bearer | Create bond lot. Body: `seriesCode`, `quantity`, `unitPurchasePrice`, `purchasedAt`, `rateKind`, `currentAnnualRatePct`, `couponFrequency`, `periodStart`, `maturityDate`; optional `issuer` (default `SKARB_PANSTWA`), `unitNominal` (default 100), `earlyExitFeePerUnit` (default 1), `notes`. Account must be `TREASURY_BONDS` and `PLN`. 201 |
 | PATCH | `/api/accounts/:accountId/bond-positions/:id` | Bearer | Update rate/qty/dates/fee/notes/series fields. 404 if missing. |
 | DELETE | `/api/accounts/:accountId/bond-positions/:id` | Bearer | Delete lot. 204 |
@@ -165,12 +165,11 @@ Versioned ledger helper — see [tax-pl.md](../explanation/tax-pl.md). Year = ca
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
 | GET | `/api/tax/:year/checklist` | Bearer | Default filing checklist merged with user toggles: `{ taxYear, items: [{ itemKey, label, done, updatedAt }] }`. |
-| PATCH | `/api/tax/:year/checklist/:itemKey` | Bearer | Body `{ done: boolean }`. Keys: `gather_pit8c`\|`review_pit38`\|`review_belka`\|`file_return`. Upserts `TaxChecklistItem`. 200 |
-| GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub: `pit38` totals, `belka` summary, `pitZg` / `cryptoPit` (each with `stale`/`frozenAt`), live `rental` + `wrappers`, empty `placeholders[]`. `mode=frozen` fails closed if PIT-38, PIT/ZG, or crypto freeze is missing → `404` (no silent live fallback). |
-| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `belka` (base/taxDue/rows/exclusions/categoryIds), `derivativesNotice` (`show`, `instruments[]` — informational FR-025), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
-| POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report (includes Belka) |
+| PATCH | `/api/tax/:year/checklist/:itemKey` | Bearer | Body `{ done: boolean }`. Keys: `gather_pit8c`\|`review_pit38`\|`file_return`. Upserts `TaxChecklistItem`. 200 |
+| GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub: `pit38` totals, `pitZg` / `cryptoPit` (each with `stale`/`frozenAt`), live `rental` + `wrappers`, empty `placeholders[]`. `mode=frozen` fails closed if PIT-38, PIT/ZG, or crypto freeze is missing → `404` (no silent live fallback). |
+| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `derivativesNotice` (`show`, `instruments[]` — informational FR-025), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
+| POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report |
 | GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |
-| GET | `/api/tax/:year/belka.csv` | Bearer | CSV of Belka income rows; query `mode` as above |
 | GET | `/api/tax/:year/pit-zg` | Bearer | Query `mode=live\|frozen`. Foreign-source INCOME (`sourceCountry` set, ≠ `PL`), IKE/IKZE excluded. Body includes `stale`, `frozenAt`, `rulesetVersion`. NBP mid D-1 FX. Frozen without snapshot → `404`. |
 | POST | `/api/tax/:year/pit-zg/freeze` | Bearer | Upsert `TaxYearSnapshot` `reportType=pit_zg`; 201 |
 | GET | `/api/tax/:year/pit-zg.csv` | Bearer | CSV of PIT/ZG income rows; query `mode` as above |
@@ -182,8 +181,6 @@ Versioned ledger helper — see [tax-pl.md](../explanation/tax-pl.md). Year = ca
 | GET | `/api/tax/wrapper-events` | Bearer | List IKE/IKZE contribution/withdrawal events |
 | POST | `/api/tax/wrapper-events` | Bearer | Body `accountId`, `kind`, `amount`, `occurredAt`, optional `notes`. 201 |
 | DELETE | `/api/tax/wrapper-events/:id` | Bearer | 204 |
-| GET | `/api/tax/belka-categories` | Bearer | Mapped INCOME categories `{ categoryId, name, ledgerType }[]` |
-| PUT | `/api/tax/belka-categories` | Bearer | Body `{ categoryIds: number[] }` replace-all; owned INCOME only. 200 |
 | GET | `/api/tax/loss-carryforwards` | Bearer | List own `TaxLossCarryforward` rows |
 | POST | `/api/tax/loss-carryforwards` | Bearer | Body: `originYear`, `originalAmountPln`, optional `remainingAmountPln`, `lumpSumTaxYear` (≤5M path election within 5y window), `notes`. One row per `(userId, originYear)` → `409` on duplicate. 201 |
 | PATCH | `/api/tax/loss-carryforwards/:id` | Bearer | Update `originalAmountPln` / `remainingAmountPln` / `lumpSumTaxYear` / `notes`. Owned only. 200 |

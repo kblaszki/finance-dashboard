@@ -9,11 +9,11 @@ title: Polish retail treasury bond positions
 
 ## Summary
 
-Track Polish retail Skarb Państwa bond lots on `TREASURY_BONDS` accounts with manual rates, gross equity in net worth, and a Belka/fee liquidation estimate on the account detail card.
+Track Polish retail Skarb Państwa bond lots on `TREASURY_BONDS` accounts with manual rates, gross equity in net worth, and a capital-gains-tax/fee liquidation estimate on the account detail card.
 
 ## User value
 
-See bond book value in wealth totals without abusing equity `Holding` / Markets, and estimate early-exit proceeds after fee and Belka.
+See bond book value in wealth totals without abusing equity `Holding` / Markets, and estimate early-exit proceeds after fee and capital gains tax.
 
 ## Surfaces
 
@@ -26,7 +26,7 @@ See bond book value in wealth totals without abusing equity `Holding` / Markets,
 ## Acceptance
 
 - [x] Create/list/update/delete bond lots only on owned `TREASURY_BONDS` + PLN accounts
-- [x] Valuation: nominal, accrued (actual/365), gross, early-exit fee, Belka 19% estimate, liquidation net
+- [x] Valuation: nominal, accrued (actual/365), gross, early-exit fee, capital gains tax 19% estimate, liquidation net
 - [x] Account `holdingsValue` / net worth include bond **gross** (bucket remains `other`)
 - [x] Account detail panel shows table + add form; notes that NW uses gross
 
@@ -34,7 +34,7 @@ See bond book value in wealth totals without abusing equity `Holding` / Markets,
 
 - How-to: [docs/how-to/treasury-bonds.md](../../../docs/how-to/treasury-bonds.md)
 - Domain: [docs/reference/domain.md](../../../docs/reference/domain.md) (`BondPosition`)
-- Related planned: FR-033 coupon schedules / record-income; FR-027 full Belka tax report; IKE/IKZE bond sleeve
+- Related planned: FR-033 coupon schedules / record-income; FR-027 withheld-at-source summary; IKE/IKZE bond sleeve
 
 ## Out of scope / follow-ups
 

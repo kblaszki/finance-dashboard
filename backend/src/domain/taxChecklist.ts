@@ -13,10 +13,6 @@ export const TAX_CHECKLIST_DEFAULTS = [
     label: "Przejrzyj PIT-38 (zyski kapitałowe)",
   },
   {
-    itemKey: "review_belka",
-    label: "Przejrzyj sekcję Belka (odsetki)",
-  },
-  {
     itemKey: "file_return",
     label: "Złóż zeznanie / zapłać podatek",
   },

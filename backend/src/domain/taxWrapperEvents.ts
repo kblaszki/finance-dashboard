@@ -187,6 +187,6 @@ export async function buildWrapperYearSummary(input: {
     withdrawalPln,
     contributionCount,
     withdrawalCount,
-    note: "Informational only — not applied to PIT-38/Belka. Early-withdrawal tax not computed.",
+    note: "Informational only — not applied to PIT-38. Early-withdrawal tax not computed.",
   };
 }

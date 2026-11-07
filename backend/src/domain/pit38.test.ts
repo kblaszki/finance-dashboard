@@ -31,11 +31,10 @@ test("taxYearBoundsWarsaw is full calendar year", () => {
   });
 });
 
-test("resolveTaxRuleset uses 19% and version pl-tax-YEAR.12", () => {
+test("resolveTaxRuleset uses 19% and version pl-tax-YEAR.13", () => {
   const r = resolveTaxRuleset(2025);
   assert.equal(r.pit38Rate, 0.19);
-  assert.equal(r.belkaRate, 0.19);
-  assert.equal(r.rulesetVersion, "pl-tax-2025.12");
+  assert.equal(r.rulesetVersion, "pl-tax-2025.13");
 });
 
 test("fxWarsawYmd prefers settlementDate when set", () => {
@@ -65,7 +64,7 @@ test("FIFO realizedPnl feeds PIT-38 cost math", () => {
 test("pit38Csv emits header and taxable rows only", () => {
   const csv = pit38Csv({
     taxYear: 2025,
-    rulesetVersion: "pl-tax-2025.12",
+    rulesetVersion: "pl-tax-2025.13",
     disclaimer: "x",
     mode: "live",
     stale: false,
@@ -80,14 +79,7 @@ test("pit38Csv emits header and taxable rows only", () => {
       taxDuePln: 3.61,
     },
     carryforwardApplications: [],
-    belka: {
-      basePln: 0,
-      taxDuePln: 0,
-      rows: [],
-      exclusions: [],
-      ratesUsed: [],
-      categoryIds: [],
-    },
+    derivativesNotice: { show: false, instruments: [] },
     sells: [
       {
         tradeId: 9,

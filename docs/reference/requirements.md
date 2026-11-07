@@ -23,7 +23,7 @@ Hub: [docs/README.md](../README.md).
 | MVP-051 | Private deploy tooling | `create-user`, `db:backup`, [private-deploy.md](../how-to/private-deploy.md) |
 | MVP-052 | Production auth rate limits | `app.ts` (login, register, password, email share one limiter) |
 | FR-006 | Extended account types | `Account` model; allow-list in `domain/accountTypes.ts` includes `CREDIT_CARD`, `IKE`, `IKZE`, `TREASURY_BONDS`; `/api/accounts`; `/accounts` UI type select — type-specific fields still planned for some types |
-| MVP-026 | Polish retail treasury bond positions | `BondPosition` on `TREASURY_BONDS` + PLN; bond-positions CRUD; gross in equity/NW; Belka estimate on card; [treasury-bonds.md](../how-to/treasury-bonds.md) |
+| MVP-026 | Polish retail treasury bond positions | `BondPosition` on `TREASURY_BONDS` + PLN; bond-positions CRUD; gross in equity/NW; capital gains tax estimate on card; [treasury-bonds.md](../how-to/treasury-bonds.md) |
 | MVP-011 | Cash ledger INCOME/EXPENSE | `CashTransaction`; `domain/cashLedger.ts`; `/api/accounts/:id/transactions`; `/accounts/:id` |
 | MVP-013 | Cash ledger CSV export | `GET /api/accounts/:id/transactions/export`; `domain/cashLedgerCsv.ts`; Download CSV on `/accounts/:id` |
 | MVP-014 | Cash ledger CSV import | `POST /api/accounts/:id/transactions/import`; `domain/cashLedgerCsvImport.ts`; Upload CSV on `/accounts/:id` |
@@ -55,10 +55,10 @@ Hub: [docs/README.md](../README.md).
 | FR-023 | Tax report sell rows | Rich `sells[]` + CSV (settlement, PLN proceeds/cost, FX as-of, lot closes) on `/tax/:year` |
 | FR-042 | Tax loss carryforward | `TaxLossCarryforward` CRUD `/api/tax/loss-carryforwards`; applied in PIT-38 totals |
 | FR-050 | Pre-sell tax simulator | `POST /api/tax/pre-sell-simulator`; Estimate tax on `BrokerageHoldingsPanel` |
-| FR-027 | Belka lean (mapped INCOME) | `TaxBelkaCategory`; `belka` on PIT-38; `GET/PUT /api/tax/belka-categories`; `…/belka.csv` |
+| FR-027 | Withheld-at-source capital gains tax summary (backlog) | Interest / PL dividends / domestic funds — not in tax report yet |
 | FR-040 | Stock splits (lean) | `CorporateAction`; `POST/GET …/corporate-actions`; scale open lots; merger/spinoff audit-only |
 | FR-041 | Position transfers | `PositionTransfer`; `POST/GET …/position-transfers`; FIFO cost preserve; BROKERAGE-only |
-| FR-046 | Tax overview hub | `GET /api/tax/:year/overview`; `/tax/:year/overview` cards for PIT-38/Belka/PIT-ZG/crypto/rental/wrappers |
+| FR-046 | Tax overview hub | `GET /api/tax/:year/overview`; `/tax/:year/overview` cards for PIT-38/PIT-ZG/crypto/rental/wrappers |
 | FR-045 | Tax calendar checklist | `TaxChecklistItem`; `GET/PATCH …/checklist`; `/tax/calendar` |
 | FR-025 | Derivatives notice | `derivativesNotice` on PIT-38/overview; informational only |
 | FR-028 | PIT/ZG lean | `CashTransaction.sourceCountry`; `GET …/pit-zg` + CSV; `pitZg` on overview |
@@ -82,7 +82,7 @@ Hub: [docs/README.md](../README.md).
 | 0 | Specs + law matrix | docs |
 | 1 | PIT-38 report + snapshot + CSV + IKE/IKZE exclude | FR-022, FR-023, MVP-060 lite, FR-048 lite |
 | 2 | *(shipped)* Carryforward, pre-sell sim, detail polish | FR-042, FR-050, FR-023 polish |
-| 3 | *(shipped)* Belka lean from mapped INCOME cash | FR-027 |
+| 3 | *(removed)* Belka lean; FR-027 backlog = withheld-at-source summary | FR-027 backlog |
 | 4 | *(shipped lean)* Stock splits + CA audit | FR-040 |
 | 4b | *(shipped)* Position transfers between BROKERAGE | FR-041 |
 | 5 lean | *(shipped)* Overview + calendar + derivatives + PIT/ZG + crypto PIT + rental helper + wrapper events lite | FR-046, FR-045, FR-025, FR-028, FR-043, FR-026, MVP-060 lite |

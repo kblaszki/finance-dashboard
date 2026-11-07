@@ -27,7 +27,6 @@ model User {
   watchlistItems WatchlistItem[]
   taxYearSnapshots TaxYearSnapshot[]
   taxLossCarryforwards TaxLossCarryforward[]
-  taxBelkaCategories TaxBelkaCategory[]
   taxChecklistItems TaxChecklistItem[]
   taxWrapperEvents TaxWrapperEvent[]
   corporateActions CorporateAction[]
@@ -50,7 +49,6 @@ model Category {
   cashTransactions CashTransaction[]
   cashTransfers CashTransfer[]
   descriptionRules CategoryDescriptionRule[]
-  taxBelkaCategories TaxBelkaCategory[]
 
   @@unique([userId, nameKey])
   @@index([userId])
@@ -477,7 +475,7 @@ model TaxChecklistItem {
   id        Int      @id @default(autoincrement())
   userId    Int
   taxYear   Int
-  /// Stable key e.g. gather_pit8c | review_pit38 | review_belka | file_return
+  /// Stable key e.g. gather_pit8c | review_pit38 | file_return
   itemKey   String
   done      Boolean  @default(false)
   updatedAt DateTime @updatedAt
@@ -486,20 +484,6 @@ model TaxChecklistItem {
 
   @@unique([userId, taxYear, itemKey])
   @@index([userId, taxYear])
-}
-
-/// User-mapped INCOME category that feeds Belka tax-year section (FR-027).
-model TaxBelkaCategory {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  categoryId Int
-  createdAt  DateTime @default(now())
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, categoryId])
-  @@index([userId])
-  @@index([categoryId])
 }
 
 /// User-asserted prior-year capital loss for PIT-38 carryforward (FR-042).

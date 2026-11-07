@@ -60,7 +60,7 @@ Never load all docs. Prefer reference for facts, how-to for tasks, explanation f
 | [corporate-actions.md](how-to/corporate-actions.md) | Stock splits + audit-only merger/spinoff on holdings |
 | [position-transfers.md](how-to/position-transfers.md) | Move open qty between owned BROKERAGE accounts (FIFO cost preserved) |
 | [tax-calendar.md](how-to/tax-calendar.md) | Tax-year filing checklist + informal deadline blurb |
-| [treasury-bonds.md](how-to/treasury-bonds.md) | Polish retail SP bond lots on TREASURY_BONDS, valuation, Belka estimate |
+| [treasury-bonds.md](how-to/treasury-bonds.md) | Polish retail SP bond lots on TREASURY_BONDS, valuation, capital gains tax estimate |
 | [tax-year-workflow.md](how-to/tax-year-workflow.md) | PIT-38 live/freeze/CSV tax year workflow |
 | [write-integration-tests.md](how-to/write-integration-tests.md) | HTTP / integration tests |
 | [private-deploy.md](how-to/private-deploy.md) | Private single-user deploy |
@@ -83,7 +83,7 @@ Never load all docs. Prefer reference for facts, how-to for tasks, explanation f
 |-----|----------|
 | [architecture.md](explanation/architecture.md) | Auth and request flow |
 | [holdings-market-architecture.md](explanation/holdings-market-architecture.md) | Holdings / lots / MTM architecture (as-built) |
-| [tax-pl.md](explanation/tax-pl.md) | Polish capital-gains / Belka / wrappers model + filing-grade rule matrix |
+| [tax-pl.md](explanation/tax-pl.md) | Polish capital-gains / PIT-38 / wrappers model + filing-grade rule matrix |
 | [fifo-cost-basis.md](explanation/fifo-cost-basis.md) | Lot/LotClose FIFO ↔ PIT-38 cost basis |
 | [fullstack-practices.md](explanation/fullstack-practices.md) | Fullstack practices rubric |
 

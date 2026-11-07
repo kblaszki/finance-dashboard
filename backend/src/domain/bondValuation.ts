@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
-export const BELKA_RATE = new Prisma.Decimal("0.19");
+/** Flat 19% capital gains tax rate (estimate on early liquidation). */
+export const CAPITAL_GAINS_TAX_RATE = new Prisma.Decimal("0.19");
 
 export const BOND_RATE_KINDS = [
   "FIXED",
@@ -34,7 +35,7 @@ export type BondValuation = {
   grossValue: number;
   earlyExitFee: number;
   costBasis: number;
-  belkaEstimate: number;
+  capitalGainsTaxEstimate: number;
   liquidationNet: number;
 };
 
@@ -95,9 +96,9 @@ export function valueBondPosition(input: BondValuationInput): BondValuation {
     0,
     grossValue.sub(earlyExitFee).sub(costBasis),
   );
-  const belkaEstimate = round2(taxable.mul(BELKA_RATE));
+  const capitalGainsTaxEstimate = round2(taxable.mul(CAPITAL_GAINS_TAX_RATE));
   const liquidationNet = round2(
-    grossValue.sub(earlyExitFee).sub(belkaEstimate),
+    grossValue.sub(earlyExitFee).sub(capitalGainsTaxEstimate),
   );
 
   return {
@@ -106,7 +107,7 @@ export function valueBondPosition(input: BondValuationInput): BondValuation {
     grossValue: grossValue.toNumber(),
     earlyExitFee: earlyExitFee.toNumber(),
     costBasis: costBasis.toNumber(),
-    belkaEstimate: belkaEstimate.toNumber(),
+    capitalGainsTaxEstimate: capitalGainsTaxEstimate.toNumber(),
     liquidationNet: liquidationNet.toNumber(),
   };
 }

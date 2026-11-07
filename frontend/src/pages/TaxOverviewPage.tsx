@@ -155,8 +155,9 @@ export function TaxOverviewPage() {
       <header className="page-header">
         <h1 className="page-title">Tax overview · {year}</h1>
         <p className="muted">
-          Year hub for PIT-38, Belka, PIT/ZG, crypto scale, and rental cash
-          helper.
+          Year hub for PIT-38 (securities + crypto), PIT/ZG, and rental cash
+          helper. Interest and Polish dividends withheld at source are outside
+          this report.
         </p>
       </header>
 
@@ -218,8 +219,7 @@ export function TaxOverviewPage() {
           {data.stale ? (
             <div className="error-banner" role="status">
               <p>
-                PIT-38/Belka snapshot is stale relative to current trades or
-                Belka-mapped income. Review{" "}
+                PIT-38 snapshot is stale relative to current trades. Review{" "}
                 <Link to={`/tax/${year}`}>live PIT-38</Link> and re-freeze if
                 appropriate. Calendar checklist: re-check{" "}
                 <em>review PIT-38</em>.
@@ -263,21 +263,6 @@ export function TaxOverviewPage() {
             </p>
             <p>
               <Link to={`/tax/${year}`}>Open PIT-38 report</Link>
-            </p>
-          </section>
-
-          <section className="card" aria-label="Belka summary">
-            <h2 className="section-title">Belka</h2>
-            <p>
-              Base{" "}
-              <strong>{formatMoney(data.belka.basePln, "PLN")}</strong>
-              {" · "}
-              Tax due estimate{" "}
-              <strong>{formatMoney(data.belka.taxDuePln, "PLN")}</strong>
-            </p>
-            <p className="muted">
-              {data.belka.rowCount} mapped income row
-              {data.belka.rowCount === 1 ? "" : "s"} (see PIT-38 Belka section)
             </p>
           </section>
 
@@ -344,7 +329,7 @@ export function TaxOverviewPage() {
             </p>
             {csvError ? <p className="error-banner">{csvError}</p> : null}
             <p className="muted">
-              Separate freeze from PIT-38/Belka. IKE/IKZE income is excluded.
+              Separate freeze from PIT-38. IKE/IKZE income is excluded.
             </p>
           </section>
 

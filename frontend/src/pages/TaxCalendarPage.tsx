@@ -89,7 +89,7 @@ export function TaxCalendarPage() {
       {overview?.stale ? (
         <div className="error-banner" role="status">
           <p>
-            Frozen PIT-38/Belka snapshot for {year} is stale. Review{" "}
+            Frozen PIT-38 snapshot for {year} is stale. Review{" "}
             <Link to={`/tax/${year}/overview`}>overview</Link> or{" "}
             <Link to={`/tax/${year}`}>PIT-38</Link> and re-freeze. Soft reminder:
             uncheck/re-check <em>review PIT-38</em> on the checklist after

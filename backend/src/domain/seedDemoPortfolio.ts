@@ -1,5 +1,4 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
-import { setBelkaCategories } from "./belka";
 import { categoryNameKey, seedDefaultCategories } from "./categories";
 import {
   signedDelta,
@@ -741,7 +740,6 @@ async function wipeDemoPortfolio(db: Db, userId: number): Promise<void> {
   await db.taxYearSnapshot.deleteMany({ where: { userId } });
   await db.taxLossCarryforward.deleteMany({ where: { userId } });
   await db.taxWrapperEvent.deleteMany({ where: { userId } });
-  await db.taxBelkaCategory.deleteMany({ where: { userId } });
   await db.taxChecklistItem.deleteMany({ where: { userId } });
   // CashTransfer Restricts account delete — clear headers (cascades legs) first.
   await db.cashTransfer.deleteMany({ where: { userId } });
@@ -1143,8 +1141,4 @@ export async function seedDemoPortfolio(
     });
   }
 
-  const interestCatId = categoryMap["Interest credit"];
-  if (interestCatId != null) {
-    await setBelkaCategories(db, userId, [interestCatId]);
-  }
 }

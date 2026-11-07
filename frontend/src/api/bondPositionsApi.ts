@@ -13,7 +13,7 @@ export type BondValuation = {
   grossValue: number;
   earlyExitFee: number;
   costBasis: number;
-  belkaEstimate: number;
+  capitalGainsTaxEstimate: number;
   liquidationNet: number;
 };
 

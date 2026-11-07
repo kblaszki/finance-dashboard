@@ -10,7 +10,7 @@ phase: 5
 
 ## Summary
 
-Single-year overview linking PIT-38, Belka, and placeholders for crypto/rental/PIT-ZG — tax subnav hub, not a top-level sidebar dump.
+Single-year overview linking PIT-38 and helpers for crypto/rental/PIT-ZG — tax subnav hub, not a top-level sidebar dump.
 
 ## Surfaces
 

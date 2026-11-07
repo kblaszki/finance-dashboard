@@ -250,7 +250,7 @@ export const accountBalanceHistoryFixture: AccountBalanceHistory = {
 
 export const taxOverviewFixture: TaxOverview = {
   taxYear: 2025,
-  rulesetVersion: "pl-tax-2025.12",
+  rulesetVersion: "pl-tax-2025.13",
   disclaimer: "Informational helper only.",
   mode: "live",
   stale: false,
@@ -262,7 +262,6 @@ export const taxOverviewFixture: TaxOverview = {
     carryforwardAppliedPln: 0,
     sellCount: 1,
   },
-  belka: { basePln: 50, taxDuePln: 9.5, rowCount: 1 },
   pitZg: {
     basePln: 20,
     byCountry: [{ country: "US", amountPln: 20, count: 1 }],
@@ -696,7 +695,6 @@ function assertTaxOverviewShape(value: TaxOverview): void {
     "stale",
     "frozenAt",
     "pit38",
-    "belka",
     "pitZg",
     "cryptoPit",
     "rental",
@@ -710,9 +708,6 @@ function assertTaxOverviewShape(value: TaxOverview): void {
   }
   if (typeof value.pit38.taxableGainPln !== "number") {
     throw new Error("taxOverview.pit38.taxableGainPln");
-  }
-  if (typeof value.belka.basePln !== "number") {
-    throw new Error("taxOverview.belka.basePln");
   }
   if (!Array.isArray(value.pitZg.byCountry)) {
     throw new Error("taxOverview.pitZg.byCountry");

@@ -95,7 +95,7 @@ Frozen tax report snapshot for one user/year/report type.
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
 | reportType | String | `pit38` | `pit_zg` | `crypto_pit` |
-| rulesetVersion | String | e.g. `pl-tax-2025.12` |
+| rulesetVersion | String | e.g. `pl-tax-2025.13` |
 | inputsHash | String | SHA-256 of in-scope inputs for that report type |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |
@@ -148,24 +148,11 @@ Per-user tax-year filing checklist toggle (FR-045).
 | id | Int | PK |
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
-| itemKey | String | `gather_pit8c` \| `review_pit38` \| `review_belka` \| `file_return` |
+| itemKey | String | `gather_pit8c` \| `review_pit38` \| `file_return` |
 | done | Boolean | Default false |
 | createdAt / updatedAt | DateTime | |
 
 Unique `[userId, taxYear, itemKey]`. Domain: `taxChecklist.ts`. How-to: [tax-calendar.md](../how-to/tax-calendar.md).
-
-## TaxBelkaCategory
-
-User-mapped INCOME category that feeds the Belka tax-year section (FR-027 lean).
-
-| Field | Type | Notes |
-|-------|------|-------|
-| id | Int | PK |
-| userId | Int | FK → User (`onDelete: Cascade`) |
-| categoryId | Int | FK → Category (`onDelete: Cascade`); must be owned `INCOME` |
-| createdAt | DateTime | |
-
-Unique `[userId, categoryId]`. Domain: `belka.ts`. How-to: [tax-year-workflow.md](../how-to/tax-year-workflow.md).
 
 ## TaxLossCarryforward
 
@@ -186,7 +173,7 @@ Unique `[userId, originYear]`. Domain: `taxLossCarryforward.ts` (apply caps into
 
 ## BondPosition
 
-Polish retail treasury bond lot on a `TREASURY_BONDS` account (not equity `Holding` / Markets). Currency = account currency; create API requires `PLN`. Valuation: `backend/src/domain/bondValuation.ts` (actual/365 accrual, early-exit fee, Belka 19% estimate). Net worth / account equity uses **gross** (nominal + accrued); liquidation net is list/detail only.
+Polish retail treasury bond lot on a `TREASURY_BONDS` account (not equity `Holding` / Markets). Currency = account currency; create API requires `PLN`. Valuation: `backend/src/domain/bondValuation.ts` (actual/365 accrual, early-exit fee, capital gains tax 19% estimate). Net worth / account equity uses **gross** (nominal + accrued); liquidation net is list/detail only.
 
 | Field | Type | Notes |
 |-------|------|-------|

@@ -23,7 +23,7 @@ related_code:
 
 1. Open `/tax/calendar` (or the **Calendar** tab under Tax). Optional `?year=YYYY`.
 2. Review the informal filing-window blurb (confirm against official MF calendars each year).
-3. Toggle checklist items (PIT-8C gather, PIT-38 review, Belka review, file return). State is per user/year.
+3. Toggle checklist items (PIT-8C gather, PIT-38 review, file return). State is per user/year.
 4. Use **Overview** / **PIT-38** tabs for report details.
 
 ## API sketch
@@ -33,4 +33,4 @@ GET /api/tax/:year/checklist
 PATCH /api/tax/:year/checklist/:itemKey
 ```
 
-PATCH body: `{ "done": true|false }`. Allowed keys: `gather_pit8c`, `review_pit38`, `review_belka`, `file_return`.
+PATCH body: `{ "done": true|false }`. Allowed keys: `gather_pit8c`, `review_pit38`, `file_return`.

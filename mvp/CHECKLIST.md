@@ -76,7 +76,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-023 | Tax report sell-row and instrument detail | done | [features/tax/tax-report-detail-rows.md](features/tax/tax-report-detail-rows.md) | Tax report tables |
 | FR-025 | Derivatives notice on tax report | done | [features/tax/derivatives-notice.md](features/tax/derivatives-notice.md) | Tax overview + PIT-38 |
 | FR-026 | Rental PIT-36 helper section | done | [features/tax/rental-pit36-helper.md](features/tax/rental-pit36-helper.md) | Tax report |
-| FR-027 | Belka on interest and coupons | done | [features/tax/belka-interest.md](features/tax/belka-interest.md) | /tax/:year Belka section |
+| FR-027 | Withheld-at-source capital gains tax summary | backlog | — | Interest / PL dividends / domestic funds (outside PIT-38 self-file report) |
 | FR-028 | PIT/ZG foreign income helper | done | [features/tax/pit-zg-helper.md](features/tax/pit-zg-helper.md) | Tax overview + ledger country |
 | MVP-060 | IKE/IKZE/PPK tax wrappers | done | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | PIT-38 exclusions (Phase 1 lite); settings later |
 | FR-040 | Corporate actions and stock splits | done | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | BrokerageHoldingsPanel |
@@ -186,7 +186,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **done** [FR-023 Tax report sell-row and instrument detail](features/tax/tax-report-detail-rows.md)
 - **done** [FR-025 Derivatives notice on tax report](features/tax/derivatives-notice.md)
 - **done** [FR-026 Rental PIT-36 helper section](features/tax/rental-pit36-helper.md)
-- **done** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)
+- **backlog** FR-027 Withheld-at-source capital gains tax summary
 - **done** [FR-028 PIT/ZG foreign income helper](features/tax/pit-zg-helper.md)
 - **done** [MVP-060 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
 - **done** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)

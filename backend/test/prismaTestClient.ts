@@ -62,7 +62,6 @@ export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.bondPosition.deleteMany();
   await prisma.taxYearSnapshot.deleteMany();
   await prisma.taxLossCarryforward.deleteMany();
-  await prisma.taxBelkaCategory.deleteMany();
   await prisma.taxChecklistItem.deleteMany();
   await prisma.category.updateMany({ data: { parentId: null } });
   await prisma.category.deleteMany();

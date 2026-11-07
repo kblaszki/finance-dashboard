@@ -1,6 +1,6 @@
 ---
 diataxis: explanation
-use_when: Understanding Polish personal capital-gains tax model, PIT-38 vs Belka vs wrappers, filing-grade rule matrix
+use_when: Understanding Polish personal capital-gains tax model, PIT-38 vs withheld-at-source, wrappers, filing-grade rule matrix
 audience: both
 related_docs:
   - docs/how-to/tax-year-workflow.md
@@ -11,7 +11,6 @@ related_code:
   - backend/src/domain/taxRuleset.ts
   - backend/src/domain/pit38.ts
   - backend/src/domain/taxLossCarryforward.ts
-  - backend/src/domain/belka.ts
   - backend/src/domain/corporateActions.ts
   - backend/src/domain/positionTransfers.ts
   - backend/src/domain/preSellSimulator.ts
@@ -26,22 +25,24 @@ Hub: [docs/README.md](../README.md). How-to: [tax-year-workflow.md](../how-to/ta
 
 ## Disclaimer
 
-This product is a **versioned ledger helper**: PIT-38 applies a documented ruleset to brokerage FIFO lots; Belka, PIT/ZG, crypto, and rental are **lean** estimates. It is **not** a full tax return, legal advice, or an e-Deklaracje client. The taxpayer remains responsible for the return filed with the tax office.
+This product is a **versioned ledger helper**: PIT-38 applies a documented ruleset to brokerage FIFO lots; PIT/ZG, crypto, and rental are **lean** estimates. It is **not** a full tax return, legal advice, or an e-Deklaracje client. The taxpayer remains responsible for the return filed with the tax office.
+
+Use the official name **podatek od zysków kapitałowych** / **PIT-38**. Do not use the colloquial “Belka” in product copy.
 
 ## Regimes we model
 
 | Regime | Typical form / rate | In-app source | Phase |
 |--------|---------------------|---------------|-------|
 | Securities capital gains | PIT-38, **19%** flat | `AssetTrade` SELL + `Lot`/`LotClose` on `BROKERAGE` | 1 |
-| Interest / coupons (Belka) | 19% zryczałtowany | Mapped INCOME cash ledger categories (not bond liquidation estimate) | 3 |
+| Interest / coupons / PL dividends / domestic fund redemptions | 19% zryczałtowany, usually **withheld at source** | Outside tax report for now (backlog FR-027) | backlog |
 | IKE / IKZE / PPK wrappers | Generally outside PIT-38 until withdrawal | Account type + later withdrawal events | 1 lite / 6 full (`MVP-060`) |
-| Crypto | Separate scale / report | CRYPTO account FIFO sells + overview/CSV | 5 lean (`FR-043`) |
+| Crypto | PIT-38 część E (lean) | CRYPTO account FIFO sells + overview/CSV | 5 lean (`FR-043`) |
 | Rental | PIT-36 / ryczałt helpers | REAL_ESTATE cash + rentalTaxMethod | 5 lean (`FR-026`) |
 | Foreign-source aggregates | PIT/ZG helper | `CashTransaction.sourceCountry` INCOME lean + overview/CSV | 5 lean (`FR-028`) |
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.12`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Patch `.12` = acquisition-date FX for costs + CF lump-sum election.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.13`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Patch `.13` = remove Belka lean section; capital-gains naming only.
 
 ## Rule matrix (Phase 1–5 lean implemented)
 
@@ -64,11 +65,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `LOSS-CF-FIFO-YEAR` | Apply remaining balances **oldest `originYear` first** against positive `realizedPnlPln` before `taxDue` | Product + practice | `taxLossCarryforward.ts`, `pit38.ts` | Phase 2+ |
 | `WRAPPER-EXCLUDE` | Sells on `IKE`/`IKZE` excluded from PIT-38 totals; listed under `exclusions` | Dochody w IKE/IKZE zasadniczo poza PIT-38 do wypłaty (ustawy o IKE/IKZE) | `pit38.ts` | Phase 1 lite |
 | `SAME-CCY-V1` | Trades remain same-currency as brokerage v1; FX still converts account ccy → PLN | Align with holdings architecture | trade gate + `pit38.ts` | Phase 1 |
-| `SNAPSHOT` | Freeze writes `TaxYearSnapshot` (hash + payload + rulesetVersion); live hash ≠ frozen → stale; hash includes Belka cash inputs; overview/calendar show correction banners + re-freeze | Audyt / korekty (FR-048) | `taxSnapshot.ts`, TaxOverview/Calendar UI | Phase 1+6 lite |
-| `BELKA-RATE` | Belka due estimate = **19%** × year Belka income base (PLN) | Ustawa o PIT — zryczałtowany od odsetek (m.in. art. **30a**) | `taxRuleset.ts`, `belka.ts` | Phase 3+ |
-| `BELKA-SOURCE-LEDGER` | Base = user-mapped INCOME cash rows only; not `bondValuation.belkaEstimate` | Product boundary vs MVP-026 card | `belka.ts` | Phase 3+ |
-| `BELKA-WRAPPER-EXCLUDE` | IKE/IKZE account income excluded from Belka section | Align with wrapper lite | `belka.ts` | Phase 3+ |
-| `BELKA-YEAR` | Bucket by Warsaw YMD of cash `occurredAt` | Same calendar-year practice as PIT-38 | `belka.ts` | Phase 3+ |
+| `SNAPSHOT` | Freeze writes `TaxYearSnapshot` (hash + payload + rulesetVersion); live hash ≠ frozen → stale; hash covers SELL trades + CF rows; overview/calendar show correction banners + re-freeze | Audyt / korekty (FR-048) | `taxSnapshot.ts`, TaxOverview/Calendar UI | Phase 1+6 lite |
 | `SPLIT-LOT-SCALE` | Stock split: open lot `quantityOpen` × ratio, `unitCost` ÷ ratio; Σ(qty×cost) preserved; no realization | Non-taxable cost-basis reorganization | `corporateActions.ts` | Phase 4+ |
 | `CA-AUDIT-ONLY` | Merger/spinoff Phase 4 = audit row only (no lot mutation) | Avoid silent wrong P&L | `corporateActions.ts` | Phase 4+ |
 | `CA-NO-PIT38-SELL` | Corporate action never creates a taxable SELL | Distinct from disposal | `corporateActions.ts` | Phase 4+ |
@@ -76,7 +73,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `POS-XFER-FIFO-COST` | Destination lots inherit FIFO slice `unitCost`, `openedAt`, commission share | Preserve acquisition cost | `positionTransfers.ts` | Phase 4b+ |
 | `DERIV-NOTICE` | Informational banner when holdings/sells look derivative-like; no pricing; no PIT-38 inclusion change | Product boundary vs unsupported instruments | `derivativesNotice.ts`, `pit38.ts` | Phase 5+ |
 | `PITZG-BY-COUNTRY` | Foreign INCOME with `sourceCountry` set and ≠ `PL`, grouped by country in PLN (NBP D-1); missing country fail-soft via `unassignedIncomeCount`; IKE/IKZE excluded; freeze via `reportType=pit_zg` | PIT/ZG annex practice (country of source) | `pitZg.ts`, `taxSnapshot.ts`, `taxOverview.ts` | Phase 5 lean+ |
-| `CRYPTO-PIT-FIFO` | CRYPTO-account SELL FIFO → separate crypto PIT section (19% estimate); **lean securities-style model** (not annual crypto revenues/costs + cost CF; crypto↔crypto not modeled); not merged into PIT-38 | Product boundary vs securities | `cryptoPit.ts` | Phase 5 lean+ |
+| `CRYPTO-PIT-FIFO` | CRYPTO-account SELL FIFO → separate crypto PIT section (19% estimate); **lean securities-style model** (not annual crypto revenues/costs + cost CF; crypto↔crypto not modeled); not merged into PIT-38 securities totals | Product boundary vs securities | `cryptoPit.ts` | Phase 5 lean+ |
 | `RENTAL-CASH-LEAN` | REAL_ESTATE INCOME/EXPENSE cash → year helper; optional RYCZALT/SKALA note | Product lean vs FR-030/044 | `rental.ts` | Phase 5 lean+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
@@ -84,22 +81,22 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 
 **Pre-sell simulator:** dry-run FIFO against open lots; `incrementalTaxPln` = 19% × max(0, pnlPln) (marginal, not a full-year recompute). Domain: `preSellSimulator.ts`.
 
-**Belka lean:** user maps INCOME categories via `TaxBelkaCategory`; report embeds `belka` on PIT-38 JSON + `GET …/belka.csv`. FR-033 IncomeEvent / coupon calendar remains out of scope. Banks often withhold — helper estimate only.
+**Withheld at source (out of report):** bank interest, retail SP bond coupons/redemption, Polish dividends, domestic TFI redemptions — institution withholds; backlog FR-027 may later summarize amounts for awareness only.
 
 **PIT/ZG lean:** optional `sourceCountry` on INCOME cash; `buildPitZgSection` + overview/`GET …/pit-zg` + CSV/freeze (`reportType=pit_zg`).
 
-**Crypto PIT lean:** CRYPTO-account FIFO sells (securities-style lots); disclaimer states this is **not** the full Polish crypto annual cost model. Overview/`GET …/crypto-pit` + CSV/freeze (`reportType=crypto_pit`). Separate from PIT-38.
+**Crypto PIT lean:** CRYPTO-account FIFO sells (securities-style lots); disclaimer states this is **not** the full Polish crypto annual cost model. Overview/`GET …/crypto-pit` + CSV/freeze (`reportType=crypto_pit`). Separate from securities PIT-38 totals (form część E).
 
 **Rental helper lean:** REAL_ESTATE cash income/expense + optional `rentalTaxMethod`; overview/`GET …/rental` + CSV (live only).
 
-**Multi-report freeze:** PIT-38/Belka, PIT/ZG, and crypto each freeze independently. Overview `mode=frozen` fails closed when any of those three snapshots is missing (no silent live fallback).
+**Multi-report freeze:** PIT-38, PIT/ZG, and crypto each freeze independently. Overview `mode=frozen` fails closed when any of those three snapshots is missing (no silent live fallback).
 
 ## Phase roadmap (rule extensions)
 
 | Phase | Add to matrix | FR / MVP |
 |-------|---------------|----------|
 | 2 | *(shipped)* Loss carryforward ≤50%/year, 5-year window; settlementDate FX; pre-sell sim; sell-row polish | FR-042, FR-050, FR-023 polish |
-| 3 | *(shipped)* Belka lean from mapped INCOME cash (not bond card estimate; not FR-033) | FR-027 |
+| 3 | *(removed)* Belka lean from mapped INCOME — replaced by backlog FR-027 withheld-at-source summary | FR-027 backlog |
 | 4 | *(shipped lean)* Stock splits + merger/spinoff audit | FR-040 |
 | 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
 | 5 lean | *(shipped)* Overview + checklist + derivatives + PIT/ZG + crypto PIT + rental helper + wrapper events lite | FR-046, FR-045, FR-025, FR-028, FR-043, FR-026, MVP-060 lite |

@@ -1,16 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { fetchCategories } from "../api/categoriesApi";
 import {
   createLossCarryforward,
   deleteLossCarryforward,
-  downloadBelkaCsv,
   downloadPit38Csv,
-  fetchBelkaCategories,
   fetchLossCarryforwards,
   fetchPit38Report,
   freezePit38Report,
-  setBelkaCategories,
   type TaxLossCarryforward,
 } from "../api/taxApi";
 import { StatusBlock } from "../components/ui/StatusBlock";
@@ -43,7 +39,6 @@ export function TaxPit38Page() {
   const [cfRemaining, setCfRemaining] = useState("");
   const [cfLumpSumYear, setCfLumpSumYear] = useState("");
   const [cfNotes, setCfNotes] = useState("");
-  const [belkaSelected, setBelkaSelected] = useState<number[]>([]);
 
   const load = useCallback(
     () => fetchPit38Report(year, mode),
@@ -58,30 +53,6 @@ export function TaxPit38Page() {
     loading: cfLoading,
     reload: reloadCf,
   } = useAsyncData(loadCf);
-
-  const loadIncomeCats = useCallback(async () => {
-    const cats = await fetchCategories();
-    return cats.filter((c) => c.ledgerType === "INCOME");
-  }, []);
-  const {
-    data: incomeCats,
-    error: incomeCatsError,
-    loading: incomeCatsLoading,
-  } = useAsyncData(loadIncomeCats);
-
-  const loadBelkaMap = useCallback(() => fetchBelkaCategories(), []);
-  const {
-    data: belkaMap,
-    error: belkaMapError,
-    loading: belkaMapLoading,
-    reload: reloadBelkaMap,
-  } = useAsyncData(loadBelkaMap);
-
-  useEffect(() => {
-    if (belkaMap) {
-      setBelkaSelected(belkaMap.map((m) => m.categoryId));
-    }
-  }, [belkaMap]);
 
   async function onFreeze() {
     setBusy(true);
@@ -110,48 +81,6 @@ export function TaxPit38Page() {
       URL.revokeObjectURL(url);
     } catch (err: unknown) {
       setActionErr(err instanceof Error ? err.message : "CSV download failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onBelkaCsv() {
-    setBusy(true);
-    setActionErr(null);
-    try {
-      const blob = await downloadBelkaCsv(year, mode);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `belka-${year}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err: unknown) {
-      setActionErr(
-        err instanceof Error ? err.message : "Belka CSV download failed",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function toggleBelkaCategory(id: number) {
-    setBelkaSelected((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  }
-
-  async function onSaveBelkaCategories() {
-    setBusy(true);
-    setActionErr(null);
-    try {
-      await setBelkaCategories(belkaSelected);
-      reloadBelkaMap();
-      reload();
-    } catch (err: unknown) {
-      setActionErr(
-        err instanceof Error ? err.message : "Failed to save Belka categories",
-      );
     } finally {
       setBusy(false);
     }
@@ -401,119 +330,8 @@ export function TaxPit38Page() {
               </ul>
             </section>
           ) : null}
-
-          <section className="panel">
-            <h2 className="section-title">Belka (interest / coupons)</h2>
-            <p className="muted">
-              19% estimate from INCOME cash rows in mapped categories — not the
-              treasury bond card liquidation Belka. Banks often withhold at
-              source.
-            </p>
-            <p>
-              Base {formatMoney(data.belka.basePln, "PLN")} · Tax estimate{" "}
-              {formatMoney(data.belka.taxDuePln, "PLN")}
-            </p>
-            <div className="form-actions-row">
-              <button
-                type="button"
-                className="btn-secondary"
-                disabled={busy}
-                onClick={() => void onBelkaCsv()}
-              >
-                Download Belka CSV
-              </button>
-            </div>
-            {data.belka.rows.length === 0 ? (
-              <p className="muted">
-                No mapped Belka income in {year}. Map categories below.
-              </p>
-            ) : (
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Account</th>
-                      <th>Category</th>
-                      <th className="num">Amount</th>
-                      <th className="num">PLN</th>
-                      <th>FX as-of</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.belka.rows.map((r) => (
-                      <tr key={r.cashTransactionId}>
-                        <td>{r.warsawDate}</td>
-                        <td>{r.accountName}</td>
-                        <td>{r.categoryName}</td>
-                        <td className="num">
-                          {formatMoney(r.amount, r.currency)}
-                        </td>
-                        <td className="num">
-                          {formatMoney(r.amountPln, "PLN")}
-                        </td>
-                        <td>{r.fxAsOfYmd ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {data.belka.exclusions.length > 0 ? (
-              <ul className="muted">
-                {data.belka.exclusions.map((ex) => (
-                  <li key={ex.cashTransactionId}>
-                    {ex.warsawDate} · {ex.accountType} — {ex.reason}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
         </>
       ) : null}
-
-      <section className="panel">
-        <h2 className="section-title">Belka categories</h2>
-        <p className="muted">
-          Select INCOME categories that count toward Belka (e.g. Interest
-          credit). Dividends stay out unless you map them deliberately.
-        </p>
-        <StatusBlock
-          loading={incomeCatsLoading || belkaMapLoading}
-          error={incomeCatsError ?? belkaMapError}
-        />
-        {(incomeCats ?? []).length === 0 ? (
-          <p className="muted">
-            No INCOME categories yet. Create some under{" "}
-            <Link to="/organize/categories">Categories</Link>.
-          </p>
-        ) : (
-          <ul>
-            {(incomeCats ?? []).map((c) => (
-              <li key={c.id}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={belkaSelected.includes(c.id)}
-                    onChange={() => toggleBelkaCategory(c.id)}
-                  />{" "}
-                  {c.name}
-                </label>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="form-actions-row">
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={busy}
-            onClick={() => void onSaveBelkaCategories()}
-          >
-            Save Belka categories
-          </button>
-        </div>
-      </section>
 
       <section className="panel">
         <h2 className="section-title">Loss carryforward</h2>

@@ -6,9 +6,10 @@ import {
   TAX_CHECKLIST_DEFAULTS,
 } from "./taxChecklist";
 
-test("TAX_CHECKLIST_DEFAULTS has four PL-oriented keys", () => {
-  assert.equal(TAX_CHECKLIST_DEFAULTS.length, 4);
+test("TAX_CHECKLIST_DEFAULTS has three PL-oriented keys", () => {
+  assert.equal(TAX_CHECKLIST_DEFAULTS.length, 3);
   assert.ok(TAX_CHECKLIST_DEFAULTS.some((d) => d.itemKey === "file_return"));
+  assert.ok(!TAX_CHECKLIST_DEFAULTS.some((d) => d.itemKey === "review_belka"));
 });
 
 test("assertChecklistItemKey accepts defaults and rejects unknown", () => {

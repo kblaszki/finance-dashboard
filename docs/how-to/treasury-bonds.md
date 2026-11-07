@@ -26,7 +26,7 @@ related_code:
 ## UI
 
 1. Open `/accounts/:id` for a `TREASURY_BONDS` account.
-2. Use **Treasury bonds** — table of series with nominal, gross, early-exit fee, Belka estimate, liquidation net; **Add position** form.
+2. Use **Treasury bonds** — table of series with nominal, gross, early-exit fee, capital gains tax estimate, liquidation net; **Add position** form.
 3. Account equity and net worth use **gross** (nominal + accrued). Liquidation net is display-only on the card.
 4. Record coupon cash on the cash ledger or via [Cashflow](/cashflow) when you receive it (no coupon calendar in v1).
 
@@ -60,8 +60,8 @@ List: `GET …/bond-positions` → `{ positions, totals }`. Update/delete: `PATC
 | Accrued | Simple actual/365 from `periodStart` to as-of, capped at maturity |
 | Gross | Nominal + accrued → feeds `holdingsValue` / net worth |
 | Early-exit fee | `quantity × earlyExitFeePerUnit` (default 1 PLN) |
-| Belka estimate | `19% × max(0, gross − fee − costBasis)` |
-| Liquidation net | Gross − fee − Belka |
+| Capital gains tax estimate | `19% × max(0, gross − fee − costBasis)` |
+| Liquidation net | Gross − fee − capital gains tax estimate |
 
 ## Out of scope
 
