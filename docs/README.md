@@ -57,6 +57,7 @@ Never load all docs. Prefer reference for facts, how-to for tasks, explanation f
 | [dashboard-and-statistics.md](how-to/dashboard-and-statistics.md) | Home net worth / rolling 12m; period KPIs, chart, category breakdown |
 | [markets-watchlist.md](how-to/markets-watchlist.md) | Allowlist seed, history/quotes sync, `/markets` catalog add + watchlist |
 | [brokerage-asset-trades.md](how-to/brokerage-asset-trades.md) | BUY/SELL on brokerage accounts, holdings MTM, FIFO |
+| [corporate-actions.md](how-to/corporate-actions.md) | Stock splits + audit-only merger/spinoff on holdings |
 | [treasury-bonds.md](how-to/treasury-bonds.md) | Polish retail SP bond lots on TREASURY_BONDS, valuation, Belka estimate |
 | [tax-year-workflow.md](how-to/tax-year-workflow.md) | PIT-38 live/freeze/CSV tax year workflow |
 | [write-integration-tests.md](how-to/write-integration-tests.md) | HTTP / integration tests |

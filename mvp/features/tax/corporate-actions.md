@@ -1,6 +1,6 @@
 ---
 id: FR-040
-status: planned
+status: done
 domain: tax
 title: Corporate actions and stock splits
 phase: 4
@@ -10,20 +10,24 @@ phase: 4
 
 ## Summary
 
-Stock splits scale open lots (qty/unitCost) without realizing gain; mergers leave audit-only rows in Phase 4.
+Stock splits scale open lots (qty/unitCost) without realizing gain; mergers/spinoffs leave audit-only rows in Phase 4 lean.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| UI | Tax / holdings settings |
-| How-to | `docs/how-to/corporate-actions.md` (to author in Phase 4) |
+| UI | `BrokerageHoldingsPanel` on `/accounts/:id` |
+| API | `GET/POST /api/accounts/:accountId/corporate-actions` |
+| Model | `CorporateAction` |
+| How-to | [corporate-actions.md](../../../docs/how-to/corporate-actions.md) |
 
 ## Acceptance
 
-- [ ] Split scales open lots preserving cost basis total
-- [ ] Merger/spinoff: audit event only (no silent P&L)
+- [x] Split scales open lots preserving cost basis total
+- [x] Merger/spinoff: audit event only (no silent P&L)
+- [x] No PIT-38 SELL / cash legs from corporate actions
 
 ## Implementation notes
 
-- Must not break `FIFO-SAME-INSTR` for PIT-38
+- FR-041 position transfers remain planned
+- Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md), [fifo-cost-basis.md](../../../docs/explanation/fifo-cost-basis.md)

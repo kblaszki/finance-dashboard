@@ -12,6 +12,7 @@ related_code:
   - backend/src/domain/pit38.ts
   - backend/src/domain/taxLossCarryforward.ts
   - backend/src/domain/belka.ts
+  - backend/src/domain/corporateActions.ts
   - backend/src/domain/preSellSimulator.ts
   - backend/src/domain/taxSnapshot.ts
   - backend/src/domain/lots.ts
@@ -39,9 +40,9 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.3`). Changing a Phase 1–3 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 3 ships as `.3`.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.4`). Changing a Phase 1–4 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 4 ships as `.4`.
 
-## Filing-grade rule matrix (Phase 1–3 implemented)
+## Filing-grade rule matrix (Phase 1–4 implemented)
 
 Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych** (ustawa o PIT), as commonly applied to capital gains. Article numbers are anchors for implementers; always verify the consolidated text for the tax year.
 
@@ -65,6 +66,9 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `BELKA-SOURCE-LEDGER` | Base = user-mapped INCOME cash rows only; not `bondValuation.belkaEstimate` | Product boundary vs MVP-026 card | `belka.ts` | Phase 3+ |
 | `BELKA-WRAPPER-EXCLUDE` | IKE/IKZE account income excluded from Belka section | Align with wrapper lite | `belka.ts` | Phase 3+ |
 | `BELKA-YEAR` | Bucket by Warsaw YMD of cash `occurredAt` | Same calendar-year practice as PIT-38 | `belka.ts` | Phase 3+ |
+| `SPLIT-LOT-SCALE` | Stock split: open lot `quantityOpen` × ratio, `unitCost` ÷ ratio; Σ(qty×cost) preserved; no realization | Non-taxable cost-basis reorganization | `corporateActions.ts` | Phase 4+ |
+| `CA-AUDIT-ONLY` | Merger/spinoff Phase 4 = audit row only (no lot mutation) | Avoid silent wrong P&L | `corporateActions.ts` | Phase 4+ |
+| `CA-NO-PIT38-SELL` | Corporate action never creates a taxable SELL | Distinct from disposal | `corporateActions.ts` | Phase 4+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
 **Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze).
@@ -79,7 +83,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 |-------|---------------|----------|
 | 2 | *(shipped)* Loss carryforward ≤50%/year, 5-year window; settlementDate FX; pre-sell sim; sell-row polish | FR-042, FR-050, FR-023 polish |
 | 3 | *(shipped)* Belka lean from mapped INCOME cash (not bond card estimate; not FR-033) | FR-027 |
-| 4 | Corporate actions / position transfers preserving FIFO | FR-040, FR-041 |
+| 4 | *(shipped lean)* Stock splits + merger/spinoff audit; **FR-041 position transfers deferred** | FR-040 |
 | 5 | Overview, calendar, crypto, rental, PIT/ZG, derivatives notice | FR-045–046, FR-043, FR-026, FR-028, FR-025 |
 | 6 | Wrapper withdrawals/contributions; full snapshot correction UX | MVP-060, FR-048 |
 

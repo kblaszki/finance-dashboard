@@ -15,7 +15,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 | done | stub | planned | in_progress | total |
 |------|------|---------|-------------|-------|
-| 33 | 0 | 41 | 0 | 74 |
+| 34 | 0 | 40 | 0 | 74 |
 
 ## Master table
 
@@ -79,7 +79,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-027 | Belka on interest and coupons | done | [features/tax/belka-interest.md](features/tax/belka-interest.md) | /tax/:year Belka section |
 | FR-028 | PIT/ZG foreign income helper | planned | [features/tax/pit-zg-helper.md](features/tax/pit-zg-helper.md) | Tax report |
 | MVP-060 | IKE/IKZE/PPK tax wrappers | planned | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | PIT-38 exclusions (Phase 1 lite); settings later |
-| FR-040 | Corporate actions and stock splits | planned | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | Tax settings / holding split |
+| FR-040 | Corporate actions and stock splits | done | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | BrokerageHoldingsPanel |
 | FR-041 | Position transfers between brokerages | planned | [features/tax/position-transfers.md](features/tax/position-transfers.md) | Tax settings |
 | FR-042 | Tax loss carryforward register | done | [features/tax/loss-carryforward.md](features/tax/loss-carryforward.md) | /tax/:year + PIT-38 totals |
 | FR-043 | Crypto PIT scale section and export | planned | [features/tax/crypto-pit-export.md](features/tax/crypto-pit-export.md) | Tax overview + export |
@@ -189,7 +189,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **done** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)
 - **planned** [FR-028 PIT/ZG foreign income helper](features/tax/pit-zg-helper.md)
 - **planned** [MVP-060 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
-- **planned** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)
+- **done** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)
 - **planned** [FR-041 Position transfers between brokerages](features/tax/position-transfers.md)
 - **done** [FR-042 Tax loss carryforward register](features/tax/loss-carryforward.md)
 - **planned** [FR-043 Crypto PIT scale section and export](features/tax/crypto-pit-export.md)

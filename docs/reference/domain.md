@@ -94,13 +94,31 @@ Frozen filing-grade tax report for one user/year/report type.
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
 | reportType | String | e.g. `pit38` |
-| rulesetVersion | String | e.g. `pl-tax-2025.3` |
+| rulesetVersion | String | e.g. `pl-tax-2025.4` |
 | inputsHash | String | SHA-256 of in-scope brokerage SELL ids + `updatedAt` |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |
 | createdAt / updatedAt | DateTime | |
 
 Unique `[userId, taxYear, reportType]`. Domain: `taxSnapshot.ts`, `pit38.ts`. Explanation: [tax-pl.md](../explanation/tax-pl.md).
+
+## CorporateAction
+
+Stock split or audit-only merger/spinoff (FR-040). Does not create PIT-38 sells.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User (`onDelete: Cascade`) |
+| accountId | Int | FK → Account (`onDelete: Restrict`) |
+| instrumentId | Int | FK → Instrument (`onDelete: Restrict`) |
+| kind | String | `SPLIT` \| `MERGER_AUDIT` \| `SPINOFF_AUDIT` |
+| effectiveAt | DateTime | Action date |
+| ratioNum / ratioDen | Int? | Required for SPLIT; null for audit kinds |
+| notes | String? | Optional |
+| createdAt | DateTime | |
+
+Domain: `corporateActions.ts`. How-to: [corporate-actions.md](../how-to/corporate-actions.md).
 
 ## TaxBelkaCategory
 

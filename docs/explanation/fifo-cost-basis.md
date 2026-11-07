@@ -37,3 +37,7 @@ Phase 1 converts each monetary component to PLN under rule `FX-NBP-D-1` when the
 ## Why not average cost
 
 Polish capital-gains practice for identical instruments is FIFO (or explicit identification where allowed). This app **only** implements FIFO via `closeLotsFifo` — never weighted average on sell.
+
+## Stock splits
+
+A recorded **SPLIT** corporate action scales **open** lots only (`quantityOpen` × num/den, `unitCost` × den/num) so total cost basis is preserved without a SELL. See [corporate-actions.md](../how-to/corporate-actions.md) and rule `SPLIT-LOT-SCALE` in [tax-pl.md](tax-pl.md).
