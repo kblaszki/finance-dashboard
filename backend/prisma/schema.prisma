@@ -27,6 +27,7 @@ model User {
   watchlistItems WatchlistItem[]
   taxYearSnapshots TaxYearSnapshot[]
   taxLossCarryforwards TaxLossCarryforward[]
+  taxBelkaCategories TaxBelkaCategory[]
 }
 
 model Category {
@@ -45,6 +46,7 @@ model Category {
   cashTransactions CashTransaction[]
   cashTransfers CashTransfer[]
   descriptionRules CategoryDescriptionRule[]
+  taxBelkaCategories TaxBelkaCategory[]
 
   @@unique([userId, nameKey])
   @@index([userId])
@@ -407,6 +409,20 @@ model AssetTrade {
 
   @@index([accountId, occurredAt])
   @@index([instrumentId])
+}
+
+/// User-mapped INCOME category that feeds Belka tax-year section (FR-027).
+model TaxBelkaCategory {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  categoryId Int
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId])
+  @@index([userId])
+  @@index([categoryId])
 }
 
 /// User-asserted prior-year capital loss for PIT-38 carryforward (FR-042).

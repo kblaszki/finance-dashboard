@@ -11,6 +11,11 @@ import {
 } from "./fx";
 import { realizedPnl, type CloseAllocation } from "./lots";
 import {
+  belkaInputParts,
+  buildBelkaSection,
+  type BelkaSection,
+} from "./belka";
+import {
   applyCarryforwardToGain,
   type CarryforwardApplication,
   type CarryforwardRow,
@@ -118,6 +123,7 @@ export type Pit38Report = {
   exclusions: Pit38Exclusion[];
   ratesUsed: Pit38RateUsed[];
   carryforwardApplications: CarryforwardApplication[];
+  belka: BelkaSection;
 };
 
 /** FX calendar day: settlement when set, else trade occurredAt (FX-DATE-SETTLEMENT). */
@@ -376,6 +382,21 @@ export async function buildPit38Report(input: {
     taxDuePln,
   };
 
+  const belka = await buildBelkaSection({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
+  });
+
+  const ratesMerged = new Map<string, Pit38RateUsed>();
+  for (const r of ratesUsed.values()) {
+    ratesMerged.set(`${r.currency}:${r.rateDate}`, r);
+  }
+  for (const r of belka.ratesUsed) {
+    ratesMerged.set(`${r.currency}:${r.rateDate}`, r);
+  }
+
   return {
     taxYear: input.taxYear,
     rulesetVersion: ruleset.rulesetVersion,
@@ -386,12 +407,17 @@ export async function buildPit38Report(input: {
     totals,
     sells,
     exclusions,
-    ratesUsed: [...ratesUsed.values()],
+    ratesUsed: [...ratesMerged.values()],
     carryforwardApplications: cf.applications,
+    belka: {
+      ...belka,
+      // Avoid duplicating FX rows on the nested section vs top-level ratesUsed.
+      ratesUsed: belka.ratesUsed,
+    },
   };
 }
 
-/** Stable hash of in-scope SELL trades for snapshot staleness (rule SNAPSHOT). */
+/** Stable hash of in-scope SELL trades + Belka cash inputs (rule SNAPSHOT). */
 export async function hashPit38Inputs(
   db: Db,
   userId: number,
@@ -418,6 +444,7 @@ export async function hashPit38Inputs(
     if (t.account.accountType !== "BROKERAGE") continue;
     parts.push(`${t.id}:${t.updatedAt.toISOString()}`);
   }
+  parts.push(...(await belkaInputParts(db, userId, taxYear)));
   return createHash("sha256").update(parts.join("|")).digest("hex");
 }
 
