@@ -17,6 +17,8 @@ import { TransfersPage } from "./pages/TransfersPage";
 import { StatisticsPage } from "./pages/StatisticsPage";
 import { MarketsPage } from "./pages/MarketsPage";
 import { InstrumentDetailPage } from "./pages/InstrumentDetailPage";
+import { TaxLayout } from "./components/TaxLayout";
+import { TaxOverviewPage } from "./pages/TaxOverviewPage";
 import { TaxPit38Page } from "./pages/TaxPit38Page";
 import { useAuth } from "./state/auth";
 
@@ -25,7 +27,7 @@ function TaxYearRedirect() {
     timeZone: "Europe/Warsaw",
     year: "numeric",
   }).format(new Date());
-  return <Navigate to={`/tax/${ymd}`} replace />;
+  return <Navigate to={`/tax/${ymd}/overview`} replace />;
 }
 
 function App() {
@@ -58,7 +60,10 @@ function App() {
               element={<InstrumentDetailPage />}
             />
             <Route path="/tax" element={<TaxYearRedirect />} />
-            <Route path="/tax/:year" element={<TaxPit38Page />} />
+            <Route element={<TaxLayout />}>
+              <Route path="/tax/:year/overview" element={<TaxOverviewPage />} />
+              <Route path="/tax/:year" element={<TaxPit38Page />} />
+            </Route>
           </Route>
           <Route
             path="/organize"

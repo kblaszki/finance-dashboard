@@ -1,0 +1,136 @@
+import { useCallback, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { fetchTaxOverview } from "../api/taxApi";
+import { StatusBlock } from "../components/ui/StatusBlock";
+import { useAsyncData } from "../hooks/useAsyncData";
+import { formatMoney } from "../utils/format";
+
+function currentWarsawYear(): number {
+  const ymd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Warsaw",
+    year: "numeric",
+  }).format(new Date());
+  return Number(ymd);
+}
+
+export function TaxOverviewPage() {
+  const params = useParams();
+  const navigate = useNavigate();
+  const year = useMemo(() => {
+    const n = Number(params.year);
+    if (Number.isInteger(n) && n >= 2000 && n <= 2100) return n;
+    return currentWarsawYear();
+  }, [params.year]);
+
+  const [mode, setMode] = useState<"live" | "frozen">("live");
+
+  const load = useCallback(
+    () => fetchTaxOverview(year, mode),
+    [year, mode],
+  );
+  const { data, error, loading } = useAsyncData(load);
+
+  return (
+    <div className="page-stack">
+      <header className="page-header">
+        <h1 className="page-title">Tax overview · {year}</h1>
+        <p className="muted">
+          Year hub for PIT-38 / Belka totals. Crypto, rental, and PIT/ZG are
+          placeholders until those domains ship.
+        </p>
+      </header>
+
+      <div className="form-grid">
+        <label>
+          Tax year
+          <input
+            className="field-control"
+            type="number"
+            value={year}
+            onChange={(e) => {
+              const next = Number(e.target.value);
+              if (Number.isInteger(next)) navigate(`/tax/${next}/overview`);
+            }}
+          />
+        </label>
+        <label>
+          Mode
+          <select
+            className="field-control"
+            value={mode}
+            onChange={(e) => setMode(e.target.value as "live" | "frozen")}
+          >
+            <option value="live">Live</option>
+            <option value="frozen">Frozen snapshot</option>
+          </select>
+        </label>
+      </div>
+
+      <StatusBlock
+        loading={loading && !data}
+        error={error}
+        loadingMessage="Loading tax overview…"
+      />
+
+      {data ? (
+        <>
+          <p className="muted">
+            Ruleset {data.rulesetVersion}
+            {data.stale ? " · frozen snapshot is stale" : ""}
+            {data.frozenAt
+              ? ` · frozen ${new Date(data.frozenAt).toLocaleString()}`
+              : ""}
+          </p>
+          <p className="muted">{data.disclaimer}</p>
+
+          <section className="card" aria-label="PIT-38 summary">
+            <h2 className="section-title">PIT-38</h2>
+            <p>
+              Taxable gain{" "}
+              <strong>{formatMoney(data.pit38.taxableGainPln, "PLN")}</strong>
+              {" · "}
+              Tax due{" "}
+              <strong>{formatMoney(data.pit38.taxDuePln, "PLN")}</strong>
+            </p>
+            <p className="muted">
+              Realized P&amp;L {formatMoney(data.pit38.realizedPnlPln, "PLN")} ·
+              carryforward applied{" "}
+              {formatMoney(data.pit38.carryforwardAppliedPln, "PLN")} ·{" "}
+              {data.pit38.sellCount} sell
+              {data.pit38.sellCount === 1 ? "" : "s"}
+            </p>
+            <p>
+              <Link to={`/tax/${year}`}>Open PIT-38 report</Link>
+            </p>
+          </section>
+
+          <section className="card" aria-label="Belka summary">
+            <h2 className="section-title">Belka</h2>
+            <p>
+              Base{" "}
+              <strong>{formatMoney(data.belka.basePln, "PLN")}</strong>
+              {" · "}
+              Tax due estimate{" "}
+              <strong>{formatMoney(data.belka.taxDuePln, "PLN")}</strong>
+            </p>
+            <p className="muted">
+              {data.belka.rowCount} mapped income row
+              {data.belka.rowCount === 1 ? "" : "s"} (see PIT-38 Belka section)
+            </p>
+          </section>
+
+          {data.placeholders.map((p) => (
+            <section
+              key={p.key}
+              className="card"
+              aria-label={`${p.title} placeholder`}
+            >
+              <h2 className="section-title">{p.title}</h2>
+              <p className="muted">{p.note}</p>
+            </section>
+          ))}
+        </>
+      ) : null}
+    </div>
+  );
+}

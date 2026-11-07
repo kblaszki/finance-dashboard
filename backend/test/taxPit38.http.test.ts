@@ -345,3 +345,22 @@ test("freeze PIT-38 snapshot and detect stale after trade edit", async () => {
   assert.match(csv.text, /tradeId,/);
   assert.match(csv.text, /AAA/);
 });
+
+test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  await seedBrokerSell(userId, "BROKERAGE");
+
+  const res = await request(app)
+    .get("/api/tax/2025/overview?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(res.status, 200, res.text);
+  assert.equal(res.body.taxYear, 2025);
+  assert.equal(res.body.pit38.sellCount, 1);
+  assert.ok(typeof res.body.pit38.taxDuePln === "number");
+  assert.ok(Array.isArray(res.body.placeholders));
+  assert.equal(res.body.placeholders.length, 3);
+  assert.deepEqual(
+    res.body.placeholders.map((p: { key: string }) => p.key).sort(),
+    ["crypto", "pit_zg", "rental"],
+  );
+});

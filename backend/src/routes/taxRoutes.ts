@@ -17,6 +17,7 @@ import {
   parseCarryforwardCreate,
   parseCarryforwardPatch,
 } from "../domain/taxLossCarryforward";
+import { buildTaxOverview } from "../domain/taxOverview";
 import {
   freezePit38Snapshot,
   resolvePit38Report,
@@ -230,6 +231,27 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.json(items);
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to update Belka categories");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/overview",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const mode = parseMode(req.query.mode);
+        const overview = await buildTaxOverview({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+          mode,
+        });
+        res.json(overview);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to load tax overview");
       }
     },
   );

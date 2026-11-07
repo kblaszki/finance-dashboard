@@ -5,10 +5,18 @@ export type HubTabItem = {
   label: string;
   /** Path prefix that keeps this tab selected (defaults to `to`). */
   match?: string;
+  /** When true, only exact `match` selects the tab (no child path prefix). */
+  end?: boolean;
 };
 
-function pathMatches(pathname: string, match: string): boolean {
-  return pathname === match || pathname.startsWith(`${match}/`);
+function pathMatches(
+  pathname: string,
+  match: string,
+  end?: boolean,
+): boolean {
+  if (pathname === match) return true;
+  if (end) return false;
+  return pathname.startsWith(`${match}/`);
 }
 
 export function HubTabs(props: {
@@ -22,7 +30,7 @@ export function HubTabs(props: {
     <nav className="hub-tabs" aria-label={ariaLabel}>
       {items.map((item) => {
         const match = item.match ?? item.to;
-        const selected = pathMatches(pathname, match);
+        const selected = pathMatches(pathname, match, item.end);
         return (
           <NavLink
             key={item.to}

@@ -164,6 +164,7 @@ Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calend
 
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
+| GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub over PIT-38/Belka: `pit38` totals summary, `belka` summary, `placeholders[]` for crypto/rental/PIT-ZG (`coming_soon`). Same freeze/stale fields as PIT-38. |
 | GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `belka` (base/taxDue/rows/exclusions/categoryIds), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
 | POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report (includes Belka) |
 | GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |

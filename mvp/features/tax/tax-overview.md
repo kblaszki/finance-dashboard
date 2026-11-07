@@ -1,6 +1,6 @@
 ---
 id: FR-046
-status: planned
+status: done
 domain: tax
 title: Consolidated tax overview
 phase: 5
@@ -10,18 +10,19 @@ phase: 5
 
 ## Summary
 
-Single-year overview linking PIT-38, Belka, crypto, rental helpers — linked from report, not a top-level sidebar dump.
+Single-year overview linking PIT-38, Belka, and placeholders for crypto/rental/PIT-ZG — tax subnav hub, not a top-level sidebar dump.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| UI | `/tax/:year/overview` |
+| UI | `/tax/:year/overview` (`TaxOverviewPage` + `TaxLayout`) |
+| API | `GET /api/tax/:year/overview` |
 
 ## Acceptance
 
-- [ ] Summaries + deep links to section reports
-- [ ] Host FR-043 export entry
+- [x] Summaries + deep links to PIT-38 report
+- [x] Placeholder cards host future FR-043 / FR-026 / FR-028 entry
 
 ## Implementation notes
 

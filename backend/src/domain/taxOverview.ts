@@ -1,0 +1,93 @@
+import type { PrismaClient } from "@prisma/client";
+import type { GetMidFn } from "./fx";
+import { resolvePit38Report } from "./taxSnapshot";
+
+type Db = PrismaClient;
+
+export type TaxOverviewPlaceholder = {
+  key: "crypto" | "rental" | "pit_zg";
+  title: string;
+  status: "coming_soon";
+  note: string;
+};
+
+export type TaxOverview = {
+  taxYear: number;
+  rulesetVersion: string;
+  disclaimer: string;
+  mode: "live" | "frozen";
+  stale: boolean;
+  frozenAt: string | null;
+  pit38: {
+    taxableGainPln: number;
+    taxDuePln: number;
+    realizedPnlPln: number;
+    carryforwardAppliedPln: number;
+    sellCount: number;
+  };
+  belka: {
+    basePln: number;
+    taxDuePln: number;
+    rowCount: number;
+  };
+  placeholders: TaxOverviewPlaceholder[];
+};
+
+const PLACEHOLDERS: TaxOverviewPlaceholder[] = [
+  {
+    key: "crypto",
+    title: "Crypto (PIT scale)",
+    status: "coming_soon",
+    note: "Coming when crypto lots domain ships (FR-043).",
+  },
+  {
+    key: "rental",
+    title: "Rental (PIT-36 / ryczałt)",
+    status: "coming_soon",
+    note: "Coming when property cash-flow domain ships (FR-026).",
+  },
+  {
+    key: "pit_zg",
+    title: "PIT/ZG foreign income",
+    status: "coming_soon",
+    note: "Coming when country tags on income ship (FR-028).",
+  },
+];
+
+/** Thin aggregator over PIT-38/Belka for the tax-year hub (FR-046). */
+export async function buildTaxOverview(input: {
+  db: Db;
+  userId: number;
+  taxYear: number;
+  getMid: GetMidFn;
+  mode: "live" | "frozen";
+}): Promise<TaxOverview> {
+  const report = await resolvePit38Report({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
+    mode: input.mode,
+  });
+  return {
+    taxYear: report.taxYear,
+    rulesetVersion: report.rulesetVersion,
+    disclaimer: report.disclaimer,
+    mode: report.mode,
+    stale: report.stale,
+    frozenAt: report.frozenAt,
+    pit38: {
+      taxableGainPln: report.totals.taxableGainPln,
+      taxDuePln: report.totals.taxDuePln,
+      realizedPnlPln: report.totals.realizedPnlPln,
+      carryforwardAppliedPln: report.totals.carryforwardAppliedPln,
+      sellCount: report.sells.length,
+    },
+    belka: {
+      basePln: report.belka.basePln,
+      taxDuePln: report.belka.taxDuePln,
+      rowCount: report.belka.rows.length,
+    },
+    placeholders: PLACEHOLDERS,
+  };
+}

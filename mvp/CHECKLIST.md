@@ -84,7 +84,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-042 | Tax loss carryforward register | done | [features/tax/loss-carryforward.md](features/tax/loss-carryforward.md) | /tax/:year + PIT-38 totals |
 | FR-043 | Crypto PIT scale section and export | planned | [features/tax/crypto-pit-export.md](features/tax/crypto-pit-export.md) | Tax overview + export |
 | FR-045 | Tax calendar and filing checklist | planned | [features/tax/tax-calendar.md](features/tax/tax-calendar.md) | /tax/calendar |
-| FR-046 | Consolidated tax overview | planned | [features/tax/tax-overview.md](features/tax/tax-overview.md) | /tax/:year/overview |
+| FR-046 | Consolidated tax overview | done | [features/tax/tax-overview.md](features/tax/tax-overview.md) | /tax/:year/overview |
 | FR-048 | Tax snapshot correction warning | planned | [features/tax/tax-snapshot-warning.md](features/tax/tax-snapshot-warning.md) | Tax calendar/overview |
 | FR-050 | Pre-sell tax impact simulator | done | [features/tax/pre-sell-simulator.md](features/tax/pre-sell-simulator.md) | BrokerageHoldingsPanel Estimate tax |
 | FR-035 | Account sync settings (stub) | planned | [features/automation-export/account-sync-stub.md](features/automation-export/account-sync-stub.md) | /settings |
@@ -194,7 +194,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **done** [FR-042 Tax loss carryforward register](features/tax/loss-carryforward.md)
 - **planned** [FR-043 Crypto PIT scale section and export](features/tax/crypto-pit-export.md)
 - **planned** [FR-045 Tax calendar and filing checklist](features/tax/tax-calendar.md)
-- **planned** [FR-046 Consolidated tax overview](features/tax/tax-overview.md)
+- **done** [FR-046 Consolidated tax overview](features/tax/tax-overview.md)
 - **planned** [FR-048 Tax snapshot correction warning](features/tax/tax-snapshot-warning.md)
 - **done** [FR-050 Pre-sell tax impact simulator](features/tax/pre-sell-simulator.md)
 

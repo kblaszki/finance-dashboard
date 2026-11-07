@@ -156,6 +156,44 @@ export type PreSellSimulatorResult = {
   note: string;
 };
 
+export type TaxOverviewPlaceholder = {
+  key: "crypto" | "rental" | "pit_zg" | string;
+  title: string;
+  status: "coming_soon" | string;
+  note: string;
+};
+
+export type TaxOverview = {
+  taxYear: number;
+  rulesetVersion: string;
+  disclaimer: string;
+  mode: "live" | "frozen";
+  stale: boolean;
+  frozenAt: string | null;
+  pit38: {
+    taxableGainPln: number;
+    taxDuePln: number;
+    realizedPnlPln: number;
+    carryforwardAppliedPln: number;
+    sellCount: number;
+  };
+  belka: {
+    basePln: number;
+    taxDuePln: number;
+    rowCount: number;
+  };
+  placeholders: TaxOverviewPlaceholder[];
+};
+
+export async function fetchTaxOverview(
+  year: number,
+  mode: "live" | "frozen" = "live",
+): Promise<TaxOverview> {
+  return apiClient.get<TaxOverview>(
+    `/api/tax/${year}/overview?mode=${mode}`,
+  );
+}
+
 export async function fetchPit38Report(
   year: number,
   mode: "live" | "frozen" = "live",

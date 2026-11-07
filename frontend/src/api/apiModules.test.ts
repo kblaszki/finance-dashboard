@@ -53,6 +53,7 @@ import {
   createPositionTransfer,
 } from './positionTransfersApi'
 import {
+  fetchTaxOverview,
   fetchPit38Report,
   freezePit38Report,
   downloadPit38Csv,
@@ -666,6 +667,11 @@ describe('API modules', () => {
   })
 
   it('taxApi calls PIT-38 endpoints', async () => {
+    await fetchTaxOverview(2025, 'live')
+    expect(apiClient.get).toHaveBeenCalledWith(
+      '/api/tax/2025/overview?mode=live',
+    )
+
     await fetchPit38Report(2025, 'live')
     expect(apiClient.get).toHaveBeenCalledWith('/api/tax/2025/pit38?mode=live')
 
