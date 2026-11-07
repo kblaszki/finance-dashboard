@@ -52,14 +52,16 @@ Hub: [docs/README.md](../README.md).
 | MVP-021 | STOCK/ETF/INDEX catalog + EOD | `Instrument` allowlist + Yahoo valuations (TD catalog; Oanor/Stooq dormant); seed + Yahoo history/gap CLIs (independent of portfolio holdings UI) |
 | FR-039 | Markets watchlist UI | Allowlist/catalog search; `POST` allowlist; watchlist; [markets-watchlist.md](../how-to/markets-watchlist.md) |
 | FR-022 | PIT-38 FIFO tax report | `GET/POST /api/tax/:year/pit38`, CSV; `TaxYearSnapshot`; `/tax/:year`; [tax-year-workflow.md](../how-to/tax-year-workflow.md); rule matrix [tax-pl.md](../explanation/tax-pl.md) |
-| FR-023 | Tax report sell rows | `sells[]` on PIT-38 report + UI table |
+| FR-023 | Tax report sell rows | Rich `sells[]` + CSV (settlement, PLN proceeds/cost, FX as-of, lot closes) on `/tax/:year` |
+| FR-042 | Tax loss carryforward | `TaxLossCarryforward` CRUD `/api/tax/loss-carryforwards`; applied in PIT-38 totals |
+| FR-050 | Pre-sell tax simulator | `POST /api/tax/pre-sell-simulator`; Estimate tax on `BrokerageHoldingsPanel` |
 
 ## Planned / not in this codebase
 
 | Area | Where to look |
 |------|----------------|
 | Password reset (MVP-003) | [mvp/features/auth/password-reset-api.md](../../mvp/features/auth/password-reset-api.md) |
-| Polish tax program (filing-grade) | [tax-pl.md](../explanation/tax-pl.md) rule matrix; [tax-year-workflow.md](../how-to/tax-year-workflow.md); [mvp/features/tax/](../../mvp/features/tax/) — Phase 1 = FR-022/023 + MVP-060 lite + FR-048 lite; later Belka/carryforward/hub |
+| Later Polish tax phases | [tax-pl.md](../explanation/tax-pl.md) — Phase 3+ Belka / CA / hub / wrappers; [mvp/features/tax/](../../mvp/features/tax/) |
 | Portfolio page (FR-008), budgets, cross-currency trades, … | [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) |
 
 ### Tax phase map (product)
@@ -68,7 +70,7 @@ Hub: [docs/README.md](../README.md).
 |-------|------|-----|
 | 0 | Specs + law matrix | docs |
 | 1 | PIT-38 report + snapshot + CSV + IKE/IKZE exclude | FR-022, FR-023, MVP-060 lite, FR-048 lite |
-| 2 | Carryforward, pre-sell sim, detail polish | FR-042, FR-050 |
+| 2 | *(shipped)* Carryforward, pre-sell sim, detail polish | FR-042, FR-050, FR-023 polish |
 | 3 | Belka report section | FR-027 |
 | 4 | Splits / position transfers | FR-040, FR-041 |
 | 5 | Hub, crypto, rental, PIT/ZG, derivatives notice | FR-045, FR-046, FR-043, FR-026, FR-028, FR-025 |

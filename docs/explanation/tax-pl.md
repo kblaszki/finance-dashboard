@@ -10,6 +10,8 @@ related_docs:
 related_code:
   - backend/src/domain/taxRuleset.ts
   - backend/src/domain/pit38.ts
+  - backend/src/domain/taxLossCarryforward.ts
+  - backend/src/domain/preSellSimulator.ts
   - backend/src/domain/taxSnapshot.ts
   - backend/src/domain/lots.ts
   - backend/src/domain/fx.ts
@@ -36,31 +38,39 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.1`). Changing a Phase 1 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.2`). Changing a Phase 1–2 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 2 ships as `.2`.
 
-## Filing-grade rule matrix (Phase 1 implemented)
+## Filing-grade rule matrix (Phase 1–2 implemented)
 
 Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych** (ustawa o PIT), as commonly applied to capital gains. Article numbers are anchors for implementers; always verify the consolidated text for the tax year.
 
 | RuleId | Product rule | Legal / practice anchor | Implemented in | Tax years |
 |--------|--------------|-------------------------|----------------|-----------|
-| `PIT38-RATE` | Tax due = **19%** × max(0, year net capital gain after Phase-1 stub carryforward=0) | Ustawa o PIT — zryczałtowany podatek od zysków z kapitałów pieniężnych (m.in. art. **30b**; przychody z art. **17** ust. 1 pkt 6) | `taxRuleset.ts`, `pit38.ts` | 2024+ via ruleset |
+| `PIT38-RATE` | Tax due = **19%** × max(0, year net capital gain after applied carryforward) | Ustawa o PIT — zryczałtowany podatek od zysków z kapitałów pieniężnych (m.in. art. **30b**; przychody z art. **17** ust. 1 pkt 6) | `taxRuleset.ts`, `pit38.ts` | 2024+ via ruleset |
 | `PIT38-YEAR` | Tax year = calendar year; trade bucketing uses **Europe/Warsaw** calendar date of `AssetTrade.occurredAt` | Rok podatkowy = rok kalendarzowy | `pit38.ts` | all |
 | `FIFO-SAME-INSTR` | Cost matching FIFO per holding (`accountId`+`instrumentId`) via `Lot`/`LotClose` — no LIFO/average | Ustalona praktyka FIFO dla rozchodu tych samych instrumentów w ewidencji | `lots.ts` + `pit38.ts` | all |
 | `COST-BASIS` | Cost = Σ(qty×unitCost + pro-rated commissionOpen); sell costs = SELL commission | Koszty uzyskania przychodu: cena nabycia + koszty nabycia/zbycia | `lots.realizedPnl`, `pit38.ts` | all |
 | `PROCEEDS` | Proceeds = qty×unitPrice (gross); net P&L via `realizedPnl` | Przychód ze zbycia papierów wartościowych | `pit38.ts` | all |
-| `FX-NBP-D-1` | Non-PLN → PLN using NBP mid from last quoted day **on or before the calendar day preceding** the Warsaw trade date; missing mid → fail-closed | Ustawa o PIT — przeliczanie walut obcych kursem średnim NBP z ostatniego dnia roboczego poprzedzającego dzień uzyskania przychodu / poniesienia kosztu (m.in. art. **11a**) | `pit38.ts` + `fxRates.getMidOnOrBefore` | all |
-| `TRADE-DATE` | Year + FX day from Warsaw date of `occurredAt`; `settlementDate` stored on row but **not** used for FX in Phase 1 | Product simplification; settlement-based FX = Phase 2 flag | `pit38.ts` | Phase 1 |
+| `FX-NBP-D-1` | Non-PLN → PLN using NBP mid from last quoted day **on or before the calendar day preceding** the FX as-of Warsaw date; missing mid → fail-closed | Ustawa o PIT — przeliczanie walut obcych kursem średnim NBP z ostatniego dnia roboczego poprzedzającego dzień uzyskania przychodu / poniesienia kosztu (m.in. art. **11a**) | `pit38.ts` + `fxRates.getMidOnOrBefore` | all |
+| `TRADE-DATE` | Year bucketing from Warsaw date of `occurredAt` (no silent year moves via settlement) | Product rule | `pit38.ts` | all |
+| `FX-DATE-SETTLEMENT` | FX as-of Warsaw date of `settlementDate` when set; else `occurredAt` | Clarifies Phase 1 trade-date FX simplification | `pit38.ts` (`fxWarsawYmd`) | Phase 2+ |
+| `LOSS-CF-5Y` | Prior-year capital losses usable in the following **5** tax years | art. **9** ust. 3 | `taxLossCarryforward.ts` | Phase 2+ |
+| `LOSS-CF-50PCT` | In one tax year, from a given origin year’s loss, deduct ≤ **50%** of that year’s **original** loss amount | art. **9** ust. 3 | `taxLossCarryforward.ts` | Phase 2+ |
+| `LOSS-CF-FIFO-YEAR` | Apply remaining balances **oldest `originYear` first** against positive `realizedPnlPln` before `taxDue` | Product + practice | `taxLossCarryforward.ts`, `pit38.ts` | Phase 2+ |
 | `WRAPPER-EXCLUDE` | Sells on `IKE`/`IKZE` excluded from PIT-38 totals; listed under `exclusions` | Dochody w IKE/IKZE zasadniczo poza PIT-38 do wypłaty (ustawy o IKE/IKZE) | `pit38.ts` | Phase 1 lite |
 | `SAME-CCY-V1` | Trades remain same-currency as brokerage v1; FX still converts account ccy → PLN | Align with holdings architecture | trade gate + `pit38.ts` | Phase 1 |
 | `SNAPSHOT` | Freeze writes `TaxYearSnapshot` (hash + payload + rulesetVersion); live hash ≠ frozen → stale | Audyt / korekty (FR-048) | `taxSnapshot.ts` | Phase 1 lite |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
+**Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze).
+
+**Pre-sell simulator:** dry-run FIFO against open lots; `incrementalTaxPln` = 19% × max(0, pnlPln) (marginal, not a full-year recompute). Domain: `preSellSimulator.ts`.
+
 ## Phase roadmap (rule extensions)
 
 | Phase | Add to matrix | FR / MVP |
 |-------|---------------|----------|
-| 2 | Loss carryforward ≤50%/year, 5-year window; settlementDate FX option; pre-sell sim | FR-042, FR-050, FR-023 polish |
+| 2 | *(shipped)* Loss carryforward ≤50%/year, 5-year window; settlementDate FX; pre-sell sim; sell-row polish | FR-042, FR-050, FR-023 polish |
 | 3 | Belka on interest/coupons (report section; not bond card liquidation alone) | FR-027 |
 | 4 | Corporate actions / position transfers preserving FIFO | FR-040, FR-041 |
 | 5 | Overview, calendar, crypto, rental, PIT/ZG, derivatives notice | FR-045–046, FR-043, FR-026, FR-028, FR-025 |

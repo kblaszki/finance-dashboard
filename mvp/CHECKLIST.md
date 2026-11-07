@@ -15,7 +15,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 | done | stub | planned | in_progress | total |
 |------|------|---------|-------------|-------|
-| 30 | 0 | 44 | 0 | 74 |
+| 32 | 0 | 42 | 0 | 74 |
 
 ## Master table
 
@@ -81,12 +81,12 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | MVP-060 | IKE/IKZE/PPK tax wrappers | planned | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | PIT-38 exclusions (Phase 1 lite); settings later |
 | FR-040 | Corporate actions and stock splits | planned | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | Tax settings / holding split |
 | FR-041 | Position transfers between brokerages | planned | [features/tax/position-transfers.md](features/tax/position-transfers.md) | Tax settings |
-| FR-042 | Tax loss carryforward register | planned | [features/tax/loss-carryforward.md](features/tax/loss-carryforward.md) | Tax settings + report |
+| FR-042 | Tax loss carryforward register | done | [features/tax/loss-carryforward.md](features/tax/loss-carryforward.md) | /tax/:year + PIT-38 totals |
 | FR-043 | Crypto PIT scale section and export | planned | [features/tax/crypto-pit-export.md](features/tax/crypto-pit-export.md) | Tax overview + export |
 | FR-045 | Tax calendar and filing checklist | planned | [features/tax/tax-calendar.md](features/tax/tax-calendar.md) | /tax/calendar |
 | FR-046 | Consolidated tax overview | planned | [features/tax/tax-overview.md](features/tax/tax-overview.md) | /tax/:year/overview |
 | FR-048 | Tax snapshot correction warning | planned | [features/tax/tax-snapshot-warning.md](features/tax/tax-snapshot-warning.md) | Tax calendar/overview |
-| FR-050 | Pre-sell tax impact simulator | planned | [features/tax/pre-sell-simulator.md](features/tax/pre-sell-simulator.md) | Holding detail |
+| FR-050 | Pre-sell tax impact simulator | done | [features/tax/pre-sell-simulator.md](features/tax/pre-sell-simulator.md) | BrokerageHoldingsPanel Estimate tax |
 | FR-035 | Account sync settings (stub) | planned | [features/automation-export/account-sync-stub.md](features/automation-export/account-sync-stub.md) | /settings |
 | FR-036 | PSD2 bank connection (stub) | planned | [features/automation-export/psd2-bank-stub.md](features/automation-export/psd2-bank-stub.md) | /settings |
 | MVP-040 | Real PSD2 bank transaction sync | planned | [features/automation-export/real-psd2-sync.md](features/automation-export/real-psd2-sync.md) | /settings |
@@ -191,12 +191,12 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **planned** [MVP-060 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
 - **planned** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)
 - **planned** [FR-041 Position transfers between brokerages](features/tax/position-transfers.md)
-- **planned** [FR-042 Tax loss carryforward register](features/tax/loss-carryforward.md)
+- **done** [FR-042 Tax loss carryforward register](features/tax/loss-carryforward.md)
 - **planned** [FR-043 Crypto PIT scale section and export](features/tax/crypto-pit-export.md)
 - **planned** [FR-045 Tax calendar and filing checklist](features/tax/tax-calendar.md)
 - **planned** [FR-046 Consolidated tax overview](features/tax/tax-overview.md)
 - **planned** [FR-048 Tax snapshot correction warning](features/tax/tax-snapshot-warning.md)
-- **planned** [FR-050 Pre-sell tax impact simulator](features/tax/pre-sell-simulator.md)
+- **done** [FR-050 Pre-sell tax impact simulator](features/tax/pre-sell-simulator.md)
 
 ### automation-export
 

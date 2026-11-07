@@ -1,6 +1,6 @@
 ---
 id: FR-042
-status: planned
+status: done
 domain: tax
 title: Tax loss carryforward register
 phase: 2
@@ -16,14 +16,16 @@ CRUD for prior-year capital losses; apply oldest-first against current-year gain
 
 | Kind | Location |
 |------|----------|
-| UI | Tax settings + PIT-38 totals |
+| UI | `/tax/:year` Loss carryforward section |
 | Model | `TaxLossCarryforward` |
-| Rules | Extend matrix: max **50%** of a given year’s loss per year; **5-year** window (ustawa o PIT art. **9** ust. 3 practice for capital losses) |
+| API | `/api/tax/loss-carryforwards` |
+| Rules | `LOSS-CF-5Y`, `LOSS-CF-50PCT`, `LOSS-CF-FIFO-YEAR` |
 
 ## Acceptance
 
-- [ ] CRUD carryforward rows (year, amount remaining)
-- [ ] PIT-38 applies oldest-first within caps; taxDue uses reduced base
+- [x] CRUD carryforward rows (year, original, remaining)
+- [x] PIT-38 applies oldest-first within caps; taxDue uses reduced base
+- [x] Remaining not auto-decremented on live GET / freeze (user-edited)
 
 ## Implementation notes
 

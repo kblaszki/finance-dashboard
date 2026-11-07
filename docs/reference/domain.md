@@ -94,13 +94,29 @@ Frozen filing-grade tax report for one user/year/report type.
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
 | reportType | String | e.g. `pit38` |
-| rulesetVersion | String | e.g. `pl-tax-2025.1` |
+| rulesetVersion | String | e.g. `pl-tax-2025.2` |
 | inputsHash | String | SHA-256 of in-scope brokerage SELL ids + `updatedAt` |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |
 | createdAt / updatedAt | DateTime | |
 
 Unique `[userId, taxYear, reportType]`. Domain: `taxSnapshot.ts`, `pit38.ts`. Explanation: [tax-pl.md](../explanation/tax-pl.md).
+
+## TaxLossCarryforward
+
+User-asserted prior-year capital loss register (not auto-inferred from ledger history).
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User (`onDelete: Cascade`) |
+| originYear | Int | Calendar year the loss originated |
+| originalAmountPln | Decimal | Original loss amount (PLN major) |
+| remainingAmountPln | Decimal | Unused remainder (∈ [0, original]) |
+| notes | String? | Optional |
+| createdAt / updatedAt | DateTime | |
+
+Unique `[userId, originYear]`. Domain: `taxLossCarryforward.ts` (apply caps into `pit38.ts`). How-to: [tax-year-workflow.md](../how-to/tax-year-workflow.md).
 
 ## BondPosition
 

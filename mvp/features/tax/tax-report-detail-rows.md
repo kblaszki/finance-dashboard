@@ -23,9 +23,9 @@ Each PIT-38 sell row shows instrument, qty, dates, proceeds/cost/commissions in 
 ## Acceptance
 
 - [x] Sell row includes symbol/name, account, occurredAt, optional settlementDate, qty, unitPrice, commissions, PLN proceeds/cost/pnl, lot close count
-- [ ] Phase 2: richer drill-down per instrument
+- [x] Phase 2: richer table + CSV (settlement, proceeds/cost/commissions PLN, FX as-of, lot closes)
 
 ## Implementation notes
 
-- Phase 1 ships basic rows with FR-022; polish in Phase 2
+- Phase 2 polish shipped with FR-042 / FR-050
 - Docs: [tax-year-workflow.md](../../../docs/how-to/tax-year-workflow.md)

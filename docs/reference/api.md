@@ -156,13 +156,18 @@ Nested under an owned account. Cross-user or unknown account → `404`. `amount`
 
 ## Tax (PIT-38)
 
-Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calendar tax year. `BROKERAGE` sells only in taxable totals; `IKE`/`IKZE` listed under `exclusions`. Missing NBP mid for non-PLN → `400`.
+Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calendar tax year. `BROKERAGE` sells only in taxable totals; `IKE`/`IKZE` listed under `exclusions`. Missing NBP mid for non-PLN → `400`. Totals include `carryforwardAppliedPln` and `carryforwardApplications[]` (computed; remaining not mutated). CSV columns include settlementDate, proceeds/cost PLN, fxAsOfYmd.
 
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
-| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `stale`, `frozenAt`. Frozen without snapshot → `404`. |
+| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `stale`, `frozenAt`. Frozen without snapshot → `404`. |
 | POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report |
 | GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |
+| GET | `/api/tax/loss-carryforwards` | Bearer | List own `TaxLossCarryforward` rows |
+| POST | `/api/tax/loss-carryforwards` | Bearer | Body: `originYear`, `originalAmountPln`, optional `remainingAmountPln`, `notes`. One row per `(userId, originYear)` → `409` on duplicate. 201 |
+| PATCH | `/api/tax/loss-carryforwards/:id` | Bearer | Update `originalAmountPln` / `remainingAmountPln` / `notes`. Owned only. 200 |
+| DELETE | `/api/tax/loss-carryforwards/:id` | Bearer | 204 |
+| POST | `/api/tax/pre-sell-simulator` | Bearer | Body: `accountId`, `instrumentId`, `quantity`, `unitPrice`, optional `commission`, `occurredAt`, `settlementDate`. Owned `BROKERAGE` only. Dry-run FIFO; returns trade-ccy + PLN pnl and `incrementalTaxPln` (19% × max(0, pnlPln)). No writes. |
 
 ## Transfers
 
