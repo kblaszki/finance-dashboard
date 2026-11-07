@@ -245,24 +245,68 @@ export function TaxOverviewPage() {
             </div>
           ) : null}
 
-          <section className="card" aria-label="PIT-38 summary">
-            <h2 className="section-title">PIT-38</h2>
+          <section className="card" aria-label="PIT-38 do zapłaty">
+            <h2 className="section-title">PIT-38 – do zapłaty</h2>
             <p>
-              Taxable gain{" "}
-              <strong>{formatMoney(data.pit38.taxableGainPln, "PLN")}</strong>
+              Razem{" "}
+              <strong>
+                {formatMoney(data.pit38Form.totalTaxDuePln, "PLN")}
+              </strong>
               {" · "}
-              Tax due{" "}
-              <strong>{formatMoney(data.pit38.taxDuePln, "PLN")}</strong>
+              papiery (poz. 35) + krypto (poz. 45), bez kompensaty między sobą
             </p>
             <p className="muted">
-              Realized P&amp;L {formatMoney(data.pit38.realizedPnlPln, "PLN")} ·
-              carryforward applied{" "}
-              {formatMoney(data.pit38.carryforwardAppliedPln, "PLN")} ·{" "}
+              Securities ledger: taxable gain{" "}
+              {formatMoney(data.pit38.taxableGainPln, "PLN")} ·{" "}
               {data.pit38.sellCount} sell
-              {data.pit38.sellCount === 1 ? "" : "s"}
+              {data.pit38.sellCount === 1 ? "" : "s"} · crypto sells{" "}
+              {data.cryptoPit.sellCount}
             </p>
+            {data.pit38Form.layoutWarning ? (
+              <p className="error-banner" role="status">
+                {data.pit38Form.layoutWarning}
+              </p>
+            ) : null}
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Część</th>
+                    <th>Poz.</th>
+                    <th>Opis</th>
+                    <th className="num">Kwota</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.pit38Form.rows.map((r) => (
+                    <tr
+                      key={`${r.part}-${r.poz ?? "sum"}-${r.label}`}
+                    >
+                      <td>{r.part}</td>
+                      <td>{r.poz ?? "—"}</td>
+                      <td className="col-text">
+                        {r.label}
+                        {r.note ? (
+                          <span className="muted"> · {r.note}</span>
+                        ) : null}
+                      </td>
+                      <td className="num">
+                        {r.poz === 32 || r.poz === 42
+                          ? `${r.amountPln}%`
+                          : formatMoney(r.amountPln, "PLN")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul className="muted">
+              {data.pit38Form.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
             <p>
-              <Link to={`/tax/${year}`}>Open PIT-38 report</Link>
+              <Link to={`/tax/${year}`}>Open PIT-38 sell detail</Link>
             </p>
           </section>
 

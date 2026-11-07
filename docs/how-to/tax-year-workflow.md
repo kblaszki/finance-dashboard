@@ -11,6 +11,7 @@ related_docs:
 related_code:
   - backend/src/routes/taxRoutes.ts
   - backend/src/domain/pit38.ts
+  - backend/src/domain/pit38FormFields.ts
   - backend/src/domain/taxOverview.ts
   - backend/src/domain/taxChecklist.ts
   - backend/src/domain/taxLossCarryforward.ts
@@ -37,8 +38,8 @@ related_code:
 ## Steps
 
 1. Open `/tax` → redirects to `/tax/{year}/overview` (current Europe/Warsaw calendar year). Tabs: **Overview** · **PIT-38** · **Calendar**.
-2. On **Overview**, scan PIT-38 / **PIT/ZG** / **crypto** / **rental** cards, wrapper contribution/withdrawal totals, and any **derivatives notice**. Interest and Polish dividends withheld at source are outside this report.
-3. Open **PIT-38** (`/tax/:year`). Review **live** sell rows (settlement, proceeds/cost PLN, FX as-of, lot closes), totals, tax due (19%), carryforward applications, and **exclusions** (IKE/IKZE sells).
+2. On **Overview**, use **PIT-38 – do zapłaty** (poz. 20–45 + suma 35+45), then **PIT/ZG** / **crypto** / **rental** cards, wrapper totals, and any **derivatives notice**. Interest and Polish dividends withheld at source are outside this report.
+3. Open **PIT-38** (`/tax/:year`) for sell-row detail (settlement, proceeds/cost PLN, FX as-of, lot closes), carryforward CRUD, and **exclusions** (IKE/IKZE sells).
 4. For foreign dividends/interest, set **country** on INCOME ledger rows (account detail). Overview PIT/ZG groups non-`PL` countries in PLN; rows without a country count as unassigned (fail-soft). Freeze **PIT/ZG** from overview when ready; download CSV in live or frozen mode.
 5. Review **crypto** sells on CRYPTO accounts (PIT-38 część E lean, separate from securities totals). Freeze crypto PIT from overview; download CSV when needed. Review **rental** REAL_ESTATE cash helper (live only).
 6. Maintain **Loss carryforward** on the PIT-38 page: one row per origin year (`original` + `remaining`). The report applies oldest-first within the 5-year window and ≤50% of original per origin year — it does **not** rewrite remaining; edit remaining yourself after filing.

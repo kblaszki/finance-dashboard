@@ -40,7 +40,7 @@ Hub: [docs/README.md](../README.md).
 | `/markets` | Protected | Under `WealthLayout`. `MarketsPage` — allowlist search + catalog “Add to markets” + watchlist; clients `instrumentsApi` / `watchlistApi`; seed via `market:seed-universe` |
 | `/markets/:instrumentId` | Protected | Under `WealthLayout`. `InstrumentDetailPage` — EOD close chart (`fetchInstrumentHistory`); range 3/6/12 months or calendar-year pager (‹ ›); linked from watchlist symbols |
 | `/tax` | Protected | Redirects to `/tax/{Europe/Warsaw year}/overview` |
-| `/tax/:year/overview` | Protected | Under `WealthLayout` + `TaxLayout` tabs. `TaxOverviewPage` — PIT-38/PIT-ZG/crypto/rental/wrappers cards; multi-report freeze + CSVs; client `taxApi.ts` |
+| `/tax/:year/overview` | Protected | Under `WealthLayout` + `TaxLayout` tabs. `TaxOverviewPage` — PIT-38 form field table (do zapłaty) + PIT-ZG/crypto/rental/wrappers cards; multi-report freeze + CSVs; client `taxApi.ts` |
 | `/tax/:year` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxPit38Page` — PIT-38 sells + carryforward CRUD, freeze, CSV; client `taxApi.ts`. Pre-sell estimate on `BrokerageHoldingsPanel` (SELL) |
 | `/tax/calendar` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxCalendarPage` — year picker (`?year=`), filing-window blurb, checklist toggles, stale snapshot banner; client `fetchTaxChecklist` / `fetchTaxOverview` / `setTaxChecklistItem` |
 | `/organize` | Protected | Redirect → `/organize/categories` |

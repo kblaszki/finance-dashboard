@@ -10,6 +10,7 @@ related_docs:
 related_code:
   - backend/src/domain/taxRuleset.ts
   - backend/src/domain/pit38.ts
+  - backend/src/domain/pit38FormFields.ts
   - backend/src/domain/taxLossCarryforward.ts
   - backend/src/domain/corporateActions.ts
   - backend/src/domain/positionTransfers.ts
@@ -76,6 +77,8 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `CRYPTO-PIT-FIFO` | CRYPTO-account SELL FIFO → separate crypto PIT section (19% estimate); **lean securities-style model** (not annual crypto revenues/costs + cost CF; crypto↔crypto not modeled); not merged into PIT-38 securities totals | Product boundary vs securities | `cryptoPit.ts` | Phase 5 lean+ |
 | `RENTAL-CASH-LEAN` | REAL_ESTATE INCOME/EXPENSE cash → year helper; optional RYCZALT/SKALA note | Product lean vs FR-030/044 | `rental.ts` | Phase 5 lean+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
+| `PIT38-FORM-FIELDS` | Overview `pit38Form` maps securities → część C/D (poz. 20–35) and crypto → część E (poz. 36–45); all sells default to poz. 22/23 (no PIT-8C import); tax due sum = poz. 35 + poz. 45 with no cross-compensation | Broszura MF do PIT-38 (układ 2025) | `pit38FormFields.ts`, `taxOverview.ts` | `.13`+ |
+| `PIT38-ROUND` | Form bases and tax (poz. 31/33/35 and 41/43/45) round to full złoty (half-up) | Broszura MF — zaokrąglenie do pełnych złotych | `pit38FormFields.roundToFullZl` | `.13`+ |
 
 **Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze). Optional `lumpSumTaxYear` elects the ≤5M path for that origin in one year within the 5-year window.
 

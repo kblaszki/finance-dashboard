@@ -166,7 +166,7 @@ Versioned ledger helper — see [tax-pl.md](../explanation/tax-pl.md). Year = ca
 |--------|------|------|-------|
 | GET | `/api/tax/:year/checklist` | Bearer | Default filing checklist merged with user toggles: `{ taxYear, items: [{ itemKey, label, done, updatedAt }] }`. |
 | PATCH | `/api/tax/:year/checklist/:itemKey` | Bearer | Body `{ done: boolean }`. Keys: `gather_pit8c`\|`review_pit38`\|`file_return`. Upserts `TaxChecklistItem`. 200 |
-| GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub: `pit38` totals, `pitZg` / `cryptoPit` (each with `stale`/`frozenAt`), live `rental` + `wrappers`, empty `placeholders[]`. `mode=frozen` fails closed if PIT-38, PIT/ZG, or crypto freeze is missing → `404` (no silent live fallback). |
+| GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub: `pit38` totals, `pit38Form` (część C/D/E field rows + `totalTaxDuePln`), `pitZg` / `cryptoPit` (each with `stale`/`frozenAt`), live `rental` + `wrappers`, empty `placeholders[]`. `mode=frozen` fails closed if PIT-38, PIT/ZG, or crypto freeze is missing → `404` (no silent live fallback). |
 | GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `derivativesNotice` (`show`, `instruments[]` — informational FR-025), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
 | POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report |
 | GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |

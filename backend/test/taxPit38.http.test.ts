@@ -280,6 +280,14 @@ test("GET tax overview aggregates PIT-38 with placeholders", async () => {
   assert.equal(res.body.taxYear, 2025);
   assert.equal(res.body.pit38.sellCount, 1);
   assert.ok(typeof res.body.pit38.taxDuePln === "number");
+  assert.ok(res.body.pit38Form);
+  assert.ok(Array.isArray(res.body.pit38Form.rows));
+  assert.ok(typeof res.body.pit38Form.totalTaxDuePln === "number");
+  assert.ok(
+    res.body.pit38Form.rows.some(
+      (r: { poz: number | null }) => r.poz === 35,
+    ),
+  );
   assert.ok(res.body.pitZg);
   assert.equal(res.body.pitZg.basePln, 0);
   assert.ok(Array.isArray(res.body.placeholders));

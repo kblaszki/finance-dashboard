@@ -284,6 +284,21 @@ export const taxOverviewFixture: TaxOverview = {
     accountCount: 0,
     note: "REAL_ESTATE cash helper",
   },
+  pit38Form: {
+    taxYear: 2025,
+    layoutYear: 2025,
+    layoutWarning: null,
+    rows: [
+      {
+        part: "summary",
+        poz: null,
+        label: "Razem do zapłaty (poz. 35 + poz. 45)",
+        amountPln: 24.7,
+      },
+    ],
+    totalTaxDuePln: 24.7,
+    notes: ["Informational helper only."],
+  },
   wrappers: {
     contributionPln: 0,
     withdrawalPln: 0,
@@ -700,6 +715,7 @@ function assertTaxOverviewShape(value: TaxOverview): void {
     "rental",
     "wrappers",
     "placeholders",
+    "pit38Form",
   ] as const) {
     if (!(key in value)) throw new Error(`taxOverview.${key}`);
   }
@@ -708,6 +724,12 @@ function assertTaxOverviewShape(value: TaxOverview): void {
   }
   if (typeof value.pit38.taxableGainPln !== "number") {
     throw new Error("taxOverview.pit38.taxableGainPln");
+  }
+  if (!Array.isArray(value.pit38Form.rows)) {
+    throw new Error("taxOverview.pit38Form.rows");
+  }
+  if (typeof value.pit38Form.totalTaxDuePln !== "number") {
+    throw new Error("taxOverview.pit38Form.totalTaxDuePln");
   }
   if (!Array.isArray(value.pitZg.byCountry)) {
     throw new Error("taxOverview.pitZg.byCountry");

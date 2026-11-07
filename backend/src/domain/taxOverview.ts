@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import type { DerivativesNotice } from "./derivativesNotice";
 import type { GetMidFn } from "./fx";
+import { buildPit38Form, type Pit38Form } from "./pit38FormFields";
 import { buildRentalSection } from "./rental";
 import {
   resolveCryptoPitSection,
@@ -64,6 +65,8 @@ export type TaxOverview = {
   wrappers: TaxOverviewWrappers;
   placeholders: never[];
   derivativesNotice: DerivativesNotice;
+  /** PIT-38 form field mapping (część C/D/E) for self-filing. */
+  pit38Form: Pit38Form;
 };
 
 /**
@@ -114,6 +117,30 @@ export async function buildTaxOverview(input: {
     taxYear: input.taxYear,
   });
 
+  const cryptoProceedsPln = cryptoPit.sells.reduce(
+    (s, r) => s + r.proceedsPln,
+    0,
+  );
+  const cryptoCostsPln = cryptoPit.sells.reduce(
+    (s, r) => s + (r.proceedsPln - r.realizedPnlPln),
+    0,
+  );
+
+  const pit38Form = buildPit38Form({
+    taxYear: input.taxYear,
+    securities: {
+      proceedsPln: report.totals.proceedsPln,
+      costBasisPln: report.totals.costBasisPln,
+      sellCommissionPln: report.totals.sellCommissionPln,
+      realizedPnlPln: report.totals.realizedPnlPln,
+      carryforwardAppliedPln: report.totals.carryforwardAppliedPln,
+    },
+    crypto: {
+      proceedsPln: cryptoProceedsPln,
+      costsPln: cryptoCostsPln,
+    },
+  });
+
   return {
     taxYear: report.taxYear,
     rulesetVersion: report.rulesetVersion,
@@ -159,5 +186,6 @@ export async function buildTaxOverview(input: {
     },
     placeholders: [],
     derivativesNotice: report.derivativesNotice,
+    pit38Form,
   };
 }

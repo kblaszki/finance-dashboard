@@ -186,6 +186,23 @@ export type PitZgSection = {
   frozenAt: string | null;
 };
 
+export type Pit38FormRow = {
+  part: "C" | "D" | "E" | "summary";
+  poz: number | null;
+  label: string;
+  amountPln: number;
+  note?: string;
+};
+
+export type Pit38Form = {
+  taxYear: number;
+  layoutYear: number;
+  layoutWarning: string | null;
+  rows: Pit38FormRow[];
+  totalTaxDuePln: number;
+  notes: string[];
+};
+
 export type TaxOverview = {
   taxYear: number;
   rulesetVersion: string;
@@ -231,6 +248,7 @@ export type TaxOverview = {
   };
   placeholders: TaxOverviewPlaceholder[];
   derivativesNotice?: DerivativesNotice;
+  pit38Form: Pit38Form;
 };
 
 export async function fetchTaxOverview(
