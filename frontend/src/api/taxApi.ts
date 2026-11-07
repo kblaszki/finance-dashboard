@@ -59,6 +59,59 @@ export type Pit38Report = {
   sells: Pit38SellRow[];
   exclusions: Pit38Exclusion[];
   ratesUsed: Array<{ currency: string; rateDate: string; mid: number }>;
+  carryforwardApplications: Array<{ originYear: number; amountPln: number }>;
+};
+
+export type TaxLossCarryforward = {
+  id: number;
+  userId: number;
+  originYear: number;
+  originalAmountPln: number;
+  remainingAmountPln: number;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateTaxLossCarryforwardInput = {
+  originYear: number;
+  originalAmountPln: number;
+  remainingAmountPln?: number;
+  notes?: string | null;
+};
+
+export type UpdateTaxLossCarryforwardInput = {
+  originalAmountPln?: number;
+  remainingAmountPln?: number;
+  notes?: string | null;
+};
+
+export type PreSellSimulatorInput = {
+  accountId: number;
+  instrumentId: number;
+  quantity: number;
+  unitPrice: number;
+  commission?: number;
+  occurredAt?: string;
+  settlementDate?: string | null;
+};
+
+export type PreSellSimulatorResult = {
+  currency: string;
+  quantity: number;
+  proceeds: number;
+  costBasis: number;
+  sellCommission: number;
+  realizedPnl: number;
+  proceedsPln: number;
+  costBasisPln: number;
+  sellCommissionPln: number;
+  realizedPnlPln: number;
+  incrementalTaxPln: number;
+  fxAsOfYmd: string | null;
+  lotCloseCount: number;
+  rulesetVersion: string;
+  note: string;
 };
 
 export async function fetchPit38Report(
@@ -79,4 +132,40 @@ export async function downloadPit38Csv(
   mode: "live" | "frozen" = "live",
 ): Promise<Blob> {
   return apiClient.getBlob(`/api/tax/${year}/pit38.csv?mode=${mode}`);
+}
+
+export async function fetchLossCarryforwards(): Promise<TaxLossCarryforward[]> {
+  return apiClient.get<TaxLossCarryforward[]>("/api/tax/loss-carryforwards");
+}
+
+export async function createLossCarryforward(
+  body: CreateTaxLossCarryforwardInput,
+): Promise<TaxLossCarryforward> {
+  return apiClient.post<TaxLossCarryforward>(
+    "/api/tax/loss-carryforwards",
+    body,
+  );
+}
+
+export async function updateLossCarryforward(
+  id: number,
+  body: UpdateTaxLossCarryforwardInput,
+): Promise<TaxLossCarryforward> {
+  return apiClient.patch<TaxLossCarryforward>(
+    `/api/tax/loss-carryforwards/${id}`,
+    body,
+  );
+}
+
+export async function deleteLossCarryforward(id: number): Promise<void> {
+  await apiClient.delete(`/api/tax/loss-carryforwards/${id}`);
+}
+
+export async function simulatePreSell(
+  body: PreSellSimulatorInput,
+): Promise<PreSellSimulatorResult> {
+  return apiClient.post<PreSellSimulatorResult>(
+    "/api/tax/pre-sell-simulator",
+    body,
+  );
 }

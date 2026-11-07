@@ -48,6 +48,11 @@ import {
   fetchPit38Report,
   freezePit38Report,
   downloadPit38Csv,
+  fetchLossCarryforwards,
+  createLossCarryforward,
+  updateLossCarryforward,
+  deleteLossCarryforward,
+  simulatePreSell,
 } from './taxApi'
 import {
   fetchTransactions,
@@ -627,6 +632,40 @@ describe('API modules', () => {
     await downloadPit38Csv(2025, 'frozen')
     expect(apiClient.getBlob).toHaveBeenCalledWith(
       '/api/tax/2025/pit38.csv?mode=frozen',
+    )
+
+    await fetchLossCarryforwards()
+    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/loss-carryforwards')
+
+    await createLossCarryforward({
+      originYear: 2024,
+      originalAmountPln: 100,
+    })
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/tax/loss-carryforwards',
+      expect.objectContaining({ originYear: 2024 }),
+    )
+
+    await updateLossCarryforward(1, { remainingAmountPln: 40 })
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      '/api/tax/loss-carryforwards/1',
+      { remainingAmountPln: 40 },
+    )
+
+    await deleteLossCarryforward(1)
+    expect(apiClient.delete).toHaveBeenCalledWith(
+      '/api/tax/loss-carryforwards/1',
+    )
+
+    await simulatePreSell({
+      accountId: 3,
+      instrumentId: 7,
+      quantity: 1,
+      unitPrice: 10,
+    })
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/tax/pre-sell-simulator',
+      expect.objectContaining({ accountId: 3, instrumentId: 7 }),
     )
   })
 })

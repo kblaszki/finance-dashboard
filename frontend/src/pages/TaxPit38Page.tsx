@@ -1,9 +1,13 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+  createLossCarryforward,
+  deleteLossCarryforward,
   downloadPit38Csv,
+  fetchLossCarryforwards,
   fetchPit38Report,
   freezePit38Report,
+  type TaxLossCarryforward,
 } from "../api/taxApi";
 import { StatusBlock } from "../components/ui/StatusBlock";
 import { useAsyncData } from "../hooks/useAsyncData";
@@ -30,11 +34,24 @@ export function TaxPit38Page() {
   const [actionErr, setActionErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [cfOriginYear, setCfOriginYear] = useState(String(year - 1));
+  const [cfOriginal, setCfOriginal] = useState("");
+  const [cfRemaining, setCfRemaining] = useState("");
+  const [cfNotes, setCfNotes] = useState("");
+
   const load = useCallback(
     () => fetchPit38Report(year, mode),
     [year, mode],
   );
   const { data, error, loading, reload } = useAsyncData(load);
+
+  const loadCf = useCallback(() => fetchLossCarryforwards(), []);
+  const {
+    data: cfRows,
+    error: cfError,
+    loading: cfLoading,
+    reload: reloadCf,
+  } = useAsyncData(loadCf);
 
   async function onFreeze() {
     setBusy(true);
@@ -68,13 +85,61 @@ export function TaxPit38Page() {
     }
   }
 
+  async function onCreateCf(event: FormEvent) {
+    event.preventDefault();
+    const originYear = Number(cfOriginYear);
+    const originalAmountPln = Number(cfOriginal);
+    const remainingAmountPln =
+      cfRemaining.trim() === "" ? undefined : Number(cfRemaining);
+    setBusy(true);
+    setActionErr(null);
+    try {
+      await createLossCarryforward({
+        originYear,
+        originalAmountPln,
+        remainingAmountPln,
+        notes: cfNotes.trim() ? cfNotes.trim() : null,
+      });
+      setCfOriginal("");
+      setCfRemaining("");
+      setCfNotes("");
+      reloadCf();
+      reload();
+    } catch (err: unknown) {
+      setActionErr(
+        err instanceof Error ? err.message : "Failed to create carryforward",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onDeleteCf(row: TaxLossCarryforward) {
+    if (!window.confirm(`Delete loss carryforward for ${row.originYear}?`)) {
+      return;
+    }
+    setBusy(true);
+    setActionErr(null);
+    try {
+      await deleteLossCarryforward(row.id);
+      reloadCf();
+      reload();
+    } catch (err: unknown) {
+      setActionErr(
+        err instanceof Error ? err.message : "Failed to delete carryforward",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="page-stack">
       <header className="page-header">
         <h1 className="page-title">PIT-38 · {year}</h1>
         <p className="muted">
           Filing-grade capital-gains helper from brokerage FIFO lots. See{" "}
-          <Link to="/accounts">Accounts</Link> for trades. Ruleset docs: tax-pl.
+          <Link to="/accounts">Accounts</Link> for trades.
         </p>
       </header>
 
@@ -102,7 +167,7 @@ export function TaxPit38Page() {
             <option value="frozen">Frozen snapshot</option>
           </select>
         </label>
-        <div className="form-actions">
+        <div className="form-actions-row">
           <button
             type="button"
             className="btn-primary"
@@ -130,7 +195,9 @@ export function TaxPit38Page() {
           <p className="muted">{data.disclaimer}</p>
           <p className="muted">
             Ruleset <code>{data.rulesetVersion}</code>
-            {data.frozenAt ? ` · frozen ${new Date(data.frozenAt).toLocaleString()}` : ""}
+            {data.frozenAt
+              ? ` · frozen ${new Date(data.frozenAt).toLocaleString()}`
+              : ""}
             {data.stale ? " · stale (trades changed since freeze)" : ""}
           </p>
           {data.stale ? (
@@ -144,9 +211,20 @@ export function TaxPit38Page() {
             <h2 className="section-title">Totals (PLN)</h2>
             <p>
               Realized P&amp;L {formatMoney(data.totals.realizedPnlPln, "PLN")} ·
-              Taxable {formatMoney(data.totals.taxableGainPln, "PLN")} · Tax due
-              (19%) {formatMoney(data.totals.taxDuePln, "PLN")}
+              Carryforward applied{" "}
+              {formatMoney(data.totals.carryforwardAppliedPln, "PLN")} · Taxable{" "}
+              {formatMoney(data.totals.taxableGainPln, "PLN")} · Tax due (19%){" "}
+              {formatMoney(data.totals.taxDuePln, "PLN")}
             </p>
+            {data.carryforwardApplications.length > 0 ? (
+              <ul className="muted">
+                {data.carryforwardApplications.map((a) => (
+                  <li key={a.originYear}>
+                    From {a.originYear}: {formatMoney(a.amountPln, "PLN")}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
 
           <section className="panel">
@@ -159,22 +237,46 @@ export function TaxPit38Page() {
                   <thead>
                     <tr>
                       <th>Date</th>
+                      <th>Settle</th>
                       <th>Symbol</th>
                       <th>Account</th>
                       <th className="num">Qty</th>
+                      <th className="num">Price</th>
+                      <th className="num">Proceeds PLN</th>
+                      <th className="num">Cost PLN</th>
+                      <th className="num">Fee PLN</th>
                       <th className="num">P&amp;L PLN</th>
+                      <th className="num">Lots</th>
+                      <th>FX as-of</th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.sells.map((s) => (
                       <tr key={s.tradeId}>
                         <td>{s.warsawTradeDate}</td>
+                        <td>
+                          {s.settlementDate
+                            ? s.settlementDate.slice(0, 10)
+                            : "—"}
+                        </td>
                         <td className="col-text">
                           {s.symbol}
                           <span className="muted"> · {s.name}</span>
                         </td>
                         <td>{s.accountName}</td>
                         <td className="num">{s.quantity}</td>
+                        <td className="num">
+                          {formatMoney(s.unitPrice, s.currency)}
+                        </td>
+                        <td className="num">
+                          {formatMoney(s.proceedsPln, "PLN")}
+                        </td>
+                        <td className="num">
+                          {formatMoney(s.costBasisPln, "PLN")}
+                        </td>
+                        <td className="num">
+                          {formatMoney(s.sellCommissionPln, "PLN")}
+                        </td>
                         <td
                           className={
                             s.realizedPnlPln >= 0
@@ -184,6 +286,8 @@ export function TaxPit38Page() {
                         >
                           {formatMoney(s.realizedPnlPln, "PLN")}
                         </td>
+                        <td className="num">{s.lotCloseCount}</td>
+                        <td>{s.fxAsOfYmd ?? "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -207,6 +311,107 @@ export function TaxPit38Page() {
           ) : null}
         </>
       ) : null}
+
+      <section className="panel">
+        <h2 className="section-title">Loss carryforward</h2>
+        <p className="muted">
+          User-asserted prior-year capital losses (PIT-8C / prior returns). Live
+          report applies oldest-first within 50% / 5-year caps without changing
+          remaining balances.
+        </p>
+        <StatusBlock loading={cfLoading} error={cfError} />
+        {(cfRows ?? []).length === 0 ? (
+          <p className="muted">No carryforward rows.</p>
+        ) : (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Origin year</th>
+                  <th className="num">Original</th>
+                  <th className="num">Remaining</th>
+                  <th>Notes</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {(cfRows ?? []).map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.originYear}</td>
+                    <td className="num">
+                      {formatMoney(row.originalAmountPln, "PLN")}
+                    </td>
+                    <td className="num">
+                      {formatMoney(row.remainingAmountPln, "PLN")}
+                    </td>
+                    <td>{row.notes ?? "—"}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn-link"
+                        disabled={busy}
+                        onClick={() => void onDeleteCf(row)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <h3 className="section-title">Add carryforward</h3>
+        <form className="form-grid" onSubmit={(e) => void onCreateCf(e)}>
+          <label>
+            Origin year
+            <input
+              className="field-control"
+              type="number"
+              value={cfOriginYear}
+              onChange={(e) => setCfOriginYear(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Original amount PLN
+            <input
+              className="field-control"
+              type="number"
+              min="0"
+              step="0.01"
+              value={cfOriginal}
+              onChange={(e) => setCfOriginal(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Remaining PLN
+            <input
+              className="field-control"
+              type="number"
+              min="0"
+              step="0.01"
+              value={cfRemaining}
+              onChange={(e) => setCfRemaining(e.target.value)}
+              placeholder="defaults to original"
+            />
+          </label>
+          <label>
+            Notes
+            <input
+              className="field-control"
+              value={cfNotes}
+              onChange={(e) => setCfNotes(e.target.value)}
+            />
+          </label>
+          <div className="form-actions-row">
+            <button type="submit" className="btn-primary" disabled={busy}>
+              Add loss
+            </button>
+          </div>
+        </form>
+      </section>
     </div>
   );
 }
