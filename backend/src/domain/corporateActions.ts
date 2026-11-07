@@ -1,4 +1,4 @@
-import { Prisma, type CorporateAction, type PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import { badRequest } from "../lib/errors";
 import { assertAssetTradeAccountType, syncHoldingQuantity } from "./holdings";
 import { findOwnedAccount } from "./ownedAccount";
@@ -124,11 +124,14 @@ export async function listCorporateActions(
   db: Db,
   userId: number,
   accountId: number,
-): Promise<CorporateAction[]> {
+) {
   await findOwnedAccount(db, userId, accountId);
   return db.corporateAction.findMany({
     where: { accountId, userId },
     orderBy: [{ effectiveAt: "desc" }, { id: "desc" }],
+    include: {
+      instrument: { select: { symbol: true, name: true } },
+    },
   });
 }
 
@@ -249,11 +252,19 @@ export async function applyStockSplit(input: {
   });
 }
 
-export function corporateActionPayload(
-  row: CorporateAction & {
-    instrument?: { symbol: string; name: string } | null;
-  },
-) {
+export function corporateActionPayload(row: {
+  id: number;
+  userId: number;
+  accountId: number;
+  instrumentId: number;
+  kind: string;
+  effectiveAt: Date;
+  ratioNum: number | null;
+  ratioDen: number | null;
+  notes: string | null;
+  createdAt: Date;
+  instrument?: { symbol: string; name: string } | null;
+}) {
   return {
     id: row.id,
     userId: row.userId,
