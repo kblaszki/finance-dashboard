@@ -45,6 +45,10 @@ import {
   deleteBondPosition,
 } from './bondPositionsApi'
 import {
+  fetchCorporateActions,
+  createCorporateAction,
+} from './corporateActionsApi'
+import {
   fetchPit38Report,
   freezePit38Report,
   downloadPit38Csv,
@@ -619,6 +623,24 @@ describe('API modules', () => {
     await deleteBondPosition(4, 2)
     expect(apiClient.delete).toHaveBeenCalledWith(
       '/api/accounts/4/bond-positions/2',
+    )
+  })
+
+  it('corporateActionsApi calls account corporate-actions endpoints', async () => {
+    await fetchCorporateActions(3)
+    expect(apiClient.get).toHaveBeenCalledWith(
+      '/api/accounts/3/corporate-actions',
+    )
+
+    await createCorporateAction(3, {
+      kind: 'SPLIT',
+      instrumentId: 7,
+      ratioNum: 2,
+      ratioDen: 1,
+    })
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/accounts/3/corporate-actions',
+      expect.objectContaining({ kind: 'SPLIT', ratioNum: 2 }),
     )
   })
 

@@ -8,6 +8,11 @@ import {
   type CreateAssetTradeInput,
 } from "../../api/assetTradesApi";
 import {
+  createCorporateAction,
+  fetchCorporateActions,
+  type CorporateActionKind,
+} from "../../api/corporateActionsApi";
+import {
   fetchAccountHoldings,
   type AccountHolding,
 } from "../../api/holdingsApi";
@@ -50,6 +55,13 @@ export function BrokerageHoldingsPanel(props: Props) {
   const [commission, setCommission] = useState("0");
   const [occurredAt, setOccurredAt] = useState(defaultOccurredAtValue);
 
+  const [caKind, setCaKind] = useState<CorporateActionKind>("SPLIT");
+  const [caInstrumentId, setCaInstrumentId] = useState("");
+  const [caRatioNum, setCaRatioNum] = useState("2");
+  const [caRatioDen, setCaRatioDen] = useState("1");
+  const [caEffectiveAt, setCaEffectiveAt] = useState(defaultOccurredAtValue);
+  const [caNotes, setCaNotes] = useState("");
+
   const loadHoldings = useCallback(() => fetchAccountHoldings(accountId), [
     accountId,
   ]);
@@ -71,9 +83,21 @@ export function BrokerageHoldingsPanel(props: Props) {
     reload: reloadTrades,
   } = useAsyncData(loadTrades);
 
+  const loadCa = useCallback(
+    () => fetchCorporateActions(accountId),
+    [accountId],
+  );
+  const {
+    data: caRows,
+    error: caError,
+    loading: caLoading,
+    reload: reloadCa,
+  } = useAsyncData(loadCa);
+
   function reloadPanel() {
     reloadHoldings();
     reloadTrades();
+    reloadCa();
   }
 
   useEffect(() => {
@@ -229,9 +253,60 @@ export function BrokerageHoldingsPanel(props: Props) {
     }
   }
 
+  async function handleCorporateAction(event: FormEvent) {
+    event.preventDefault();
+    const instrumentId = Number(caInstrumentId);
+    if (!Number.isInteger(instrumentId) || instrumentId < 1) {
+      setFormError("Pick a holding instrument for the corporate action");
+      return;
+    }
+    let effectiveAtIso: string;
+    try {
+      effectiveAtIso = dateInputToIso(caEffectiveAt);
+    } catch {
+      setFormError("Invalid corporate action date");
+      return;
+    }
+    const body: Parameters<typeof createCorporateAction>[1] = {
+      kind: caKind,
+      instrumentId,
+      effectiveAt: effectiveAtIso,
+      notes: caNotes.trim() ? caNotes.trim() : null,
+    };
+    if (caKind === "SPLIT") {
+      const ratioNum = Number(caRatioNum);
+      const ratioDen = Number(caRatioDen);
+      if (!Number.isInteger(ratioNum) || ratioNum < 1) {
+        setFormError("ratio numerator must be a positive integer");
+        return;
+      }
+      if (!Number.isInteger(ratioDen) || ratioDen < 1) {
+        setFormError("ratio denominator must be a positive integer");
+        return;
+      }
+      body.ratioNum = ratioNum;
+      body.ratioDen = ratioDen;
+    }
+    setBusy(true);
+    setFormError(null);
+    try {
+      await createCorporateAction(accountId, body);
+      setCaNotes("");
+      reloadPanel();
+      onChanged();
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : "Corporate action failed",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const holdings: AccountHolding[] = holdingsData?.holdings ?? [];
   const holdingsValue = holdingsData?.holdingsValue ?? 0;
   const trades = tradesPage?.items ?? [];
+  const corporateActions = caRows ?? [];
 
   return (
     <section className="card" aria-label="Holdings and trades">
@@ -427,6 +502,141 @@ export function BrokerageHoldingsPanel(props: Props) {
           {taxEstimate.rulesetVersion}). {taxEstimate.note}
         </p>
       ) : null}
+
+      <h3 className="section-title">Corporate actions</h3>
+      <p className="muted">
+        Stock splits scale open lots (qty↑, unit cost↓) without realizing gain.
+        Merger/spinoff are audit-only — no automatic lot changes. Cannot undo.
+      </p>
+      <StatusBlock
+        loading={caLoading && !caRows}
+        error={caError}
+        loadingMessage="Loading corporate actions…"
+      />
+      <form
+        className="form-grid"
+        onSubmit={(e) => void handleCorporateAction(e)}
+      >
+        <label>
+          Instrument
+          <select
+            className="field-control"
+            value={caInstrumentId}
+            onChange={(e) => setCaInstrumentId(e.target.value)}
+            required
+          >
+            <option value="">Select holding…</option>
+            {holdings.map((h) => (
+              <option key={h.id} value={h.instrumentId}>
+                {h.symbol ?? h.instrumentId}
+                {h.name ? ` · ${h.name}` : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Kind
+          <select
+            className="field-control"
+            value={caKind}
+            onChange={(e) =>
+              setCaKind(e.target.value as CorporateActionKind)
+            }
+          >
+            <option value="SPLIT">Split</option>
+            <option value="MERGER_AUDIT">Merger (audit only)</option>
+            <option value="SPINOFF_AUDIT">Spinoff (audit only)</option>
+          </select>
+        </label>
+        {caKind === "SPLIT" ? (
+          <>
+            <label>
+              Ratio numerator
+              <input
+                className="field-control"
+                type="number"
+                min={1}
+                step={1}
+                value={caRatioNum}
+                onChange={(e) => setCaRatioNum(e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Ratio denominator
+              <input
+                className="field-control"
+                type="number"
+                min={1}
+                step={1}
+                value={caRatioDen}
+                onChange={(e) => setCaRatioDen(e.target.value)}
+                required
+              />
+            </label>
+          </>
+        ) : null}
+        <label>
+          Effective date
+          <input
+            className="field-control"
+            type="date"
+            value={caEffectiveAt}
+            onChange={(e) => setCaEffectiveAt(e.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Notes
+          <input
+            className="field-control"
+            value={caNotes}
+            onChange={(e) => setCaNotes(e.target.value)}
+          />
+        </label>
+        <div className="form-actions-row">
+          <button type="submit" className="btn-primary" disabled={busy}>
+            Record corporate action
+          </button>
+        </div>
+      </form>
+      {corporateActions.length === 0 ? (
+        <p className="muted">No corporate actions yet.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Kind</th>
+                <th>Instrument</th>
+                <th>Ratio</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {corporateActions.map((row) => (
+                <tr key={row.id}>
+                  <td>{formatOccurredAt(row.effectiveAt)}</td>
+                  <td>{row.kind}</td>
+                  <td className="col-text">
+                    {row.instrumentSymbol ?? row.instrumentId}
+                    {row.instrumentName ? (
+                      <div className="muted">{row.instrumentName}</div>
+                    ) : null}
+                  </td>
+                  <td>
+                    {row.ratioNum != null && row.ratioDen != null
+                      ? `${row.ratioNum}:${row.ratioDen}`
+                      : "—"}
+                  </td>
+                  <td>{row.notes ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <h3 className="section-title">Recent trades</h3>
       <StatusBlock
