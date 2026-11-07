@@ -41,7 +41,7 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.10`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. rental helper lean ships as `.10`.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.11`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. wrapper events lite ships as `.11`.
 
 ## Filing-grade rule matrix (Phase 1–5 lean implemented)
 
@@ -96,7 +96,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
 | 5 lean | *(shipped)* Overview + checklist + derivatives notice + PIT/ZG lean (`sourceCountry`); crypto/rental placeholders | FR-046, FR-045, FR-025, FR-028 |
 | 5 full | Property sales / richer rental still planned | FR-030, FR-044 |
-| 6 | Wrapper withdrawals/contributions; FR-048 overview/calendar UX *(shipped lite)* | MVP-060, FR-048 |
+| 6 | Wrapper events lite *(shipped)*; FR-048 overview/calendar UX *(shipped lite)*; PPK/limits still planned | MVP-060, FR-048 |
 
 ## Related
 

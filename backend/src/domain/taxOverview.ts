@@ -7,6 +7,7 @@ import {
   resolvePit38Report,
   resolvePitZgSection,
 } from "./taxSnapshot";
+import { buildWrapperYearSummary } from "./taxWrapperEvents";
 
 type Db = PrismaClient;
 
@@ -35,6 +36,14 @@ export type TaxOverviewRental = {
   note: string;
 };
 
+export type TaxOverviewWrappers = {
+  contributionPln: number;
+  withdrawalPln: number;
+  contributionCount: number;
+  withdrawalCount: number;
+  note: string;
+};
+
 export type TaxOverview = {
   taxYear: number;
   rulesetVersion: string;
@@ -57,6 +66,7 @@ export type TaxOverview = {
   pitZg: TaxOverviewPitZg;
   cryptoPit: TaxOverviewCrypto;
   rental: TaxOverviewRental;
+  wrappers: TaxOverviewWrappers;
   placeholders: never[];
   derivativesNotice: DerivativesNotice;
 };
@@ -122,6 +132,12 @@ export async function buildTaxOverview(input: {
     getMid: input.getMid,
   });
 
+  const wrappers = await buildWrapperYearSummary({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+  });
+
   return {
     taxYear: report.taxYear,
     rulesetVersion: report.rulesetVersion,
@@ -162,6 +178,13 @@ export async function buildTaxOverview(input: {
       netPln: rental.netPln,
       accountCount: rental.byAccount.length,
       note: rental.note,
+    },
+    wrappers: {
+      contributionPln: wrappers.contributionPln,
+      withdrawalPln: wrappers.withdrawalPln,
+      contributionCount: wrappers.contributionCount,
+      withdrawalCount: wrappers.withdrawalCount,
+      note: wrappers.note,
     },
     placeholders: [],
     derivativesNotice: report.derivativesNotice,

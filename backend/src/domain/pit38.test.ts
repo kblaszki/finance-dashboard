@@ -31,11 +31,11 @@ test("taxYearBoundsWarsaw is full calendar year", () => {
   });
 });
 
-test("resolveTaxRuleset uses 19% and version pl-tax-YEAR.10", () => {
+test("resolveTaxRuleset uses 19% and version pl-tax-YEAR.11", () => {
   const r = resolveTaxRuleset(2025);
   assert.equal(r.pit38Rate, 0.19);
   assert.equal(r.belkaRate, 0.19);
-  assert.equal(r.rulesetVersion, "pl-tax-2025.10");
+  assert.equal(r.rulesetVersion, "pl-tax-2025.11");
 });
 
 test("fxWarsawYmd prefers settlementDate when set", () => {
@@ -65,7 +65,7 @@ test("FIFO realizedPnl feeds PIT-38 cost math", () => {
 test("pit38Csv emits header and taxable rows only", () => {
   const csv = pit38Csv({
     taxYear: 2025,
-    rulesetVersion: "pl-tax-2025.10",
+    rulesetVersion: "pl-tax-2025.11",
     disclaimer: "x",
     mode: "live",
     stale: false,

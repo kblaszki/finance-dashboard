@@ -266,6 +266,13 @@ export type TaxOverview = {
     accountCount: number;
     note: string;
   };
+  wrappers: {
+    contributionPln: number;
+    withdrawalPln: number;
+    contributionCount: number;
+    withdrawalCount: number;
+    note: string;
+  };
   placeholders: TaxOverviewPlaceholder[];
   derivativesNotice?: DerivativesNotice;
 };
@@ -450,4 +457,33 @@ export async function fetchRental(year: number): Promise<RentalSection> {
 
 export async function downloadRentalCsv(year: number): Promise<Blob> {
   return apiClient.getBlob(`/api/tax/${year}/rental.csv`);
+}
+
+export type TaxWrapperEvent = {
+  id: number;
+  accountId: number;
+  accountName: string;
+  accountType: string;
+  kind: "CONTRIBUTION" | "WITHDRAWAL";
+  amount: number;
+  occurredAt: string;
+  notes: string | null;
+};
+
+export async function fetchWrapperEvents(): Promise<TaxWrapperEvent[]> {
+  return apiClient.get<TaxWrapperEvent[]>("/api/tax/wrapper-events");
+}
+
+export async function createWrapperEvent(body: {
+  accountId: number;
+  kind: "CONTRIBUTION" | "WITHDRAWAL";
+  amount: number;
+  occurredAt: string;
+  notes?: string | null;
+}): Promise<TaxWrapperEvent> {
+  return apiClient.post<TaxWrapperEvent>("/api/tax/wrapper-events", body);
+}
+
+export async function deleteWrapperEvent(id: number): Promise<void> {
+  await apiClient.delete(`/api/tax/wrapper-events/${id}`);
 }

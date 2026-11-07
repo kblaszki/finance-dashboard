@@ -78,7 +78,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-026 | Rental PIT-36 helper section | done | [features/tax/rental-pit36-helper.md](features/tax/rental-pit36-helper.md) | Tax report |
 | FR-027 | Belka on interest and coupons | done | [features/tax/belka-interest.md](features/tax/belka-interest.md) | /tax/:year Belka section |
 | FR-028 | PIT/ZG foreign income helper | done | [features/tax/pit-zg-helper.md](features/tax/pit-zg-helper.md) | Tax overview + ledger country |
-| MVP-060 | IKE/IKZE/PPK tax wrappers | planned | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | PIT-38 exclusions (Phase 1 lite); settings later |
+| MVP-060 | IKE/IKZE/PPK tax wrappers | done | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | PIT-38 exclusions (Phase 1 lite); settings later |
 | FR-040 | Corporate actions and stock splits | done | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | BrokerageHoldingsPanel |
 | FR-041 | Position transfers between brokerages | done | [features/tax/position-transfers.md](features/tax/position-transfers.md) | BrokerageHoldingsPanel |
 | FR-042 | Tax loss carryforward register | done | [features/tax/loss-carryforward.md](features/tax/loss-carryforward.md) | /tax/:year + PIT-38 totals |
@@ -188,7 +188,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **done** [FR-026 Rental PIT-36 helper section](features/tax/rental-pit36-helper.md)
 - **done** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)
 - **done** [FR-028 PIT/ZG foreign income helper](features/tax/pit-zg-helper.md)
-- **planned** [MVP-060 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
+- **done** [MVP-060 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
 - **done** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)
 - **done** [FR-041 Position transfers between brokerages](features/tax/position-transfers.md)
 - **done** [FR-042 Tax loss carryforward register](features/tax/loss-carryforward.md)

@@ -1,13 +1,18 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { fetchAccounts } from "../api/accountsApi";
 import {
+  createWrapperEvent,
+  deleteWrapperEvent,
   downloadCryptoPitCsv,
   downloadPitZgCsv,
   downloadRentalCsv,
   fetchTaxOverview,
+  fetchWrapperEvents,
   freezeCryptoPit,
   freezePit38Report,
   freezePitZg,
+  type TaxWrapperEvent,
 } from "../api/taxApi";
 import { StatusBlock } from "../components/ui/StatusBlock";
 import { useAsyncData } from "../hooks/useAsyncData";
@@ -37,12 +42,35 @@ export function TaxOverviewPage() {
   const [freezeError, setFreezeError] = useState<string | null>(null);
   const [pitZgFreezeBusy, setPitZgFreezeBusy] = useState(false);
   const [cryptoBusy, setCryptoBusy] = useState(false);
+  const [wrapperBusy, setWrapperBusy] = useState(false);
+  const [wrapperKind, setWrapperKind] = useState<"CONTRIBUTION" | "WITHDRAWAL">(
+    "CONTRIBUTION",
+  );
+  const [wrapperAccountId, setWrapperAccountId] = useState("");
+  const [wrapperAmount, setWrapperAmount] = useState("");
+  const [wrapperDate, setWrapperDate] = useState(`${year}-01-01`);
 
   const load = useCallback(
     () => fetchTaxOverview(year, mode),
     [year, mode],
   );
   const { data, error, loading, reload } = useAsyncData(load);
+
+  const loadAccounts = useCallback(() => fetchAccounts(), []);
+  const { data: accounts } = useAsyncData(loadAccounts);
+  const wrapperAccounts = useMemo(
+    () =>
+      (accounts ?? []).filter((a) =>
+        ["IKE", "IKZE"].includes(String(a.accountType).toUpperCase()),
+      ),
+    [accounts],
+  );
+
+  const loadEvents = useCallback(() => fetchWrapperEvents(), []);
+  const {
+    data: wrapperEvents,
+    reload: reloadEvents,
+  } = useAsyncData(loadEvents);
 
   async function onDownloadPitZgCsv() {
     setCsvBusy(true);
@@ -403,6 +431,142 @@ export function TaxOverviewPage() {
                 Download rental CSV
               </button>
             </p>
+          </section>
+
+          <section className="card" aria-label="IKE IKZE wrappers">
+            <h2 className="section-title">IKE / IKZE wrappers</h2>
+            <p>
+              Contributions{" "}
+              <strong>
+                {formatMoney(data.wrappers.contributionPln, "PLN")}
+              </strong>
+              {" · "}
+              Withdrawals{" "}
+              <strong>
+                {formatMoney(data.wrappers.withdrawalPln, "PLN")}
+              </strong>
+            </p>
+            <p className="muted">{data.wrappers.note}</p>
+            <div className="form-grid">
+              <label>
+                Account
+                <select
+                  className="field-control"
+                  value={wrapperAccountId}
+                  onChange={(e) => setWrapperAccountId(e.target.value)}
+                >
+                  <option value="">Select…</option>
+                  {wrapperAccounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} ({a.accountType})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Kind
+                <select
+                  className="field-control"
+                  value={wrapperKind}
+                  onChange={(e) =>
+                    setWrapperKind(
+                      e.target.value as "CONTRIBUTION" | "WITHDRAWAL",
+                    )
+                  }
+                >
+                  <option value="CONTRIBUTION">Contribution</option>
+                  <option value="WITHDRAWAL">Withdrawal</option>
+                </select>
+              </label>
+              <label>
+                Amount
+                <input
+                  className="field-control"
+                  value={wrapperAmount}
+                  onChange={(e) => setWrapperAmount(e.target.value)}
+                />
+              </label>
+              <label>
+                Date
+                <input
+                  className="field-control"
+                  type="date"
+                  value={wrapperDate}
+                  onChange={(e) => setWrapperDate(e.target.value)}
+                />
+              </label>
+            </div>
+            <p>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={wrapperBusy}
+                onClick={() => {
+                  void (async () => {
+                    setWrapperBusy(true);
+                    setFreezeError(null);
+                    try {
+                      await createWrapperEvent({
+                        accountId: Number(wrapperAccountId),
+                        kind: wrapperKind,
+                        amount: Number(wrapperAmount),
+                        occurredAt: wrapperDate,
+                      });
+                      setWrapperAmount("");
+                      reload();
+                      reloadEvents();
+                    } catch (e: unknown) {
+                      setFreezeError(
+                        e instanceof Error
+                          ? e.message
+                          : "Failed to add wrapper event",
+                      );
+                    } finally {
+                      setWrapperBusy(false);
+                    }
+                  })();
+                }}
+              >
+                Add event
+              </button>
+            </p>
+            {wrapperEvents && wrapperEvents.length > 0 ? (
+              <ul>
+                {wrapperEvents.map((ev: TaxWrapperEvent) => (
+                  <li key={ev.id}>
+                    {ev.occurredAt.slice(0, 10)} · {ev.kind} · {ev.accountName}{" "}
+                    · {formatMoney(ev.amount, "PLN")}{" "}
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      disabled={wrapperBusy}
+                      onClick={() => {
+                        void (async () => {
+                          setWrapperBusy(true);
+                          try {
+                            await deleteWrapperEvent(ev.id);
+                            reload();
+                            reloadEvents();
+                          } catch (e: unknown) {
+                            setFreezeError(
+                              e instanceof Error
+                                ? e.message
+                                : "Failed to delete",
+                            );
+                          } finally {
+                            setWrapperBusy(false);
+                          }
+                        })();
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">No wrapper events recorded yet.</p>
+            )}
           </section>
 
           {data.placeholders.map((p) => (

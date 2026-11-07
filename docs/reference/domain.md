@@ -95,7 +95,7 @@ Frozen filing-grade tax report for one user/year/report type.
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
 | reportType | String | `pit38` | `pit_zg` | `crypto_pit` |
-| rulesetVersion | String | e.g. `pl-tax-2025.10` |
+| rulesetVersion | String | e.g. `pl-tax-2025.11` |
 | inputsHash | String | SHA-256 of in-scope inputs for that report type |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |
@@ -434,3 +434,15 @@ BUY/SELL on a brokerage-like account. Creates `ASSET_*` cash legs and lot open/c
 | createdAt / updatedAt | DateTime | |
 
 Domain: `backend/src/domain/assetTrades.ts`. Architecture note: [holdings-market-architecture.md](../explanation/holdings-market-architecture.md).
+
+
+## TaxWrapperEvent
+
+Informational IKE/IKZE contribution or withdrawal (MVP-060 lite). Not applied to PIT-38.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| kind | String | `CONTRIBUTION` \| `WITHDRAWAL` |
+| amount | Int | Minor units |
+| occurredAt | DateTime | Event date |
+| notes | String? | Optional |

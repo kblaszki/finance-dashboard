@@ -14,14 +14,14 @@ export type TaxRuleset = {
 
 /**
  * Resolve ruleset for a calendar tax year.
- * Patch `.10` = rental helper lean (FR-026).
+ * Patch `.11` = wrapper events lite (MVP-060).
  */
 export function resolveTaxRuleset(taxYear: number): TaxRuleset {
   if (!Number.isInteger(taxYear) || taxYear < 2000 || taxYear > 2100) {
     throw new Error(`taxYear out of range: ${taxYear}`);
   }
   return {
-    rulesetVersion: `pl-tax-${taxYear}.10`,
+    rulesetVersion: `pl-tax-${taxYear}.11`,
     taxYear,
     pit38Rate: 0.19,
     belkaRate: 0.19,

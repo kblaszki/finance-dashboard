@@ -114,7 +114,7 @@ test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
     .get("/api/tax/2025/pit38?mode=live")
     .set("Authorization", `Bearer ${token}`);
   assert.equal(res.status, 200);
-  assert.equal(res.body.rulesetVersion, "pl-tax-2025.10");
+  assert.equal(res.body.rulesetVersion, "pl-tax-2025.11");
   assert.equal(res.body.sells.length, 1);
   assert.ok(res.body.belka);
   assert.equal(res.body.belka.basePln, 0);
@@ -364,8 +364,54 @@ test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () 
   assert.equal(res.body.cryptoPit.sellCount, 0);
   assert.ok(res.body.rental);
   assert.equal(res.body.rental.accountCount, 0);
+  assert.ok(res.body.wrappers);
+  assert.equal(res.body.wrappers.contributionCount, 0);
   assert.ok(Array.isArray(res.body.placeholders));
   assert.equal(res.body.placeholders.length, 0);
+});
+
+test("wrapper events CRUD and overview year summary", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const ike = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "IKE",
+      name: "IKE main",
+      currency: "PLN",
+      cashBalance: 0,
+      openingBalance: 0,
+    },
+  });
+  const created = await request(app)
+    .post("/api/tax/wrapper-events")
+    .set("Authorization", `Bearer ${token}`)
+    .send({
+      accountId: ike.id,
+      kind: "CONTRIBUTION",
+      amount: 100,
+      occurredAt: "2025-04-01",
+    });
+  assert.equal(created.status, 201, created.text);
+  assert.equal(created.body.kind, "CONTRIBUTION");
+  assert.equal(created.body.amount, 100);
+
+  const list = await request(app)
+    .get("/api/tax/wrapper-events")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(list.status, 200);
+  assert.equal(list.body.length, 1);
+
+  const overview = await request(app)
+    .get("/api/tax/2025/overview?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(overview.status, 200);
+  assert.equal(overview.body.wrappers.contributionPln, 100);
+  assert.equal(overview.body.wrappers.contributionCount, 1);
+
+  const del = await request(app)
+    .delete(`/api/tax/wrapper-events/${created.body.id}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(del.status, 204);
 });
 
 test("PIT/ZG groups foreign INCOME by country and excludes IKE", async () => {

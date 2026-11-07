@@ -68,6 +68,9 @@ import {
   downloadCryptoPitCsv,
   fetchRental,
   downloadRentalCsv,
+  fetchWrapperEvents,
+  createWrapperEvent,
+  deleteWrapperEvent,
   fetchLossCarryforwards,
   createLossCarryforward,
   updateLossCarryforward,
@@ -787,5 +790,22 @@ describe('API modules', () => {
 
     await downloadRentalCsv(2025)
     expect(apiClient.getBlob).toHaveBeenCalledWith('/api/tax/2025/rental.csv')
+
+    await fetchWrapperEvents()
+    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/wrapper-events')
+
+    await createWrapperEvent({
+      accountId: 3,
+      kind: 'CONTRIBUTION',
+      amount: 100,
+      occurredAt: '2025-01-01',
+    })
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/tax/wrapper-events',
+      expect.objectContaining({ accountId: 3, kind: 'CONTRIBUTION' }),
+    )
+
+    await deleteWrapperEvent(9)
+    expect(apiClient.delete).toHaveBeenCalledWith('/api/tax/wrapper-events/9')
   })
 })

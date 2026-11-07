@@ -65,6 +65,7 @@ Hub: [docs/README.md](../README.md).
 | FR-048 | Snapshot correction UX | `stale` banners on overview/calendar + freeze CTA (Phase 6 lite) |
 | FR-043 | Crypto PIT lean | CRYPTO asset trades; `GET …/crypto-pit` + CSV/freeze; overview card |
 | FR-026 | Rental helper lean | REAL_ESTATE cash + `rentalTaxMethod`; `GET …/rental` |
+| MVP-060 | Wrapper events lite | `TaxWrapperEvent` CRUD; overview year summary |
 
 ## Planned / not in this codebase
 

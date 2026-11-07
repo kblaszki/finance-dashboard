@@ -27,6 +27,11 @@ import { buildRentalSection, rentalCsv } from "../domain/rental";
 import { pitZgCsv } from "../domain/pitZg";
 import { buildTaxOverview } from "../domain/taxOverview";
 import {
+  createWrapperEvent,
+  deleteWrapperEvent,
+  listWrapperEvents,
+} from "../domain/taxWrapperEvents";
+import {
   freezeCryptoPitSnapshot,
   freezePit38Snapshot,
   freezePitZgSnapshot,
@@ -281,6 +286,46 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.json(item);
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to update tax checklist item");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/wrapper-events",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const rows = await listWrapperEvents(prisma, uid(req));
+        res.json(rows);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to list wrapper events");
+      }
+    },
+  );
+
+  router.post(
+    "/api/tax/wrapper-events",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const row = await createWrapperEvent(prisma, uid(req), req.body);
+        res.status(201).json(row);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to create wrapper event");
+      }
+    },
+  );
+
+  router.delete(
+    "/api/tax/wrapper-events/:id",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const id = parseIdParam(req.params.id);
+        await deleteWrapperEvent(prisma, uid(req), id);
+        res.status(204).send();
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to delete wrapper event");
       }
     },
   );

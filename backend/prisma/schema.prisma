@@ -29,6 +29,7 @@ model User {
   taxLossCarryforwards TaxLossCarryforward[]
   taxBelkaCategories TaxBelkaCategory[]
   taxChecklistItems TaxChecklistItem[]
+  taxWrapperEvents TaxWrapperEvent[]
   corporateActions CorporateAction[]
   positionTransfers PositionTransfer[]
 }
@@ -104,6 +105,7 @@ model Account {
   corporateActions CorporateAction[]
   positionTransfersFrom PositionTransfer[] @relation("PositionTransferFrom")
   positionTransfersTo   PositionTransfer[] @relation("PositionTransferTo")
+  taxWrapperEvents TaxWrapperEvent[]
 
   @@unique([userId, name])
   @@index([userId, accountType])
@@ -539,6 +541,26 @@ model TaxYearSnapshot {
 
   @@unique([userId, taxYear, reportType])
   @@index([userId, taxYear])
+}
+
+/// Informational IKE/IKZE contribution or withdrawal (MVP-060 lite). Not auto-taxed.
+model TaxWrapperEvent {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  accountId  Int
+  /// CONTRIBUTION | WITHDRAWAL
+  kind       String
+  /// Minor units (cents). Always positive.
+  amount     Int
+  occurredAt DateTime
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt])
+  @@index([accountId])
 }
 
 /// Global key/value app settings (e.g. marketLiveApi).
