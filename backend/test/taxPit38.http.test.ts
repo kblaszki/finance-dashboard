@@ -357,12 +357,117 @@ test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () 
   assert.equal(res.body.taxYear, 2025);
   assert.equal(res.body.pit38.sellCount, 1);
   assert.ok(typeof res.body.pit38.taxDuePln === "number");
+  assert.ok(res.body.pitZg);
+  assert.equal(res.body.pitZg.basePln, 0);
   assert.ok(Array.isArray(res.body.placeholders));
-  assert.equal(res.body.placeholders.length, 3);
+  assert.equal(res.body.placeholders.length, 2);
   assert.deepEqual(
     res.body.placeholders.map((p: { key: string }) => p.key).sort(),
-    ["crypto", "pit_zg", "rental"],
+    ["crypto", "rental"],
   );
+});
+
+test("PIT/ZG groups foreign INCOME by country and excludes IKE", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const bank = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "BANK",
+      name: "Bank PLN",
+      currency: "PLN",
+      cashBalance: 0,
+      openingBalance: 0,
+    },
+  });
+  const ike = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "IKE",
+      name: "IKE",
+      currency: "PLN",
+      cashBalance: 0,
+      openingBalance: 0,
+    },
+  });
+  await prisma.cashTransaction.createMany({
+    data: [
+      {
+        accountId: bank.id,
+        type: "INCOME",
+        amount: 10_000,
+        occurredAt: utcDateFromYmd("2025-03-10"),
+        description: "DE div",
+        sourceCountry: "DE",
+      },
+      {
+        accountId: bank.id,
+        type: "INCOME",
+        amount: 5_000,
+        occurredAt: utcDateFromYmd("2025-04-10"),
+        description: "US div",
+        sourceCountry: "US",
+      },
+      {
+        accountId: bank.id,
+        type: "INCOME",
+        amount: 2_000,
+        occurredAt: utcDateFromYmd("2025-05-10"),
+        description: "PL local",
+        sourceCountry: "PL",
+      },
+      {
+        accountId: bank.id,
+        type: "INCOME",
+        amount: 3_000,
+        occurredAt: utcDateFromYmd("2025-06-10"),
+        description: "no country",
+        sourceCountry: null,
+      },
+      {
+        accountId: ike.id,
+        type: "INCOME",
+        amount: 9_000,
+        occurredAt: utcDateFromYmd("2025-07-10"),
+        description: "IKE foreign",
+        sourceCountry: "DE",
+      },
+    ],
+  });
+
+  const res = await request(app)
+    .get("/api/tax/2025/pit-zg")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(res.status, 200, res.text);
+  assert.equal(res.body.taxYear, 2025);
+  assert.equal(res.body.basePln, 150);
+  assert.equal(res.body.rows.length, 2);
+  assert.equal(res.body.unassignedIncomeCount, 1);
+  assert.deepEqual(
+    res.body.byCountry.map((r: { country: string; amountPln: number }) => ({
+      country: r.country,
+      amountPln: r.amountPln,
+    })),
+    [
+      { country: "DE", amountPln: 100 },
+      { country: "US", amountPln: 50 },
+    ],
+  );
+
+  const overview = await request(app)
+    .get("/api/tax/2025/overview?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(overview.status, 200);
+  assert.equal(overview.body.pitZg.basePln, 150);
+  assert.equal(overview.body.pitZg.unassignedIncomeCount, 1);
+  assert.equal(overview.body.pitZg.rowCount, 2);
+
+  const csv = await request(app)
+    .get("/api/tax/2025/pit-zg.csv")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(csv.status, 200);
+  assert.match(csv.text, /cashTransactionId,country/);
+  assert.match(csv.text, /DE/);
+  assert.match(csv.text, /US/);
 });
 
 test("PIT-38 derivatives notice flags non-equity assetClass", async () => {

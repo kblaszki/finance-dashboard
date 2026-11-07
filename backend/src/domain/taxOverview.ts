@@ -1,15 +1,23 @@
 import type { PrismaClient } from "@prisma/client";
 import type { DerivativesNotice } from "./derivativesNotice";
 import type { GetMidFn } from "./fx";
+import { buildPitZgSection } from "./pitZg";
 import { resolvePit38Report } from "./taxSnapshot";
 
 type Db = PrismaClient;
 
 export type TaxOverviewPlaceholder = {
-  key: "crypto" | "rental" | "pit_zg";
+  key: "crypto" | "rental";
   title: string;
   status: "coming_soon";
   note: string;
+};
+
+export type TaxOverviewPitZg = {
+  basePln: number;
+  byCountry: { country: string; amountPln: number; count: number }[];
+  unassignedIncomeCount: number;
+  rowCount: number;
 };
 
 export type TaxOverview = {
@@ -31,6 +39,7 @@ export type TaxOverview = {
     taxDuePln: number;
     rowCount: number;
   };
+  pitZg: TaxOverviewPitZg;
   placeholders: TaxOverviewPlaceholder[];
   derivativesNotice: DerivativesNotice;
 };
@@ -48,15 +57,9 @@ const PLACEHOLDERS: TaxOverviewPlaceholder[] = [
     status: "coming_soon",
     note: "Coming when property cash-flow domain ships (FR-026).",
   },
-  {
-    key: "pit_zg",
-    title: "PIT/ZG foreign income",
-    status: "coming_soon",
-    note: "Coming when country tags on income ship (FR-028).",
-  },
 ];
 
-/** Thin aggregator over PIT-38/Belka for the tax-year hub (FR-046). */
+/** Thin aggregator over PIT-38/Belka/PIT-ZG for the tax-year hub (FR-046). */
 export async function buildTaxOverview(input: {
   db: Db;
   userId: number;
@@ -70,6 +73,12 @@ export async function buildTaxOverview(input: {
     taxYear: input.taxYear,
     getMid: input.getMid,
     mode: input.mode,
+  });
+  const pitZg = await buildPitZgSection({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
   });
   return {
     taxYear: report.taxYear,
@@ -89,6 +98,12 @@ export async function buildTaxOverview(input: {
       basePln: report.belka.basePln,
       taxDuePln: report.belka.taxDuePln,
       rowCount: report.belka.rows.length,
+    },
+    pitZg: {
+      basePln: pitZg.basePln,
+      byCountry: pitZg.byCountry,
+      unassignedIncomeCount: pitZg.unassignedIncomeCount,
+      rowCount: pitZg.rows.length,
     },
     placeholders: PLACEHOLDERS,
     derivativesNotice: report.derivativesNotice,

@@ -22,6 +22,7 @@ import {
   parseChecklistDoneBody,
   setTaxChecklistItem,
 } from "../domain/taxChecklist";
+import { buildPitZgSection, pitZgCsv } from "../domain/pitZg";
 import { buildTaxOverview } from "../domain/taxOverview";
 import {
   freezePit38Snapshot,
@@ -389,6 +390,50 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.send(csv);
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to export Belka CSV");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/pit-zg",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const section = await buildPitZgSection({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+        });
+        res.json(section);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to load PIT/ZG");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/pit-zg.csv",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const section = await buildPitZgSection({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+        });
+        const csv = pitZgCsv(section);
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="pit-zg-${taxYear}.csv"`,
+        );
+        res.send(csv);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to export PIT/ZG CSV");
       }
     },
   );
