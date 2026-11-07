@@ -114,8 +114,10 @@ test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
     .get("/api/tax/2025/pit38?mode=live")
     .set("Authorization", `Bearer ${token}`);
   assert.equal(res.status, 200);
-  assert.equal(res.body.rulesetVersion, "pl-tax-2025.2");
+  assert.equal(res.body.rulesetVersion, "pl-tax-2025.3");
   assert.equal(res.body.sells.length, 1);
+  assert.ok(res.body.belka);
+  assert.equal(res.body.belka.basePln, 0);
   assert.equal(res.body.exclusions.length, 1);
   assert.equal(res.body.exclusions[0].accountType, "IKE");
   // proceeds 1200 − cost 1000 − openComm 2 − sellComm 3 = 195
@@ -215,6 +217,97 @@ test("pre-sell simulator dry-runs FIFO without writing trades", async () => {
     where: { accountId: account.id },
   });
   assert.equal(afterCount, beforeCount);
+});
+
+test("Belka categories map INCOME cash into PIT-38 belka section", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const cat = await prisma.category.create({
+    data: {
+      userId,
+      name: "Interest credit",
+      nameKey: "0:interest credit",
+      ledgerType: "INCOME",
+    },
+  });
+  const expense = await prisma.category.create({
+    data: {
+      userId,
+      name: "Food",
+      nameKey: "0:food",
+      ledgerType: "EXPENSE",
+    },
+  });
+  const cash = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "CASH",
+      name: "Bank",
+      currency: "PLN",
+      cashBalance: 50_000,
+      openingBalance: 0,
+    },
+  });
+  const ike = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "IKE",
+      name: "IKE cash",
+      currency: "PLN",
+      cashBalance: 10_000,
+      openingBalance: 0,
+    },
+  });
+  await prisma.cashTransaction.create({
+    data: {
+      accountId: cash.id,
+      type: "INCOME",
+      amount: 20_000,
+      occurredAt: utcDateFromYmd("2025-04-10"),
+      categoryId: cat.id,
+      description: "bank interest",
+    },
+  });
+  await prisma.cashTransaction.create({
+    data: {
+      accountId: ike.id,
+      type: "INCOME",
+      amount: 5_000,
+      occurredAt: utcDateFromYmd("2025-05-10"),
+      categoryId: cat.id,
+      description: "wrapper interest",
+    },
+  });
+
+  const bad = await request(app)
+    .put("/api/tax/belka-categories")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ categoryIds: [expense.id] });
+  assert.equal(bad.status, 400);
+
+  const put = await request(app)
+    .put("/api/tax/belka-categories")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ categoryIds: [cat.id] });
+  assert.equal(put.status, 200);
+  assert.equal(put.body.length, 1);
+  assert.equal(put.body[0].categoryId, cat.id);
+
+  const report = await request(app)
+    .get("/api/tax/2025/pit38?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(report.status, 200);
+  assert.equal(report.body.belka.basePln, 200);
+  assert.equal(report.body.belka.taxDuePln, 38);
+  assert.equal(report.body.belka.rows.length, 1);
+  assert.equal(report.body.belka.exclusions.length, 1);
+  assert.equal(report.body.belka.exclusions[0].accountType, "IKE");
+
+  const csv = await request(app)
+    .get("/api/tax/2025/belka.csv")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(csv.status, 200);
+  assert.match(csv.text, /cashTransactionId,/);
+  assert.match(csv.text, /Interest credit/);
 });
 
 test("freeze PIT-38 snapshot and detect stale after trade edit", async () => {

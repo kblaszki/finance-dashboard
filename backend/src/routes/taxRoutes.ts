@@ -1,6 +1,12 @@
 import { Router } from "express";
 import type { PrismaClient } from "@prisma/client";
 import type { AuthedRequest } from "../auth";
+import {
+  belkaCsv,
+  listBelkaCategories,
+  parseBelkaCategoryIdsBody,
+  setBelkaCategories,
+} from "../domain/belka";
 import { getMidOnOrBefore } from "../domain/fxRates";
 import { pit38Csv } from "../domain/pit38";
 import {
@@ -201,6 +207,34 @@ export function createTaxRouter(deps: TaxDeps): Router {
   );
 
   router.get(
+    "/api/tax/belka-categories",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const items = await listBelkaCategories(prisma, uid(req));
+        res.json(items);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to list Belka categories");
+      }
+    },
+  );
+
+  router.put(
+    "/api/tax/belka-categories",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const categoryIds = parseBelkaCategoryIdsBody(req.body ?? {});
+        await setBelkaCategories(prisma, uid(req), categoryIds);
+        const items = await listBelkaCategories(prisma, uid(req));
+        res.json(items);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to update Belka categories");
+      }
+    },
+  );
+
+  router.get(
     "/api/tax/:year/pit38",
     requireAuth,
     async (req: AuthedRequest, res) => {
@@ -263,6 +297,33 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.send(csv);
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to export PIT-38 CSV");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/belka.csv",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const mode = parseMode(req.query.mode);
+        const report = await resolvePit38Report({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+          mode,
+        });
+        const csv = belkaCsv(report.belka, report.rulesetVersion);
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="belka-${taxYear}.csv"`,
+        );
+        res.send(csv);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to export Belka CSV");
       }
     },
   );
