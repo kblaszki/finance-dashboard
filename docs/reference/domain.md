@@ -138,6 +138,21 @@ Non-taxable move of open quantity between owned `BROKERAGE` accounts (FR-041). N
 
 Domain: `positionTransfers.ts`. How-to: [position-transfers.md](../how-to/position-transfers.md).
 
+## TaxChecklistItem
+
+Per-user tax-year filing checklist toggle (FR-045).
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User (`onDelete: Cascade`) |
+| taxYear | Int | Calendar year |
+| itemKey | String | `gather_pit8c` \| `review_pit38` \| `review_belka` \| `file_return` |
+| done | Boolean | Default false |
+| createdAt / updatedAt | DateTime | |
+
+Unique `[userId, taxYear, itemKey]`. Domain: `taxChecklist.ts`. How-to: [tax-calendar.md](../how-to/tax-calendar.md).
+
 ## TaxBelkaCategory
 
 User-mapped INCOME category that feeds the Belka tax-year section (FR-027 lean).

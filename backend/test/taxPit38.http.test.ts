@@ -364,3 +364,38 @@ test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () 
     ["crypto", "pit_zg", "rental"],
   );
 });
+
+test("tax checklist lists defaults and toggles done", async () => {
+  const { token } = await createUserAndTokenHarness(suite);
+
+  const list = await request(app)
+    .get("/api/tax/2025/checklist")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(list.status, 200);
+  assert.equal(list.body.taxYear, 2025);
+  assert.equal(list.body.items.length, 4);
+  assert.equal(list.body.items.every((i: { done: boolean }) => !i.done), true);
+
+  const patch = await request(app)
+    .patch("/api/tax/2025/checklist/review_pit38")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ done: true });
+  assert.equal(patch.status, 200);
+  assert.equal(patch.body.itemKey, "review_pit38");
+  assert.equal(patch.body.done, true);
+
+  const list2 = await request(app)
+    .get("/api/tax/2025/checklist")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(list2.status, 200);
+  const row = list2.body.items.find(
+    (i: { itemKey: string }) => i.itemKey === "review_pit38",
+  );
+  assert.equal(row.done, true);
+
+  const bad = await request(app)
+    .patch("/api/tax/2025/checklist/not_a_key")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ done: true });
+  assert.equal(bad.status, 400);
+});

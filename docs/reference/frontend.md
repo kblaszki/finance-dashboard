@@ -42,6 +42,7 @@ Hub: [docs/README.md](../README.md).
 | `/tax` | Protected | Redirects to `/tax/{Europe/Warsaw year}/overview` |
 | `/tax/:year/overview` | Protected | Under `WealthLayout` + `TaxLayout` tabs. `TaxOverviewPage` — PIT-38/Belka summary cards + crypto/rental/PIT-ZG placeholders; client `fetchTaxOverview` |
 | `/tax/:year` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxPit38Page` — PIT-38 + Belka section + Belka category mapper + carryforward CRUD, freeze, CSVs; client `taxApi.ts`. Pre-sell estimate on `BrokerageHoldingsPanel` (SELL) |
+| `/tax/calendar` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxCalendarPage` — year picker (`?year=`), filing-window blurb, checklist toggles; client `fetchTaxChecklist` / `setTaxChecklistItem` |
 | `/organize` | Protected | Redirect → `/organize/categories` |
 | `/organize/categories` | Protected | Under `OrganizeLayout` (Categories \| Tags). `CategoriesPage` (Income / Expense / Transfers sections; optional `?ledgerType=INCOME\|EXPENSE\|TRANSFER` scrolls/focuses that section; CSV Download/Upload merge import — preview summary then Confirm; create/row UI in `components/categories/{CategoryCreateRow,CategoryRow}`; sortable Name column; double-click Name/Parent + Enter to PATCH, Escape or blur cancels; delete; section fixes `ledgerType`; **Description rules** via `DescriptionRulesPanel`) |
 | `/organize/tags` | Protected | Under `OrganizeLayout`. `TagsPage` (flat Name + Actions table; sortable Name; inline create; double-click name + Enter to rename; delete with confirm) |

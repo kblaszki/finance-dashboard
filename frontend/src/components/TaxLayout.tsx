@@ -1,4 +1,4 @@
-import { Outlet, useParams } from "react-router-dom";
+import { Outlet, useParams, useSearchParams } from "react-router-dom";
 import { HubTabs } from "./ui/HubTabs";
 
 function currentWarsawYear(): number {
@@ -9,13 +9,21 @@ function currentWarsawYear(): number {
   return Number(ymd);
 }
 
+function resolveTaxYear(
+  yearRaw: string | undefined,
+  queryYear: string | null,
+): number {
+  for (const raw of [yearRaw, queryYear]) {
+    const n = Number(raw);
+    if (Number.isInteger(n) && n >= 2000 && n <= 2100) return n;
+  }
+  return currentWarsawYear();
+}
+
 export function TaxLayout() {
   const params = useParams();
-  const yearParam = Number(params.year);
-  const year =
-    Number.isInteger(yearParam) && yearParam >= 2000 && yearParam <= 2100
-      ? yearParam
-      : currentWarsawYear();
+  const [searchParams] = useSearchParams();
+  const year = resolveTaxYear(params.year, searchParams.get("year"));
 
   return (
     <div className="page-stack">
@@ -32,6 +40,11 @@ export function TaxLayout() {
             label: "PIT-38",
             match: `/tax/${year}`,
             end: true,
+          },
+          {
+            to: `/tax/calendar?year=${year}`,
+            label: "Calendar",
+            match: "/tax/calendar",
           },
         ]}
       />

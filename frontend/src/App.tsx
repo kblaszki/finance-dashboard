@@ -18,6 +18,7 @@ import { StatisticsPage } from "./pages/StatisticsPage";
 import { MarketsPage } from "./pages/MarketsPage";
 import { InstrumentDetailPage } from "./pages/InstrumentDetailPage";
 import { TaxLayout } from "./components/TaxLayout";
+import { TaxCalendarPage } from "./pages/TaxCalendarPage";
 import { TaxOverviewPage } from "./pages/TaxOverviewPage";
 import { TaxPit38Page } from "./pages/TaxPit38Page";
 import { useAuth } from "./state/auth";
@@ -61,6 +62,7 @@ function App() {
             />
             <Route path="/tax" element={<TaxYearRedirect />} />
             <Route element={<TaxLayout />}>
+              <Route path="/tax/calendar" element={<TaxCalendarPage />} />
               <Route path="/tax/:year/overview" element={<TaxOverviewPage />} />
               <Route path="/tax/:year" element={<TaxPit38Page />} />
             </Route>

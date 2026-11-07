@@ -17,6 +17,11 @@ import {
   parseCarryforwardCreate,
   parseCarryforwardPatch,
 } from "../domain/taxLossCarryforward";
+import {
+  listTaxChecklist,
+  parseChecklistDoneBody,
+  setTaxChecklistItem,
+} from "../domain/taxChecklist";
 import { buildTaxOverview } from "../domain/taxOverview";
 import {
   freezePit38Snapshot,
@@ -231,6 +236,44 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.json(items);
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to update Belka categories");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/checklist",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const items = await listTaxChecklist(prisma, uid(req), taxYear);
+        res.json({ taxYear, items });
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to load tax checklist");
+      }
+    },
+  );
+
+  router.patch(
+    "/api/tax/:year/checklist/:itemKey",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const itemKey = String(req.params.itemKey ?? "");
+        const done = parseChecklistDoneBody(
+          (req.body ?? {}) as Record<string, unknown>,
+        );
+        const item = await setTaxChecklistItem({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          itemKey,
+          done,
+        });
+        res.json(item);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to update tax checklist item");
       }
     },
   );

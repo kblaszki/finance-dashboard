@@ -28,6 +28,7 @@ model User {
   taxYearSnapshots TaxYearSnapshot[]
   taxLossCarryforwards TaxLossCarryforward[]
   taxBelkaCategories TaxBelkaCategory[]
+  taxChecklistItems TaxChecklistItem[]
   corporateActions CorporateAction[]
   positionTransfers PositionTransfer[]
 }
@@ -462,6 +463,22 @@ model PositionTransfer {
   @@index([toAccountId, effectiveAt])
   @@index([userId])
   @@index([instrumentId])
+}
+
+/// Per-user tax-year filing checklist toggle (FR-045).
+model TaxChecklistItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  taxYear   Int
+  /// Stable key e.g. gather_pit8c | review_pit38 | review_belka | file_return
+  itemKey   String
+  done      Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taxYear, itemKey])
+  @@index([userId, taxYear])
 }
 
 /// User-mapped INCOME category that feeds Belka tax-year section (FR-027).

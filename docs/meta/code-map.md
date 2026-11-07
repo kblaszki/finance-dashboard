@@ -51,7 +51,7 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | Router mount | `backend/src/routes/mountRouters.ts` |
 | HTTP helpers / errors | `backend/src/routes/httpSupport.ts`, `backend/src/lib/errors.ts` |
 | Route uid helper | `backend/src/routes/routeSupport.ts` |
-| Prisma schema | `backend/prisma/schema.prisma` (`User`, `Category`, `CategoryDescriptionRule`, `Tag`, `CashTransactionTag`, `Account`, `BondPosition`, `CashTransfer`, `CashTransaction`, `CsvImportPreset`, `ImportBatch`, `FxRateDaily`, `Instrument`, `InstrumentValuation`, `WatchlistItem`, `Holding`, `Lot`, `LotClose`, `AssetTrade`, `CorporateAction`, `PositionTransfer`, `TaxBelkaCategory`, `TaxLossCarryforward`, `TaxYearSnapshot`, `AppConfig`) |
+| Prisma schema | `backend/prisma/schema.prisma` (`User`, `Category`, `CategoryDescriptionRule`, `Tag`, `CashTransactionTag`, `Account`, `BondPosition`, `CashTransfer`, `CashTransaction`, `CsvImportPreset`, `ImportBatch`, `FxRateDaily`, `Instrument`, `InstrumentValuation`, `WatchlistItem`, `Holding`, `Lot`, `LotClose`, `AssetTrade`, `CorporateAction`, `PositionTransfer`, `TaxChecklistItem`, `TaxBelkaCategory`, `TaxLossCarryforward`, `TaxYearSnapshot`, `AppConfig`) |
 | Migrations | `backend/prisma/migrations/` |
 | Demo user seed | `backend/prisma/seed.ts`, `backend/src/domain/seedDemoPortfolio.ts`, `seedDemoFxRates.ts`, `seedDemoMarkets.ts`, `seedDemoAssetTrades.ts` |
 | Create user CLI | `backend/src/scripts/createUser.ts` |

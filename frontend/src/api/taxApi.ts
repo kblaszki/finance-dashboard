@@ -194,6 +194,35 @@ export async function fetchTaxOverview(
   );
 }
 
+export type TaxChecklistItem = {
+  itemKey: string;
+  label: string;
+  done: boolean;
+  updatedAt: string | null;
+};
+
+export type TaxChecklistResponse = {
+  taxYear: number;
+  items: TaxChecklistItem[];
+};
+
+export async function fetchTaxChecklist(
+  year: number,
+): Promise<TaxChecklistResponse> {
+  return apiClient.get<TaxChecklistResponse>(`/api/tax/${year}/checklist`);
+}
+
+export async function setTaxChecklistItem(
+  year: number,
+  itemKey: string,
+  done: boolean,
+): Promise<TaxChecklistItem> {
+  return apiClient.patch<TaxChecklistItem>(
+    `/api/tax/${year}/checklist/${itemKey}`,
+    { done },
+  );
+}
+
 export async function fetchPit38Report(
   year: number,
   mode: "live" | "frozen" = "live",

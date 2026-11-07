@@ -54,6 +54,8 @@ import {
 } from './positionTransfersApi'
 import {
   fetchTaxOverview,
+  fetchTaxChecklist,
+  setTaxChecklistItem,
   fetchPit38Report,
   freezePit38Report,
   downloadPit38Csv,
@@ -670,6 +672,15 @@ describe('API modules', () => {
     await fetchTaxOverview(2025, 'live')
     expect(apiClient.get).toHaveBeenCalledWith(
       '/api/tax/2025/overview?mode=live',
+    )
+
+    await fetchTaxChecklist(2025)
+    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/2025/checklist')
+
+    await setTaxChecklistItem(2025, 'review_pit38', true)
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      '/api/tax/2025/checklist/review_pit38',
+      { done: true },
     )
 
     await fetchPit38Report(2025, 'live')

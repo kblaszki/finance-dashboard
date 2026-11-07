@@ -1,6 +1,6 @@
 ---
 id: FR-045
-status: planned
+status: done
 domain: tax
 title: Tax calendar and filing checklist
 phase: 5
@@ -10,20 +10,22 @@ phase: 5
 
 ## Summary
 
-Per-year filing deadlines and toggleable checklist (`itemKeys`) for PL personal tax.
+Per-year filing deadlines blurb and toggleable checklist (`itemKeys`) for PL personal tax.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| UI | `/tax/calendar` |
+| UI | `/tax/calendar` (`TaxCalendarPage`) |
 | Model | `TaxChecklistItem` |
+| API | `GET/PATCH /api/tax/:year/checklist` |
 
 ## Acceptance
 
-- [ ] List default checklist items for a tax year
-- [ ] Toggle done/undone per user
+- [x] List default checklist items for a tax year
+- [x] Toggle done/undone per user
 
 ## Implementation notes
 
 - Host surface for FR-048 banners in Phase 5–6
+- How-to: [tax-calendar.md](../../../docs/how-to/tax-calendar.md)
