@@ -349,8 +349,8 @@ function monthPlansForAccount(
           type: "INCOME",
           amountMin: 90,
           amountMax: 140,
-          description: "EUR top-up",
-          category: "Interest credit",
+          description: "EUR wallet top-up",
+          category: "Bonus",
         },
         {
           type: "EXPENSE",
@@ -738,6 +738,11 @@ export function buildDemoTransfers(now = new Date()): DemoPlannedTransfer[] {
 }
 
 async function wipeDemoPortfolio(db: Db, userId: number): Promise<void> {
+  await db.taxYearSnapshot.deleteMany({ where: { userId } });
+  await db.taxLossCarryforward.deleteMany({ where: { userId } });
+  await db.taxWrapperEvent.deleteMany({ where: { userId } });
+  await db.taxBelkaCategory.deleteMany({ where: { userId } });
+  await db.taxChecklistItem.deleteMany({ where: { userId } });
   // CashTransfer Restricts account delete — clear headers (cascades legs) first.
   await db.cashTransfer.deleteMany({ where: { userId } });
   // AssetTrade Restricts account delete — clear trades (cascades LotClose / ASSET_* legs).
@@ -914,6 +919,7 @@ export async function seedDemoPortfolio(
       "Interest credit",
       "INCOME",
     ),
+    Bonus: await categoryIdByNameType(db, userId, "Bonus", "INCOME"),
     Supermarket: await categoryIdByNameType(
       db,
       userId,

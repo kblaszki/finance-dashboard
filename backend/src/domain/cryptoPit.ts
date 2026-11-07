@@ -1,21 +1,14 @@
 import { createHash } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
-import { badRequest } from "../lib/errors";
-import {
-  assertFxCurrency,
-  convertMajor,
-  formatYmdUtc,
-  type GetMidFn,
-  isFxNbpCurrency,
-} from "./fx";
+import { type GetMidFn } from "./fx";
 import { realizedPnl, type CloseAllocation } from "./lots";
 import { fxWarsawYmd } from "./pit38";
 import {
   taxYearBoundsWarsaw,
   taxYearOccurredAtWindow,
   warsawYmd,
-  ymdMinusOneCalendarDay,
 } from "./taxCalendar";
+import { amountToPlnAtFxYmd, costSlicesToPln } from "./taxFx";
 import { resolveTaxRuleset, TAX_DISCLAIMER } from "./taxRuleset";
 
 type Db = PrismaClient;
@@ -23,6 +16,10 @@ type Db = PrismaClient;
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
+
+/** Lean securities-style FIFO disclaimer (not annual crypto cost-carryforward model). */
+export const CRYPTO_PIT_LEAN_NOTE =
+  "Lean helper: CRYPTO SELL FIFO like securities (not Polish annual crypto revenues/costs with cost carryforward; crypto↔crypto exchanges not modeled).";
 
 export type CryptoPitSellRow = {
   tradeId: number;
@@ -61,35 +58,6 @@ export type CryptoPitSection = {
 
 type RateUsed = { currency: string; rateDate: string; mid: number };
 
-async function toPln(
-  amount: number,
-  currency: string,
-  fxAsOf: Date,
-  getMid: GetMidFn,
-  ratesUsed: Map<string, RateUsed>,
-): Promise<{ pln: number; fxAsOfYmd: string | null }> {
-  const code = assertFxCurrency(currency);
-  if (code === "PLN") return { pln: amount, fxAsOfYmd: null };
-  if (!isFxNbpCurrency(code)) {
-    throw badRequest(`unsupported currency for crypto PIT: ${code}`);
-  }
-  const mid = await getMid(code, fxAsOf);
-  const ymd = formatYmdUtc(fxAsOf);
-  ratesUsed.set(`${code}:${ymd}`, {
-    currency: code,
-    rateDate: ymd,
-    mid: mid.toNumber(),
-  });
-  const pln = await convertMajor({
-    amount,
-    from: code,
-    to: "PLN",
-    asOf: fxAsOf,
-    getMid,
-  });
-  return { pln, fxAsOfYmd: ymd };
-}
-
 /**
  * CRYPTO-account FIFO sells — separate from PIT-38 securities (FR-043 lean).
  */
@@ -116,7 +84,9 @@ export async function buildCryptoPitSection(input: {
       account: { select: { id: true, name: true, accountType: true } },
       instrument: { select: { id: true, symbol: true, name: true } },
       lotCloses: {
-        include: { lot: { select: { unitCost: true } } },
+        include: {
+          lot: { select: { unitCost: true, openedAt: true } },
+        },
       },
     },
     orderBy: [{ occurredAt: "asc" }, { id: "asc" }],
@@ -146,27 +116,34 @@ export async function buildCryptoPitSection(input: {
     const pnl = realizedPnl(allocs, unitPrice, sellCommission);
 
     const fxYmd = fxWarsawYmd(trade.occurredAt, trade.settlementDate);
-    const fxAsOf = ymdMinusOneCalendarDay(fxYmd);
-    const proceedsConv = await toPln(
-      proceeds.toNumber(),
-      trade.currency,
-      fxAsOf,
-      input.getMid,
+    const proceedsConv = await amountToPlnAtFxYmd({
+      amount: proceeds.toNumber(),
+      currency: trade.currency,
+      fxWarsawYmd: fxYmd,
+      getMid: input.getMid,
       ratesUsed,
-    );
-    const costConv = await toPln(
-      cost.toNumber(),
-      trade.currency,
-      fxAsOf,
-      input.getMid,
+    });
+    const costBasisPln = await costSlicesToPln({
+      currency: trade.currency,
+      slices: trade.lotCloses.map((c) => ({
+        amountMajor: new Prisma.Decimal(c.quantity)
+          .mul(c.lot.unitCost)
+          .add(c.commissionAllocated)
+          .toNumber(),
+        openedAt: c.lot.openedAt,
+      })),
+      getMid: input.getMid,
       ratesUsed,
-    );
-    const pnlConv = await toPln(
-      pnl.toNumber(),
-      trade.currency,
-      fxAsOf,
-      input.getMid,
+    });
+    const feeConv = await amountToPlnAtFxYmd({
+      amount: sellCommission.toNumber(),
+      currency: trade.currency,
+      fxWarsawYmd: fxYmd,
+      getMid: input.getMid,
       ratesUsed,
+    });
+    const realizedPnlPln = round2(
+      proceedsConv.pln - costBasisPln - feeConv.pln,
     );
 
     sells.push({
@@ -186,8 +163,8 @@ export async function buildCryptoPitSection(input: {
       costBasis: round2(cost.toNumber()),
       realizedPnl: round2(pnl.toNumber()),
       proceedsPln: round2(proceedsConv.pln),
-      costBasisPln: round2(costConv.pln),
-      realizedPnlPln: round2(pnlConv.pln),
+      costBasisPln: round2(costBasisPln),
+      realizedPnlPln,
       fxAsOfYmd: proceedsConv.fxAsOfYmd,
     });
   }
@@ -198,7 +175,7 @@ export async function buildCryptoPitSection(input: {
   return {
     taxYear: input.taxYear,
     rulesetVersion: ruleset.rulesetVersion,
-    disclaimer: `${TAX_DISCLAIMER} Crypto scale helper (FR-043 lean) — separate from PIT-38 securities.`,
+    disclaimer: `${TAX_DISCLAIMER} ${CRYPTO_PIT_LEAN_NOTE}`,
     basePln,
     taxDuePln,
     sells,
@@ -222,7 +199,19 @@ export async function hashCryptoPitInputs(
       account: { userId, accountType: "CRYPTO" },
       occurredAt: occurredWindow,
     },
-    select: { id: true, updatedAt: true, occurredAt: true },
+    select: {
+      id: true,
+      updatedAt: true,
+      occurredAt: true,
+      lotCloses: {
+        select: {
+          quantity: true,
+          commissionAllocated: true,
+          lot: { select: { unitCost: true, openedAt: true } },
+        },
+        orderBy: { id: "asc" },
+      },
+    },
     orderBy: { id: "asc" },
   });
   const parts: string[] = [];
@@ -230,6 +219,11 @@ export async function hashCryptoPitInputs(
     const w = warsawYmd(t.occurredAt);
     if (w < startYmd || w > endYmd) continue;
     parts.push(`${t.id}:${t.updatedAt.toISOString()}`);
+    for (const c of t.lotCloses) {
+      parts.push(
+        `lc:${c.quantity}:${c.commissionAllocated}:${c.lot.unitCost}:${c.lot.openedAt.toISOString()}`,
+      );
+    }
   }
   return createHash("sha256").update(parts.join("|")).digest("hex");
 }

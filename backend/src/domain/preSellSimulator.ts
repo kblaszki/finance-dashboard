@@ -1,19 +1,11 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { badRequest } from "../lib/errors";
-import {
-  assertFxCurrency,
-  convertMajor,
-  formatYmdUtc,
-  type GetMidFn,
-  isFxNbpCurrency,
-} from "./fx";
+import { type GetMidFn } from "./fx";
 import { findOwnedAccount } from "./ownedAccount";
-import {
-  fxWarsawYmd,
-  ymdMinusOneCalendarDay,
-} from "./pit38";
+import { fxWarsawYmd } from "./pit38";
 import { realizedPnl, type CloseAllocation } from "./lots";
 import { parseMoneyDecimal, parseQuantityDecimal } from "./money";
+import { amountToPlnAtFxYmd, costSlicesToPln } from "./taxFx";
 import { resolveTaxRuleset } from "./taxRuleset";
 
 type Db = PrismaClient;
@@ -22,18 +14,21 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+export type SimLotSlice = CloseAllocation & { openedAt: Date };
+
 /** In-memory FIFO allocation against open lots (no DB writes). */
 export function allocateFifoFromOpenLots(
   lots: Array<{
     id: number;
+    openedAt: Date;
     quantityOpen: Prisma.Decimal | number | string;
     unitCost: Prisma.Decimal | number | string;
     commissionOpen: Prisma.Decimal | number | string;
   }>,
   quantity: Prisma.Decimal,
-): CloseAllocation[] {
+): SimLotSlice[] {
   let remaining = quantity;
-  const allocations: CloseAllocation[] = [];
+  const allocations: SimLotSlice[] = [];
   for (const lot of lots) {
     if (remaining.lte(0)) break;
     const open = new Prisma.Decimal(lot.quantityOpen);
@@ -47,6 +42,7 @@ export function allocateFifoFromOpenLots(
       quantity: take,
       unitCost: new Prisma.Decimal(lot.unitCost),
       commissionOpenShare: commissionShare,
+      openedAt: lot.openedAt,
     });
     remaining = remaining.sub(take);
   }
@@ -54,27 +50,6 @@ export function allocateFifoFromOpenLots(
     throw badRequest("insufficient open quantity for simulated SELL");
   }
   return allocations;
-}
-
-async function amountToPln(
-  amount: number,
-  currency: string,
-  fxAsOf: Date,
-  getMid: GetMidFn,
-): Promise<{ pln: number; fxAsOfYmd: string | null }> {
-  const code = assertFxCurrency(currency);
-  if (code === "PLN") return { pln: amount, fxAsOfYmd: null };
-  if (!isFxNbpCurrency(code)) {
-    throw badRequest(`unsupported currency for pre-sell: ${code}`);
-  }
-  const pln = await convertMajor({
-    amount,
-    from: code,
-    to: "PLN",
-    asOf: fxAsOf,
-    getMid,
-  });
-  return { pln, fxAsOfYmd: formatYmdUtc(fxAsOf) };
 }
 
 export type PreSellInput = {
@@ -180,28 +155,29 @@ export async function simulatePreSell(input: {
     input.body.occurredAt,
     input.body.settlementDate,
   );
-  const fxAsOf = ymdMinusOneCalendarDay(fxYmd);
   const currency = account.currency;
-  const proceedsConv = await amountToPln(
-    proceeds.toNumber(),
+  const proceedsConv = await amountToPlnAtFxYmd({
+    amount: proceeds.toNumber(),
     currency,
-    fxAsOf,
-    input.getMid,
-  );
-  const costConv = await amountToPln(
-    cost.toNumber(),
+    fxWarsawYmd: fxYmd,
+    getMid: input.getMid,
+  });
+  const costBasisPln = await costSlicesToPln({
     currency,
-    fxAsOf,
-    input.getMid,
-  );
-  const feeConv = await amountToPln(
-    input.body.commission.toNumber(),
+    slices: allocations.map((a) => ({
+      amountMajor: a.quantity.mul(a.unitCost).add(a.commissionOpenShare).toNumber(),
+      openedAt: a.openedAt,
+    })),
+    getMid: input.getMid,
+  });
+  const feeConv = await amountToPlnAtFxYmd({
+    amount: input.body.commission.toNumber(),
     currency,
-    fxAsOf,
-    input.getMid,
-  );
+    fxWarsawYmd: fxYmd,
+    getMid: input.getMid,
+  });
   const realizedPnlPln = round2(
-    proceedsConv.pln - costConv.pln - feeConv.pln,
+    proceedsConv.pln - costBasisPln - feeConv.pln,
   );
   const ruleset = resolveTaxRuleset(
     Number(fxWarsawYmd(input.body.occurredAt, null).slice(0, 4)),
@@ -218,7 +194,7 @@ export async function simulatePreSell(input: {
     sellCommission: round2(input.body.commission.toNumber()),
     realizedPnl: round2(pnl.toNumber()),
     proceedsPln: round2(proceedsConv.pln),
-    costBasisPln: round2(costConv.pln),
+    costBasisPln: round2(costBasisPln),
     sellCommissionPln: round2(feeConv.pln),
     realizedPnlPln,
     incrementalTaxPln,

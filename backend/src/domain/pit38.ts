@@ -1,13 +1,6 @@
 import { createHash } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
-import { badRequest } from "../lib/errors";
-import {
-  assertFxCurrency,
-  convertMajor,
-  formatYmdUtc,
-  type GetMidFn,
-  isFxNbpCurrency,
-} from "./fx";
+import { type GetMidFn } from "./fx";
 import { realizedPnl, type CloseAllocation } from "./lots";
 import {
   belkaInputParts,
@@ -22,8 +15,8 @@ import {
   taxYearBoundsWarsaw,
   taxYearOccurredAtWindow,
   warsawYmd,
-  ymdMinusOneCalendarDay,
 } from "./taxCalendar";
+import { amountToPlnAtFxYmd, costSlicesToPln } from "./taxFx";
 import {
   applyCarryforwardToGain,
   type CarryforwardApplication,
@@ -127,38 +120,6 @@ function decimalNum(d: Prisma.Decimal | number | string): number {
   return new Prisma.Decimal(d).toNumber();
 }
 
-async function toPln(
-  amount: number,
-  currency: string,
-  fxAsOf: Date,
-  getMid: GetMidFn,
-  ratesUsed: Map<string, Pit38RateUsed>,
-): Promise<{ pln: number; fxAsOfYmd: string | null; fxMid: number | null }> {
-  const code = assertFxCurrency(currency);
-  if (code === "PLN") {
-    return { pln: amount, fxAsOfYmd: null, fxMid: null };
-  }
-  if (!isFxNbpCurrency(code)) {
-    throw badRequest(`unsupported trade currency for PIT-38: ${code}`);
-  }
-  const mid = await getMid(code, fxAsOf);
-  const ymd = formatYmdUtc(fxAsOf);
-  // getMidOnOrBefore returns mid for some rateDate ≤ asOf; record asOf used for lookup key
-  ratesUsed.set(`${code}:${ymd}`, {
-    currency: code,
-    rateDate: ymd,
-    mid: mid.toNumber(),
-  });
-  const pln = await convertMajor({
-    amount,
-    from: code,
-    to: "PLN",
-    asOf: fxAsOf,
-    getMid,
-  });
-  return { pln, fxAsOfYmd: ymd, fxMid: mid.toNumber() };
-}
-
 type SellTradeRow = {
   id: number;
   accountId: number;
@@ -180,7 +141,7 @@ type SellTradeRow = {
   lotCloses: Array<{
     quantity: Prisma.Decimal;
     commissionAllocated: Prisma.Decimal;
-    lot: { unitCost: Prisma.Decimal };
+    lot: { unitCost: Prisma.Decimal; openedAt: Date };
   }>;
 };
 
@@ -193,6 +154,20 @@ function allocationsFromCloses(
     unitCost: new Prisma.Decimal(c.lot.unitCost),
     commissionOpenShare: new Prisma.Decimal(c.commissionAllocated),
   }));
+}
+
+function costSlicesFromCloses(
+  closes: SellTradeRow["lotCloses"],
+): Array<{ amountMajor: number; openedAt: Date }> {
+  return closes.map((c) => {
+    const qty = new Prisma.Decimal(c.quantity);
+    const unitCost = new Prisma.Decimal(c.lot.unitCost);
+    const commission = new Prisma.Decimal(c.commissionAllocated);
+    return {
+      amountMajor: qty.mul(unitCost).add(commission).toNumber(),
+      openedAt: c.lot.openedAt,
+    };
+  });
 }
 
 /**
@@ -226,7 +201,7 @@ export async function buildPit38Report(input: {
         select: { id: true, symbol: true, name: true, assetClass: true },
       },
       lotCloses: {
-        include: { lot: { select: { unitCost: true } } },
+        include: { lot: { select: { unitCost: true, openedAt: true } } },
       },
     },
     orderBy: [{ occurredAt: "asc" }, { id: "asc" }],
@@ -285,31 +260,27 @@ export async function buildPit38Report(input: {
     }
 
     const fxYmd = fxWarsawYmd(trade.occurredAt, trade.settlementDate);
-    const fxAsOf = ymdMinusOneCalendarDay(fxYmd);
-    const proceedsConv = await toPln(
-      proceeds.toNumber(),
-      trade.currency,
-      fxAsOf,
-      input.getMid,
+    const proceedsConv = await amountToPlnAtFxYmd({
+      amount: proceeds.toNumber(),
+      currency: trade.currency,
+      fxWarsawYmd: fxYmd,
+      getMid: input.getMid,
       ratesUsed,
-    );
-    const costConv = await toPln(
-      cost.toNumber(),
-      trade.currency,
-      fxAsOf,
-      input.getMid,
+    });
+    const costBasisPln = await costSlicesToPln({
+      currency: trade.currency,
+      slices: costSlicesFromCloses(trade.lotCloses),
+      getMid: input.getMid,
       ratesUsed,
-    );
-    const feeConv = await toPln(
-      sellCommission.toNumber(),
-      trade.currency,
-      fxAsOf,
-      input.getMid,
+    });
+    const feeConv = await amountToPlnAtFxYmd({
+      amount: sellCommission.toNumber(),
+      currency: trade.currency,
+      fxWarsawYmd: fxYmd,
+      getMid: input.getMid,
       ratesUsed,
-    );
-    const pnlPln = round2(
-      proceedsConv.pln - costConv.pln - feeConv.pln,
-    );
+    });
+    const pnlPln = round2(proceedsConv.pln - costBasisPln - feeConv.pln);
 
     sells.push({
       tradeId: trade.id,
@@ -333,7 +304,7 @@ export async function buildPit38Report(input: {
       sellCommission: round2(sellCommission.toNumber()),
       realizedPnl: round2(pnl.toNumber()),
       proceedsPln: round2(proceedsConv.pln),
-      costBasisPln: round2(costConv.pln),
+      costBasisPln: round2(costBasisPln),
       sellCommissionPln: round2(feeConv.pln),
       realizedPnlPln: pnlPln,
       lotCloseCount: trade.lotCloses.length,
@@ -353,6 +324,7 @@ export async function buildPit38Report(input: {
     originYear: r.originYear,
     originalAmountPln: Number(r.originalAmountPln),
     remainingAmountPln: Number(r.remainingAmountPln),
+    lumpSumTaxYear: r.lumpSumTaxYear,
   }));
   const cf =
     realizedSum > 0
@@ -459,6 +431,14 @@ export async function hashPit38Inputs(
       updatedAt: true,
       occurredAt: true,
       account: { select: { accountType: true } },
+      lotCloses: {
+        select: {
+          quantity: true,
+          commissionAllocated: true,
+          lot: { select: { unitCost: true, openedAt: true } },
+        },
+        orderBy: { id: "asc" },
+      },
     },
     orderBy: { id: "asc" },
   });
@@ -468,6 +448,20 @@ export async function hashPit38Inputs(
     if (w < startYmd || w > endYmd) continue;
     if (t.account.accountType !== "BROKERAGE") continue;
     parts.push(`${t.id}:${t.updatedAt.toISOString()}`);
+    for (const c of t.lotCloses) {
+      parts.push(
+        `lc:${c.quantity}:${c.commissionAllocated}:${c.lot.unitCost}:${c.lot.openedAt.toISOString()}`,
+      );
+    }
+  }
+  const cfRows = await db.taxLossCarryforward.findMany({
+    where: { userId },
+    orderBy: [{ originYear: "asc" }, { id: "asc" }],
+  });
+  for (const r of cfRows) {
+    parts.push(
+      `cf:${r.originYear}:${r.originalAmountPln}:${r.remainingAmountPln}:${r.lumpSumTaxYear ?? ""}`,
+    );
   }
   parts.push(...(await belkaInputParts(db, userId, taxYear)));
   return createHash("sha256").update(parts.join("|")).digest("hex");

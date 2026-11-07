@@ -124,6 +124,7 @@ export type TaxLossCarryforward = {
   originYear: number;
   originalAmountPln: number;
   remainingAmountPln: number;
+  lumpSumTaxYear: number | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -133,12 +134,14 @@ export type CreateTaxLossCarryforwardInput = {
   originYear: number;
   originalAmountPln: number;
   remainingAmountPln?: number;
+  lumpSumTaxYear?: number | null;
   notes?: string | null;
 };
 
 export type UpdateTaxLossCarryforwardInput = {
   originalAmountPln?: number;
   remainingAmountPln?: number;
+  lumpSumTaxYear?: number | null;
   notes?: string | null;
 };
 

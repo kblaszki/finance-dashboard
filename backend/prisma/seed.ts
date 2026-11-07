@@ -6,6 +6,7 @@ import { seedDemoAssetTrades } from "../src/domain/seedDemoAssetTrades";
 import { seedDemoFxRates } from "../src/domain/seedDemoFxRates";
 import { seedDemoMarkets } from "../src/domain/seedDemoMarkets";
 import { seedDemoPortfolio } from "../src/domain/seedDemoPortfolio";
+import { seedDemoTaxExtras } from "../src/domain/seedDemoTaxExtras";
 
 const prisma = new PrismaClient();
 
@@ -68,6 +69,8 @@ async function main(): Promise<void> {
     );
   }
 
+  const taxExtras = await seedDemoTaxExtras(prisma, user.id);
+
   // eslint-disable-next-line no-console
   console.log(
     JSON.stringify({
@@ -91,7 +94,8 @@ async function main(): Promise<void> {
         skipped: trades.skipped.length,
         openHoldings: trades.openHoldingsSummary,
       },
-      note: "Demo user + sample portfolio + NBP/fallback FX + markets history + asset trades. Re-run wipes demo user data.",
+      taxExtras,
+      note: "Demo user + sample portfolio + NBP/fallback FX + markets history + asset trades + tax extras. Re-run wipes demo user data.",
     }),
   );
 }

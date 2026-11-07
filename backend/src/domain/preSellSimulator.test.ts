@@ -8,12 +8,14 @@ test("allocateFifoFromOpenLots consumes oldest lots first", () => {
     [
       {
         id: 1,
+        openedAt: new Date("2025-01-01T12:00:00.000Z"),
         quantityOpen: 5,
         unitCost: 10,
         commissionOpen: 2,
       },
       {
         id: 2,
+        openedAt: new Date("2025-06-01T12:00:00.000Z"),
         quantityOpen: 10,
         unitCost: 12,
         commissionOpen: 0,
@@ -32,7 +34,15 @@ test("allocateFifoFromOpenLots rejects insufficient qty", () => {
   assert.throws(
     () =>
       allocateFifoFromOpenLots(
-        [{ id: 1, quantityOpen: 2, unitCost: 1, commissionOpen: 0 }],
+        [
+          {
+            id: 1,
+            openedAt: new Date("2025-01-01T12:00:00.000Z"),
+            quantityOpen: 2,
+            unitCost: 1,
+            commissionOpen: 0,
+          },
+        ],
         new Prisma.Decimal(3),
       ),
     /insufficient open quantity/,

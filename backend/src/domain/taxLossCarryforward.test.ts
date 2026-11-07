@@ -43,3 +43,39 @@ test("applyCarryforwardToGain is zero when year net is not positive", () => {
   assert.equal(result.appliedPln, 0);
   assert.equal(result.applications.length, 0);
 });
+
+test("applyCarryforwardToGain uses ≤5M lump-sum cap when elected for tax year", () => {
+  const result = applyCarryforwardToGain({
+    gainPln: 900_000,
+    taxYear: 2025,
+    rows: [
+      {
+        originYear: 2023,
+        originalAmountPln: 1_000_000,
+        remainingAmountPln: 1_000_000,
+        lumpSumTaxYear: 2025,
+      },
+    ],
+  });
+  // 50% would cap at 500k; lump-sum allows full remaining up to 5M / gain.
+  assert.equal(result.appliedPln, 900_000);
+  assert.deepEqual(result.applications, [
+    { originYear: 2023, amountPln: 900_000 },
+  ]);
+});
+
+test("lump-sum election ignored in other tax years (50% path)", () => {
+  const result = applyCarryforwardToGain({
+    gainPln: 900_000,
+    taxYear: 2026,
+    rows: [
+      {
+        originYear: 2023,
+        originalAmountPln: 1_000_000,
+        remainingAmountPln: 1_000_000,
+        lumpSumTaxYear: 2025,
+      },
+    ],
+  });
+  assert.equal(result.appliedPln, 500_000);
+});

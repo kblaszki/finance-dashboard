@@ -512,6 +512,8 @@ model TaxLossCarryforward {
   originalAmountPln  Decimal
   /// Remaining unused loss in PLN.
   remainingAmountPln Decimal
+  /// When set, that tax year uses the one-time lump-sum path (≤5M PLN) instead of 50% of original.
+  lumpSumTaxYear     Int?
   notes              String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt

@@ -41,6 +41,7 @@ export function TaxPit38Page() {
   const [cfOriginYear, setCfOriginYear] = useState(String(year - 1));
   const [cfOriginal, setCfOriginal] = useState("");
   const [cfRemaining, setCfRemaining] = useState("");
+  const [cfLumpSumYear, setCfLumpSumYear] = useState("");
   const [cfNotes, setCfNotes] = useState("");
   const [belkaSelected, setBelkaSelected] = useState<number[]>([]);
 
@@ -165,14 +166,18 @@ export function TaxPit38Page() {
     setBusy(true);
     setActionErr(null);
     try {
+      const lumpSumTaxYear =
+        cfLumpSumYear.trim() === "" ? null : Number(cfLumpSumYear);
       await createLossCarryforward({
         originYear,
         originalAmountPln,
         remainingAmountPln,
+        lumpSumTaxYear,
         notes: cfNotes.trim() ? cfNotes.trim() : null,
       });
       setCfOriginal("");
       setCfRemaining("");
+      setCfLumpSumYear("");
       setCfNotes("");
       reloadCf();
       reload();
@@ -209,7 +214,7 @@ export function TaxPit38Page() {
       <header className="page-header">
         <h1 className="page-title">PIT-38 · {year}</h1>
         <p className="muted">
-          Filing-grade capital-gains helper from brokerage FIFO lots. See{" "}
+          Versioned PIT-38 capital-gains helper from brokerage FIFO lots. See{" "}
           <Link to="/accounts">Accounts</Link> for trades.
         </p>
       </header>
@@ -514,8 +519,9 @@ export function TaxPit38Page() {
         <h2 className="section-title">Loss carryforward</h2>
         <p className="muted">
           User-asserted prior-year capital losses (PIT-8C / prior returns). Live
-          report applies oldest-first within 50% / 5-year caps without changing
-          remaining balances.
+          report applies oldest-first within the 5-year window: default ≤50% of
+          original per year, or optional one-time ≤5M PLN lump-sum in an elected
+          year — without changing remaining balances on GET.
         </p>
         <StatusBlock loading={cfLoading} error={cfError} />
         {(cfRows ?? []).length === 0 ? (
@@ -528,6 +534,7 @@ export function TaxPit38Page() {
                   <th>Origin year</th>
                   <th className="num">Original</th>
                   <th className="num">Remaining</th>
+                  <th>Lump-sum year</th>
                   <th>Notes</th>
                   <th />
                 </tr>
@@ -542,6 +549,7 @@ export function TaxPit38Page() {
                     <td className="num">
                       {formatMoney(row.remainingAmountPln, "PLN")}
                     </td>
+                    <td>{row.lumpSumTaxYear ?? "—"}</td>
                     <td>{row.notes ?? "—"}</td>
                     <td>
                       <button
@@ -593,6 +601,16 @@ export function TaxPit38Page() {
               value={cfRemaining}
               onChange={(e) => setCfRemaining(e.target.value)}
               placeholder="defaults to original"
+            />
+          </label>
+          <label>
+            Lump-sum tax year (optional)
+            <input
+              className="field-control"
+              type="number"
+              value={cfLumpSumYear}
+              onChange={(e) => setCfLumpSumYear(e.target.value)}
+              placeholder="e.g. 2026 for ≤5M path"
             />
           </label>
           <label>

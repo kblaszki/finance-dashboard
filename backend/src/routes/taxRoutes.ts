@@ -15,6 +15,7 @@ import {
   simulatePreSell,
 } from "../domain/preSellSimulator";
 import {
+  assertLumpSumTaxYearForOrigin,
   parseCarryforwardCreate,
   parseCarryforwardPatch,
 } from "../domain/taxLossCarryforward";
@@ -58,6 +59,7 @@ function carryforwardPayload(row: {
   originYear: number;
   originalAmountPln: { toString(): string } | number;
   remainingAmountPln: { toString(): string } | number;
+  lumpSumTaxYear: number | null;
   notes: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -68,6 +70,7 @@ function carryforwardPayload(row: {
     originYear: row.originYear,
     originalAmountPln: Number(row.originalAmountPln),
     remainingAmountPln: Number(row.remainingAmountPln),
+    lumpSumTaxYear: row.lumpSumTaxYear,
     notes: row.notes,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -133,6 +136,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
             originYear: input.originYear,
             originalAmountPln: input.originalAmountPln,
             remainingAmountPln: input.remainingAmountPln,
+            lumpSumTaxYear: input.lumpSumTaxYear,
             notes: input.notes,
           },
         });
@@ -171,6 +175,12 @@ export function createTaxRouter(deps: TaxDeps): Router {
         ) {
           throw badRequest("remainingAmountPln cannot exceed originalAmountPln");
         }
+        if (patch.lumpSumTaxYear !== undefined) {
+          assertLumpSumTaxYearForOrigin(
+            patch.lumpSumTaxYear,
+            existing.originYear,
+          );
+        }
         const row = await prisma.taxLossCarryforward.update({
           where: { id },
           data: {
@@ -179,6 +189,9 @@ export function createTaxRouter(deps: TaxDeps): Router {
               : {}),
             ...(patch.remainingAmountPln !== undefined
               ? { remainingAmountPln: patch.remainingAmountPln }
+              : {}),
+            ...(patch.lumpSumTaxYear !== undefined
+              ? { lumpSumTaxYear: patch.lumpSumTaxYear }
               : {}),
             ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
           },

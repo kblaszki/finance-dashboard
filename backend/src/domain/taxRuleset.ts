@@ -1,7 +1,7 @@
-/** Filing-grade Polish personal tax constants, versioned per calendar year. */
+/** Versioned Polish personal tax constants (PIT-38 helper + lean surfaces). */
 
 export const TAX_DISCLAIMER =
-  "Filing-grade helper only — not legal advice and not an e-Deklaracje submission. You remain responsible for the return filed with the tax office. Belka estimates assume interest/coupon income you mapped; banks often withhold at source.";
+  "Versioned ledger helper — not legal advice and not an e-Deklaracje submission (not a full tax return). PIT-38 applies documented FIFO/FX rules; Belka, PIT/ZG, crypto, and rental are lean estimates. You remain responsible for the return filed with the tax office. Belka assumes gross mapped interest/coupon income — banks often withhold at source.";
 
 export type TaxRuleset = {
   rulesetVersion: string;
@@ -14,14 +14,14 @@ export type TaxRuleset = {
 
 /**
  * Resolve ruleset for a calendar tax year.
- * Patch `.11` = wrapper events lite (MVP-060).
+ * Patch `.12` = acquisition-date FX for costs + CF lump-sum election (≤5M).
  */
 export function resolveTaxRuleset(taxYear: number): TaxRuleset {
   if (!Number.isInteger(taxYear) || taxYear < 2000 || taxYear > 2100) {
     throw new Error(`taxYear out of range: ${taxYear}`);
   }
   return {
-    rulesetVersion: `pl-tax-${taxYear}.11`,
+    rulesetVersion: `pl-tax-${taxYear}.12`,
     taxYear,
     pit38Rate: 0.19,
     belkaRate: 0.19,

@@ -250,7 +250,7 @@ export const accountBalanceHistoryFixture: AccountBalanceHistory = {
 
 export const taxOverviewFixture: TaxOverview = {
   taxYear: 2025,
-  rulesetVersion: "pl-tax-2025.11",
+  rulesetVersion: "pl-tax-2025.12",
   disclaimer: "Informational helper only.",
   mode: "live",
   stale: false,

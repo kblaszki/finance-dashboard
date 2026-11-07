@@ -4,12 +4,16 @@ import { parseMoneyDecimal } from "./money";
 
 export const LOSS_CF_WINDOW_YEARS = 5;
 export const LOSS_CF_MAX_FRACTION_PER_YEAR = 0.5;
+/** One-time alternative deduction cap (art. 9 ust. 3) in one of the following 5 years. */
+export const LOSS_CF_LUMP_SUM_CAP_PLN = 5_000_000;
 
 export type CarryforwardRow = {
   id?: number;
   originYear: number;
   originalAmountPln: number;
   remainingAmountPln: number;
+  /** Tax year in which the taxpayer elects the ≤5M lump-sum path for this origin. */
+  lumpSumTaxYear?: number | null;
 };
 
 export type CarryforwardApplication = {
@@ -64,7 +68,11 @@ export function applyCarryforwardToGain(input: {
     if (remainingGain <= 0) break;
     const rem = remainingByOrigin.get(row.originYear) ?? 0;
     if (rem <= 0) continue;
-    const yearCap = round2(row.originalAmountPln * LOSS_CF_MAX_FRACTION_PER_YEAR);
+    const useLump =
+      row.lumpSumTaxYear != null && row.lumpSumTaxYear === input.taxYear;
+    const yearCap = useLump
+      ? LOSS_CF_LUMP_SUM_CAP_PLN
+      : round2(row.originalAmountPln * LOSS_CF_MAX_FRACTION_PER_YEAR);
     const take = round2(Math.min(remainingGain, rem, yearCap));
     if (take <= 0) continue;
     applications.push({ originYear: row.originYear, amountPln: take });
@@ -91,10 +99,26 @@ export function parseOriginYear(value: unknown): number {
   return year;
 }
 
+function parseOptionalLumpSumTaxYear(
+  value: unknown,
+  originYear: number,
+): number | null {
+  if (value === undefined || value === null || value === "") return null;
+  const year = parseOriginYear(value);
+  const delta = year - originYear;
+  if (delta < 1 || delta > LOSS_CF_WINDOW_YEARS) {
+    throw badRequest(
+      `lumpSumTaxYear must be within ${LOSS_CF_WINDOW_YEARS} years after originYear`,
+    );
+  }
+  return year;
+}
+
 export function parseCarryforwardCreate(body: Record<string, unknown>): {
   originYear: number;
   originalAmountPln: Prisma.Decimal;
   remainingAmountPln: Prisma.Decimal;
+  lumpSumTaxYear: number | null;
   notes: string | null;
 } {
   const originYear = parseOriginYear(body.originYear);
@@ -110,23 +134,35 @@ export function parseCarryforwardCreate(body: Record<string, unknown>): {
   if (remainingAmountPln.gt(originalAmountPln)) {
     throw badRequest("remainingAmountPln cannot exceed originalAmountPln");
   }
+  const lumpSumTaxYear = parseOptionalLumpSumTaxYear(
+    body.lumpSumTaxYear,
+    originYear,
+  );
   let notes: string | null = null;
   if (body.notes !== undefined && body.notes !== null) {
     const text = String(body.notes).trim();
     if (text.length > 500) throw badRequest("notes must be at most 500 characters");
     notes = text.length ? text : null;
   }
-  return { originYear, originalAmountPln, remainingAmountPln, notes };
+  return {
+    originYear,
+    originalAmountPln,
+    remainingAmountPln,
+    lumpSumTaxYear,
+    notes,
+  };
 }
 
 export function parseCarryforwardPatch(body: Record<string, unknown>): {
   originalAmountPln?: Prisma.Decimal;
   remainingAmountPln?: Prisma.Decimal;
+  lumpSumTaxYear?: number | null;
   notes?: string | null;
 } {
   const patch: {
     originalAmountPln?: Prisma.Decimal;
     remainingAmountPln?: Prisma.Decimal;
+    lumpSumTaxYear?: number | null;
     notes?: string | null;
   } = {};
   if (body.originalAmountPln !== undefined) {
@@ -142,6 +178,14 @@ export function parseCarryforwardPatch(body: Record<string, unknown>): {
       { allowZero: true },
     );
   }
+  if (body.lumpSumTaxYear !== undefined) {
+    // Validated against originYear in the route after load.
+    if (body.lumpSumTaxYear === null || body.lumpSumTaxYear === "") {
+      patch.lumpSumTaxYear = null;
+    } else {
+      patch.lumpSumTaxYear = parseOriginYear(body.lumpSumTaxYear);
+    }
+  }
   if (body.notes !== undefined) {
     if (body.notes === null) {
       patch.notes = null;
@@ -155,4 +199,13 @@ export function parseCarryforwardPatch(body: Record<string, unknown>): {
     throw badRequest("No updatable fields provided");
   }
   return patch;
+}
+
+/** Validate lumpSumTaxYear against a known originYear (for PATCH). */
+export function assertLumpSumTaxYearForOrigin(
+  lumpSumTaxYear: number | null | undefined,
+  originYear: number,
+): void {
+  if (lumpSumTaxYear == null) return;
+  parseOptionalLumpSumTaxYear(lumpSumTaxYear, originYear);
 }

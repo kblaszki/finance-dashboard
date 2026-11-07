@@ -87,7 +87,7 @@ Indexes: `[userId, accountType]`. API responses expose `cashBalance`, `holdingsV
 
 ## TaxYearSnapshot
 
-Frozen filing-grade tax report for one user/year/report type.
+Frozen tax report snapshot for one user/year/report type.
 
 | Field | Type | Notes |
 |-------|------|-------|
@@ -95,7 +95,7 @@ Frozen filing-grade tax report for one user/year/report type.
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
 | reportType | String | `pit38` | `pit_zg` | `crypto_pit` |
-| rulesetVersion | String | e.g. `pl-tax-2025.11` |
+| rulesetVersion | String | e.g. `pl-tax-2025.12` |
 | inputsHash | String | SHA-256 of in-scope inputs for that report type |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |
@@ -178,6 +178,7 @@ User-asserted prior-year capital loss register (not auto-inferred from ledger hi
 | originYear | Int | Calendar year the loss originated |
 | originalAmountPln | Decimal | Original loss amount (PLN major) |
 | remainingAmountPln | Decimal | Unused remainder (∈ [0, original]) |
+| lumpSumTaxYear | Int? | When set, that tax year uses ≤5M lump-sum path instead of 50% of original |
 | notes | String? | Optional |
 | createdAt / updatedAt | DateTime | |
 

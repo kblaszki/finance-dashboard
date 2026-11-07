@@ -160,7 +160,7 @@ Nested under an owned account. Cross-user or unknown account → `404`. `amount`
 
 ## Tax (PIT-38)
 
-Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calendar tax year. `BROKERAGE` sells only in taxable totals; `IKE`/`IKZE` listed under `exclusions`. Missing NBP mid for non-PLN → `400`. Totals include `carryforwardAppliedPln` and `carryforwardApplications[]` (computed; remaining not mutated). CSV columns include settlementDate, proceeds/cost PLN, fxAsOfYmd.
+Versioned ledger helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calendar tax year. `BROKERAGE` sells only in taxable totals; `IKE`/`IKZE` listed under `exclusions`. Non-PLN: proceeds/fees at disposal D-1; **cost slices at each lot `openedAt` D-1**. Missing NBP mid → `400`. Totals include `carryforwardAppliedPln` and `carryforwardApplications[]` (computed; remaining not mutated). CSV columns include settlementDate, proceeds/cost PLN, fxAsOfYmd.
 
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
@@ -185,8 +185,8 @@ Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calend
 | GET | `/api/tax/belka-categories` | Bearer | Mapped INCOME categories `{ categoryId, name, ledgerType }[]` |
 | PUT | `/api/tax/belka-categories` | Bearer | Body `{ categoryIds: number[] }` replace-all; owned INCOME only. 200 |
 | GET | `/api/tax/loss-carryforwards` | Bearer | List own `TaxLossCarryforward` rows |
-| POST | `/api/tax/loss-carryforwards` | Bearer | Body: `originYear`, `originalAmountPln`, optional `remainingAmountPln`, `notes`. One row per `(userId, originYear)` → `409` on duplicate. 201 |
-| PATCH | `/api/tax/loss-carryforwards/:id` | Bearer | Update `originalAmountPln` / `remainingAmountPln` / `notes`. Owned only. 200 |
+| POST | `/api/tax/loss-carryforwards` | Bearer | Body: `originYear`, `originalAmountPln`, optional `remainingAmountPln`, `lumpSumTaxYear` (≤5M path election within 5y window), `notes`. One row per `(userId, originYear)` → `409` on duplicate. 201 |
+| PATCH | `/api/tax/loss-carryforwards/:id` | Bearer | Update `originalAmountPln` / `remainingAmountPln` / `lumpSumTaxYear` / `notes`. Owned only. 200 |
 | DELETE | `/api/tax/loss-carryforwards/:id` | Bearer | 204 |
 | POST | `/api/tax/pre-sell-simulator` | Bearer | Body: `accountId`, `instrumentId`, `quantity`, `unitPrice`, optional `commission`, `occurredAt`, `settlementDate`. Owned `BROKERAGE` only. Dry-run FIFO; returns trade-ccy + PLN pnl and `incrementalTaxPln` (19% × max(0, pnlPln)). No writes. |
 

@@ -46,7 +46,7 @@ related_code:
 6. Review **crypto** sells on CRYPTO accounts (separate scale from PIT-38). Freeze crypto PIT from overview; download CSV when needed. Review **rental** REAL_ESTATE cash helper (live only).
 7. Maintain **Loss carryforward** on the PIT-38 page: one row per origin year (`original` + `remaining`). The report applies oldest-first within the 5-year window and ≤50% of original per origin year — it does **not** rewrite remaining; edit remaining yourself after filing.
 8. If FX mids are missing for a non-PLN as-of day (`settlementDate` when set, else trade/cash day), the API fails closed — sync FX and reload.
-9. **Freeze** when each report is ready: PIT-38/Belka (`POST …/pit38/freeze`), PIT/ZG, and crypto PIT are independent `TaxYearSnapshot` rows (`rulesetVersion` `pl-tax-{YYYY}.11`). Overview **frozen** mode requires all three — missing any → `404` (fail closed).
+9. **Freeze** when each report is ready: PIT-38/Belka (`POST …/pit38/freeze`), PIT/ZG, and crypto PIT are independent `TaxYearSnapshot` rows (`rulesetVersion` `pl-tax-{YYYY}.12`). Overview **frozen** mode requires all three — missing any → `404` (fail closed).
 10. After freeze, download CSVs; if you edit underlying inputs later, overview / PIT-38 / calendar show a **stale** correction banner — re-freeze after review.
 11. Use **Calendar** (`/tax/calendar`) for the filing checklist — see [tax-calendar.md](tax-calendar.md).
 12. Use live mode to recompute anytime; frozen mode returns snapshot payloads until replaced.
