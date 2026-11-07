@@ -83,6 +83,23 @@ export function TaxOverviewPage() {
           </p>
           <p className="muted">{data.disclaimer}</p>
 
+          {data.derivativesNotice?.show ? (
+            <div className="error-banner" role="status">
+              <p>
+                Possible derivative-like instruments detected. Informational only
+                — no automatic PIT-38 inclusion of unsupported derivative
+                P&amp;L.
+              </p>
+              <ul>
+                {data.derivativesNotice.instruments.map((i) => (
+                  <li key={i.instrumentId}>
+                    {i.symbol} · {i.name} ({i.assetClass}) — {i.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           <section className="card" aria-label="PIT-38 summary">
             <h2 className="section-title">PIT-38</h2>
             <p>

@@ -167,7 +167,7 @@ Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calend
 | GET | `/api/tax/:year/checklist` | Bearer | Default filing checklist merged with user toggles: `{ taxYear, items: [{ itemKey, label, done, updatedAt }] }`. |
 | PATCH | `/api/tax/:year/checklist/:itemKey` | Bearer | Body `{ done: boolean }`. Keys: `gather_pit8c`\|`review_pit38`\|`review_belka`\|`file_return`. Upserts `TaxChecklistItem`. 200 |
 | GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub over PIT-38/Belka: `pit38` totals summary, `belka` summary, `placeholders[]` for crypto/rental/PIT-ZG (`coming_soon`). Same freeze/stale fields as PIT-38. |
-| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `belka` (base/taxDue/rows/exclusions/categoryIds), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
+| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `belka` (base/taxDue/rows/exclusions/categoryIds), `derivativesNotice` (`show`, `instruments[]` — informational FR-025), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
 | POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report (includes Belka) |
 | GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |
 | GET | `/api/tax/:year/belka.csv` | Bearer | CSV of Belka income rows; query `mode` as above |

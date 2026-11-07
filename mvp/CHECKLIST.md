@@ -74,7 +74,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | MVP-030 | Manual asset valuation timeline | planned | [features/property/asset-valuations.md](features/property/asset-valuations.md) | Revalue account types |
 | FR-022 | PIT-38 FIFO tax report | done | [features/tax/pit38-tax-report.md](features/tax/pit38-tax-report.md) | /tax/:year |
 | FR-023 | Tax report sell-row and instrument detail | done | [features/tax/tax-report-detail-rows.md](features/tax/tax-report-detail-rows.md) | Tax report tables |
-| FR-025 | Derivatives notice on tax report | planned | [features/tax/derivatives-notice.md](features/tax/derivatives-notice.md) | Tax report section |
+| FR-025 | Derivatives notice on tax report | done | [features/tax/derivatives-notice.md](features/tax/derivatives-notice.md) | Tax overview + PIT-38 |
 | FR-026 | Rental PIT-36 helper section | planned | [features/tax/rental-pit36-helper.md](features/tax/rental-pit36-helper.md) | Tax report |
 | FR-027 | Belka on interest and coupons | done | [features/tax/belka-interest.md](features/tax/belka-interest.md) | /tax/:year Belka section |
 | FR-028 | PIT/ZG foreign income helper | planned | [features/tax/pit-zg-helper.md](features/tax/pit-zg-helper.md) | Tax report |
@@ -184,7 +184,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 - **done** [FR-022 PIT-38 FIFO tax report](features/tax/pit38-tax-report.md)
 - **done** [FR-023 Tax report sell-row and instrument detail](features/tax/tax-report-detail-rows.md)
-- **planned** [FR-025 Derivatives notice on tax report](features/tax/derivatives-notice.md)
+- **done** [FR-025 Derivatives notice on tax report](features/tax/derivatives-notice.md)
 - **planned** [FR-026 Rental PIT-36 helper section](features/tax/rental-pit36-helper.md)
 - **done** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)
 - **planned** [FR-028 PIT/ZG foreign income helper](features/tax/pit-zg-helper.md)

@@ -61,6 +61,20 @@ export type Pit38Report = {
   ratesUsed: Array<{ currency: string; rateDate: string; mid: number }>;
   carryforwardApplications: Array<{ originYear: number; amountPln: number }>;
   belka: BelkaSection;
+  derivativesNotice?: DerivativesNotice;
+};
+
+export type DerivativesNoticeInstrument = {
+  instrumentId: number;
+  symbol: string;
+  name: string;
+  assetClass: string;
+  reason: string;
+};
+
+export type DerivativesNotice = {
+  show: boolean;
+  instruments: DerivativesNoticeInstrument[];
 };
 
 export type BelkaRow = {
@@ -183,6 +197,7 @@ export type TaxOverview = {
     rowCount: number;
   };
   placeholders: TaxOverviewPlaceholder[];
+  derivativesNotice?: DerivativesNotice;
 };
 
 export async function fetchTaxOverview(

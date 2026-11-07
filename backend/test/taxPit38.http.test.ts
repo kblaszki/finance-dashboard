@@ -365,6 +365,55 @@ test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () 
   );
 });
 
+test("PIT-38 derivatives notice flags non-equity assetClass", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const instrument = await prisma.instrument.create({
+    data: {
+      symbol: "OPT1",
+      name: "Demo Option",
+      currency: "PLN",
+      assetClass: "OPTION",
+      provider: "twelve_data",
+      providerSymbol: "OPT1.X",
+      allowlisted: true,
+    },
+  });
+  const account = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "BROKERAGE",
+      name: "Deriv Broker",
+      currency: "PLN",
+      cashBalance: 0,
+      openingBalance: 0,
+    },
+  });
+  await prisma.holding.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      quantity: 1,
+    },
+  });
+
+  const res = await request(app)
+    .get("/api/tax/2025/pit38?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.derivativesNotice.show, true);
+  assert.ok(
+    res.body.derivativesNotice.instruments.some(
+      (i: { symbol: string }) => i.symbol === "OPT1",
+    ),
+  );
+
+  const overview = await request(app)
+    .get("/api/tax/2025/overview?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(overview.status, 200);
+  assert.equal(overview.body.derivativesNotice.show, true);
+});
+
 test("tax checklist lists defaults and toggles done", async () => {
   const { token } = await createUserAndTokenHarness(suite);
 

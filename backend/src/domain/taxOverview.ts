@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import type { DerivativesNotice } from "./derivativesNotice";
 import type { GetMidFn } from "./fx";
 import { resolvePit38Report } from "./taxSnapshot";
 
@@ -31,6 +32,7 @@ export type TaxOverview = {
     rowCount: number;
   };
   placeholders: TaxOverviewPlaceholder[];
+  derivativesNotice: DerivativesNotice;
 };
 
 const PLACEHOLDERS: TaxOverviewPlaceholder[] = [
@@ -89,5 +91,6 @@ export async function buildTaxOverview(input: {
       rowCount: report.belka.rows.length,
     },
     placeholders: PLACEHOLDERS,
+    derivativesNotice: report.derivativesNotice,
   };
 }

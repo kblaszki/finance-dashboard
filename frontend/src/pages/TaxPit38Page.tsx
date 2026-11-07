@@ -277,6 +277,22 @@ export function TaxPit38Page() {
               re-freeze if appropriate.
             </p>
           ) : null}
+          {data.derivativesNotice?.show ? (
+            <div className="error-banner" role="status">
+              <p>
+                Possible derivative-like instruments detected. This helper does
+                not price or include unsupported derivative P&amp;L in PIT-38 —
+                review manually.
+              </p>
+              <ul>
+                {data.derivativesNotice.instruments.map((i) => (
+                  <li key={i.instrumentId}>
+                    {i.symbol} · {i.name} ({i.assetClass}) — {i.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           <section className="panel">
             <h2 className="section-title">Totals (PLN)</h2>

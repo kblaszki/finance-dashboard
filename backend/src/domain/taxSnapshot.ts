@@ -106,6 +106,10 @@ export async function resolvePit38Report(input: {
     const parsed = JSON.parse(snapshot.payload) as Pit38Report;
     return {
       ...parsed,
+      derivativesNotice: parsed.derivativesNotice ?? {
+        show: false,
+        instruments: [],
+      },
       mode: "frozen",
       stale: snapshot.inputsHash !== liveHash,
       frozenAt: snapshot.frozenAt.toISOString(),

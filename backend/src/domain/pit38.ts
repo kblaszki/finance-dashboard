@@ -16,6 +16,10 @@ import {
   type BelkaSection,
 } from "./belka";
 import {
+  buildDerivativesNotice,
+  type DerivativesNotice,
+} from "./derivativesNotice";
+import {
   applyCarryforwardToGain,
   type CarryforwardApplication,
   type CarryforwardRow,
@@ -124,6 +128,8 @@ export type Pit38Report = {
   ratesUsed: Pit38RateUsed[];
   carryforwardApplications: CarryforwardApplication[];
   belka: BelkaSection;
+  /** Informational only (FR-025); does not change taxable totals. */
+  derivativesNotice: DerivativesNotice;
 };
 
 /** FX calendar day: settlement when set, else trade occurredAt (FX-DATE-SETTLEMENT). */
@@ -183,7 +189,12 @@ type SellTradeRow = {
   settlementDate: Date | null;
   updatedAt: Date;
   account: { id: number; name: string; accountType: string; userId: number };
-  instrument: { id: number; symbol: string; name: string };
+  instrument: {
+    id: number;
+    symbol: string;
+    name: string;
+    assetClass: string;
+  };
   lotCloses: Array<{
     quantity: Prisma.Decimal;
     commissionAllocated: Prisma.Decimal;
@@ -227,7 +238,9 @@ export async function buildPit38Report(input: {
       account: {
         select: { id: true, name: true, accountType: true, userId: true },
       },
-      instrument: { select: { id: true, symbol: true, name: true } },
+      instrument: {
+        select: { id: true, symbol: true, name: true, assetClass: true },
+      },
       lotCloses: {
         include: { lot: { select: { unitCost: true } } },
       },
@@ -389,6 +402,28 @@ export async function buildPit38Report(input: {
     getMid: input.getMid,
   });
 
+  const holdingInstruments = await input.db.holding.findMany({
+    where: {
+      quantity: { gt: 0 },
+      account: { userId: input.userId, accountType: "BROKERAGE" },
+    },
+    select: {
+      instrument: {
+        select: { id: true, symbol: true, name: true, assetClass: true },
+      },
+    },
+  });
+  const noticeCandidates = [
+    ...trades.map((t) => ({
+      id: t.instrument.id,
+      symbol: t.instrument.symbol,
+      name: t.instrument.name,
+      assetClass: t.instrument.assetClass,
+    })),
+    ...holdingInstruments.map((h) => h.instrument),
+  ];
+  const derivativesNotice = buildDerivativesNotice(noticeCandidates);
+
   const ratesMerged = new Map<string, Pit38RateUsed>();
   for (const r of ratesUsed.values()) {
     ratesMerged.set(`${r.currency}:${r.rateDate}`, r);
@@ -414,6 +449,7 @@ export async function buildPit38Report(input: {
       // Avoid duplicating FX rows on the nested section vs top-level ratesUsed.
       ratesUsed: belka.ratesUsed,
     },
+    derivativesNotice,
   };
 }
 

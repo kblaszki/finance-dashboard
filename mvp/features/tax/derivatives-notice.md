@@ -1,6 +1,6 @@
 ---
 id: FR-025
-status: planned
+status: done
 domain: tax
 title: Derivatives notice on tax report
 phase: 5
@@ -16,13 +16,15 @@ Informational notice when derivative-like instruments are detected — **no** de
 
 | Kind | Location |
 |------|----------|
-| UI | Tax report notice section |
+| UI | Tax overview + PIT-38 banner |
+| API | `derivativesNotice` on PIT-38 / overview JSON |
 
 ## Acceptance
 
-- [ ] Show notice when instrument asset class / flag indicates derivatives
-- [ ] No automatic PIT-38 inclusion of unsupported derivative P&L
+- [x] Show notice when instrument asset class / keyword indicates derivatives
+- [x] No automatic PIT-38 inclusion of unsupported derivative P&L
 
 ## Implementation notes
 
+- Domain: `derivativesNotice.ts`; embedded by `pit38.ts` / `taxOverview.ts`
 - Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md)
