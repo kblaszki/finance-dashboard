@@ -28,6 +28,7 @@ model User {
   taxYearSnapshots TaxYearSnapshot[]
   taxLossCarryforwards TaxLossCarryforward[]
   taxBelkaCategories TaxBelkaCategory[]
+  corporateActions CorporateAction[]
 }
 
 model Category {
@@ -96,6 +97,7 @@ model Account {
   holdings        Holding[]
   assetTrades     AssetTrade[]
   bondPositions   BondPosition[]
+  corporateActions CorporateAction[]
 
   @@unique([userId, name])
   @@index([userId, accountType])
@@ -287,6 +289,7 @@ model Instrument {
   watchlistItems WatchlistItem[]
   holdings       Holding[]
   assetTrades    AssetTrade[]
+  corporateActions CorporateAction[]
 
   @@unique([provider, providerSymbol])
   @@index([symbol])
@@ -408,6 +411,30 @@ model AssetTrade {
   lotCloses      LotClose[]
 
   @@index([accountId, occurredAt])
+  @@index([instrumentId])
+}
+
+/// Stock split or audit-only corporate action (FR-040). No PIT-38 SELL.
+model CorporateAction {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  accountId    Int
+  instrumentId Int
+  /// SPLIT | MERGER_AUDIT | SPINOFF_AUDIT
+  kind         String
+  effectiveAt  DateTime
+  /// Split ratio numerator (null for audit-only kinds).
+  ratioNum     Int?
+  /// Split ratio denominator (null for audit-only kinds).
+  ratioDen     Int?
+  notes        String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, effectiveAt])
+  @@index([userId])
   @@index([instrumentId])
 }
 
