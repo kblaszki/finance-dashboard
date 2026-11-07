@@ -22,11 +22,14 @@ import {
   parseChecklistDoneBody,
   setTaxChecklistItem,
 } from "../domain/taxChecklist";
+import { cryptoPitCsv } from "../domain/cryptoPit";
 import { pitZgCsv } from "../domain/pitZg";
 import { buildTaxOverview } from "../domain/taxOverview";
 import {
+  freezeCryptoPitSnapshot,
   freezePit38Snapshot,
   freezePitZgSnapshot,
+  resolveCryptoPitSection,
   resolvePit38Report,
   resolvePitZgSection,
 } from "../domain/taxSnapshot";
@@ -459,6 +462,73 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.send(csv);
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to export PIT/ZG CSV");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/crypto-pit",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const mode = parseMode(req.query.mode);
+        const section = await resolveCryptoPitSection({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+          mode,
+        });
+        res.json(section);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to load crypto PIT");
+      }
+    },
+  );
+
+  router.post(
+    "/api/tax/:year/crypto-pit/freeze",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const { section } = await freezeCryptoPitSnapshot({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+        });
+        res.status(201).json(section);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to freeze crypto PIT snapshot");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/crypto-pit.csv",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const mode = parseMode(req.query.mode);
+        const section = await resolveCryptoPitSection({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+          mode,
+        });
+        const csv = cryptoPitCsv(section);
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="crypto-pit-${taxYear}.csv"`,
+        );
+        res.send(csv);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to export crypto PIT CSV");
       }
     },
   );

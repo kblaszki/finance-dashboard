@@ -1,6 +1,6 @@
 ---
 id: FR-043
-status: planned
+status: done
 domain: tax
 title: Crypto PIT scale section and export
 phase: 5
@@ -16,14 +16,15 @@ Separate crypto scale helper/export — **not** merged into PIT-38 securities to
 
 | Kind | Location |
 |------|----------|
-| UI | Tax overview export |
-| API | `reportType=crypto_pit` |
+| UI | Tax overview crypto card |
+| API | `GET/POST /api/tax/:year/crypto-pit`, CSV |
 
 ## Acceptance
 
-- [ ] Export distinct from FR-022 CSV
-- [ ] Depends on crypto lot/trade model (not shipped)
+- [x] Export distinct from FR-022 CSV
+- [x] CRYPTO account FIFO trades (lean)
 
 ## Implementation notes
 
 - Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md)
+- FR-031 market EOD sync still planned

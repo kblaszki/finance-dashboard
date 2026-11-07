@@ -282,6 +282,9 @@ export async function buildPit38Report(input: {
       continue;
     }
 
+    // CRYPTO sells are reported under FR-043 crypto PIT, not PIT-38.
+    if (trade.account.accountType === "CRYPTO") continue;
+
     if (trade.account.accountType !== "BROKERAGE") {
       exclusions.push({
         tradeId: trade.id,

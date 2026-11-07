@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+  downloadCryptoPitCsv,
   downloadPitZgCsv,
   fetchTaxOverview,
+  freezeCryptoPit,
   freezePit38Report,
   freezePitZg,
 } from "../api/taxApi";
@@ -33,6 +35,7 @@ export function TaxOverviewPage() {
   const [freezeBusy, setFreezeBusy] = useState(false);
   const [freezeError, setFreezeError] = useState<string | null>(null);
   const [pitZgFreezeBusy, setPitZgFreezeBusy] = useState(false);
+  const [cryptoBusy, setCryptoBusy] = useState(false);
 
   const load = useCallback(
     () => fetchTaxOverview(year, mode),
@@ -84,13 +87,46 @@ export function TaxOverviewPage() {
     }
   }
 
+  async function onFreezeCrypto() {
+    setCryptoBusy(true);
+    setFreezeError(null);
+    try {
+      await freezeCryptoPit(year);
+      reload();
+    } catch (e: unknown) {
+      setFreezeError(
+        e instanceof Error ? e.message : "Crypto PIT freeze failed",
+      );
+    } finally {
+      setCryptoBusy(false);
+    }
+  }
+
+  async function onDownloadCryptoCsv() {
+    setCsvBusy(true);
+    setCsvError(null);
+    try {
+      const blob = await downloadCryptoPitCsv(year, mode);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `crypto-pit-${year}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e: unknown) {
+      setCsvError(e instanceof Error ? e.message : "CSV download failed");
+    } finally {
+      setCsvBusy(false);
+    }
+  }
+
   return (
     <div className="page-stack">
       <header className="page-header">
         <h1 className="page-title">Tax overview · {year}</h1>
         <p className="muted">
-          Year hub for PIT-38, Belka, and PIT/ZG foreign income. Crypto and
-          rental remain placeholders until those domains ship.
+          Year hub for PIT-38, Belka, PIT/ZG, and crypto scale. Rental remains a
+          placeholder until that domain ships.
         </p>
       </header>
 
@@ -279,6 +315,45 @@ export function TaxOverviewPage() {
             {csvError ? <p className="error-banner">{csvError}</p> : null}
             <p className="muted">
               Separate freeze from PIT-38/Belka. IKE/IKZE income is excluded.
+            </p>
+          </section>
+
+          <section className="card" aria-label="Crypto PIT scale">
+            <h2 className="section-title">Crypto (PIT scale)</h2>
+            <p>
+              Realized base{" "}
+              <strong>{formatMoney(data.cryptoPit.basePln, "PLN")}</strong>
+              {" · "}
+              Tax due estimate{" "}
+              <strong>{formatMoney(data.cryptoPit.taxDuePln, "PLN")}</strong>
+            </p>
+            <p className="muted">
+              {data.cryptoPit.sellCount} CRYPTO-account sell
+              {data.cryptoPit.sellCount === 1 ? "" : "s"} (not merged into
+              PIT-38). Record trades on a CRYPTO account.
+            </p>
+            {data.cryptoPit.stale ? (
+              <p className="error-banner" role="status">
+                Crypto PIT snapshot is stale. Re-freeze after review.
+              </p>
+            ) : null}
+            <p className="form-actions-row">
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={cryptoBusy}
+                onClick={() => void onFreezeCrypto()}
+              >
+                {cryptoBusy ? "Freezing…" : "Freeze crypto PIT"}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={csvBusy}
+                onClick={() => void onDownloadCryptoCsv()}
+              >
+                Download crypto CSV
+              </button>
             </p>
           </section>
 

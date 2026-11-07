@@ -3,7 +3,12 @@ import { badRequest } from "../lib/errors";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
-export const ASSET_TRADE_ACCOUNT_TYPES = ["BROKERAGE", "IKE", "IKZE"] as const;
+export const ASSET_TRADE_ACCOUNT_TYPES = [
+  "BROKERAGE",
+  "IKE",
+  "IKZE",
+  "CRYPTO",
+] as const;
 
 export type AssetTradeAccountType = (typeof ASSET_TRADE_ACCOUNT_TYPES)[number];
 

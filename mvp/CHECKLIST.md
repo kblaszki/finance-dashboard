@@ -82,7 +82,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-040 | Corporate actions and stock splits | done | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | BrokerageHoldingsPanel |
 | FR-041 | Position transfers between brokerages | done | [features/tax/position-transfers.md](features/tax/position-transfers.md) | BrokerageHoldingsPanel |
 | FR-042 | Tax loss carryforward register | done | [features/tax/loss-carryforward.md](features/tax/loss-carryforward.md) | /tax/:year + PIT-38 totals |
-| FR-043 | Crypto PIT scale section and export | planned | [features/tax/crypto-pit-export.md](features/tax/crypto-pit-export.md) | Tax overview + export |
+| FR-043 | Crypto PIT scale section and export | done | [features/tax/crypto-pit-export.md](features/tax/crypto-pit-export.md) | Tax overview + export |
 | FR-045 | Tax calendar and filing checklist | done | [features/tax/tax-calendar.md](features/tax/tax-calendar.md) | /tax/calendar |
 | FR-046 | Consolidated tax overview | done | [features/tax/tax-overview.md](features/tax/tax-overview.md) | /tax/:year/overview |
 | FR-048 | Tax snapshot correction warning | done | [features/tax/tax-snapshot-warning.md](features/tax/tax-snapshot-warning.md) | Tax calendar/overview |
@@ -192,7 +192,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **done** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)
 - **done** [FR-041 Position transfers between brokerages](features/tax/position-transfers.md)
 - **done** [FR-042 Tax loss carryforward register](features/tax/loss-carryforward.md)
-- **planned** [FR-043 Crypto PIT scale section and export](features/tax/crypto-pit-export.md)
+- **done** [FR-043 Crypto PIT scale section and export](features/tax/crypto-pit-export.md)
 - **done** [FR-045 Tax calendar and filing checklist](features/tax/tax-calendar.md)
 - **done** [FR-046 Consolidated tax overview](features/tax/tax-overview.md)
 - **done** [FR-048 Tax snapshot correction warning](features/tax/tax-snapshot-warning.md)

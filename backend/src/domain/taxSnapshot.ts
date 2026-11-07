@@ -7,6 +7,11 @@ import {
   type Pit38Report,
 } from "./pit38";
 import {
+  buildCryptoPitSection,
+  hashCryptoPitInputs,
+  type CryptoPitSection,
+} from "./cryptoPit";
+import {
   buildPitZgSection,
   hashPitZgInputs,
   type PitZgSection,
@@ -14,6 +19,7 @@ import {
 
 export const PIT38_REPORT_TYPE = "pit38";
 export const PIT_ZG_REPORT_TYPE = "pit_zg";
+export const CRYPTO_PIT_REPORT_TYPE = "crypto_pit";
 
 export async function loadPit38Snapshot(
   db: PrismaClient,
@@ -242,6 +248,124 @@ export async function resolvePitZgSection(input: {
 
   const stale = snapshot != null && snapshot.inputsHash !== liveHash;
   return buildPitZgSection({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
+    mode: "live",
+    stale,
+    frozenAt: snapshot?.frozenAt ?? null,
+  });
+}
+
+export async function loadCryptoPitSnapshot(
+  db: PrismaClient,
+  userId: number,
+  taxYear: number,
+): Promise<TaxYearSnapshot | null> {
+  return db.taxYearSnapshot.findUnique({
+    where: {
+      userId_taxYear_reportType: {
+        userId,
+        taxYear,
+        reportType: CRYPTO_PIT_REPORT_TYPE,
+      },
+    },
+  });
+}
+
+export async function freezeCryptoPitSnapshot(input: {
+  db: PrismaClient;
+  userId: number;
+  taxYear: number;
+  getMid: GetMidFn;
+}): Promise<{ snapshot: TaxYearSnapshot; section: CryptoPitSection }> {
+  const section = await buildCryptoPitSection({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
+    mode: "frozen",
+    stale: false,
+  });
+  const inputsHash = await hashCryptoPitInputs(
+    input.db,
+    input.userId,
+    input.taxYear,
+  );
+  const frozenAt = new Date();
+  const payload = JSON.stringify({
+    ...section,
+    frozenAt: frozenAt.toISOString(),
+  });
+  const snapshot = await input.db.taxYearSnapshot.upsert({
+    where: {
+      userId_taxYear_reportType: {
+        userId: input.userId,
+        taxYear: input.taxYear,
+        reportType: CRYPTO_PIT_REPORT_TYPE,
+      },
+    },
+    create: {
+      userId: input.userId,
+      taxYear: input.taxYear,
+      reportType: CRYPTO_PIT_REPORT_TYPE,
+      rulesetVersion: section.rulesetVersion,
+      inputsHash,
+      payload,
+      frozenAt,
+    },
+    update: {
+      rulesetVersion: section.rulesetVersion,
+      inputsHash,
+      payload,
+      frozenAt,
+    },
+  });
+  return {
+    snapshot,
+    section: {
+      ...section,
+      frozenAt: frozenAt.toISOString(),
+      mode: "frozen",
+      stale: false,
+    },
+  };
+}
+
+export async function resolveCryptoPitSection(input: {
+  db: PrismaClient;
+  userId: number;
+  taxYear: number;
+  getMid: GetMidFn;
+  mode: "live" | "frozen";
+}): Promise<CryptoPitSection> {
+  const snapshot = await loadCryptoPitSnapshot(
+    input.db,
+    input.userId,
+    input.taxYear,
+  );
+  const liveHash = await hashCryptoPitInputs(
+    input.db,
+    input.userId,
+    input.taxYear,
+  );
+
+  if (input.mode === "frozen") {
+    if (!snapshot) {
+      throw notFound("No frozen crypto PIT snapshot for this year");
+    }
+    const parsed = JSON.parse(snapshot.payload) as CryptoPitSection;
+    return {
+      ...parsed,
+      mode: "frozen",
+      stale: snapshot.inputsHash !== liveHash,
+      frozenAt: snapshot.frozenAt.toISOString(),
+    };
+  }
+
+  const stale = snapshot != null && snapshot.inputsHash !== liveHash;
+  return buildCryptoPitSection({
     db: input.db,
     userId: input.userId,
     taxYear: input.taxYear,

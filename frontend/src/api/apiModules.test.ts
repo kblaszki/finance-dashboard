@@ -63,6 +63,9 @@ import {
   fetchPitZg,
   freezePitZg,
   downloadPitZgCsv,
+  fetchCryptoPit,
+  freezeCryptoPit,
+  downloadCryptoPitCsv,
   fetchLossCarryforwards,
   createLossCarryforward,
   updateLossCarryforward,
@@ -759,6 +762,22 @@ describe('API modules', () => {
     await downloadPitZgCsv(2025, 'frozen')
     expect(apiClient.getBlob).toHaveBeenCalledWith(
       '/api/tax/2025/pit-zg.csv?mode=frozen',
+    )
+
+    await fetchCryptoPit(2025, 'live')
+    expect(apiClient.get).toHaveBeenCalledWith(
+      '/api/tax/2025/crypto-pit?mode=live',
+    )
+
+    await freezeCryptoPit(2025)
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/tax/2025/crypto-pit/freeze',
+      {},
+    )
+
+    await downloadCryptoPitCsv(2025, 'live')
+    expect(apiClient.getBlob).toHaveBeenCalledWith(
+      '/api/tax/2025/crypto-pit.csv?mode=live',
     )
   })
 })

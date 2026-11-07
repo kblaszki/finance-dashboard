@@ -93,8 +93,8 @@ Frozen filing-grade tax report for one user/year/report type.
 | id | Int | PK |
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
-| reportType | String | `pit38` \| `pit_zg` (later `crypto_pit`) |
-| rulesetVersion | String | e.g. `pl-tax-2025.8` |
+| reportType | String | `pit38` | `pit_zg` | `crypto_pit` |
+| rulesetVersion | String | e.g. `pl-tax-2025.9` |
 | inputsHash | String | SHA-256 of in-scope inputs for that report type |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |

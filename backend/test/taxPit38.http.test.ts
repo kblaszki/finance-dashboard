@@ -114,7 +114,7 @@ test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
     .get("/api/tax/2025/pit38?mode=live")
     .set("Authorization", `Bearer ${token}`);
   assert.equal(res.status, 200);
-  assert.equal(res.body.rulesetVersion, "pl-tax-2025.8");
+  assert.equal(res.body.rulesetVersion, "pl-tax-2025.9");
   assert.equal(res.body.sells.length, 1);
   assert.ok(res.body.belka);
   assert.equal(res.body.belka.basePln, 0);
@@ -360,11 +360,10 @@ test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () 
   assert.ok(res.body.pitZg);
   assert.equal(res.body.pitZg.basePln, 0);
   assert.ok(Array.isArray(res.body.placeholders));
-  assert.equal(res.body.placeholders.length, 2);
-  assert.deepEqual(
-    res.body.placeholders.map((p: { key: string }) => p.key).sort(),
-    ["crypto", "rental"],
-  );
+  assert.ok(res.body.cryptoPit);
+  assert.equal(res.body.cryptoPit.sellCount, 0);
+  assert.equal(res.body.placeholders.length, 1);
+  assert.equal(res.body.placeholders[0].key, "rental");
 });
 
 test("PIT/ZG groups foreign INCOME by country and excludes IKE", async () => {
@@ -501,6 +500,102 @@ test("PIT/ZG groups foreign INCOME by country and excludes IKE", async () => {
   assert.equal(frozen.status, 200);
   assert.equal(frozen.body.basePln, 150);
   assert.equal(frozen.body.stale, true);
+});
+
+test("crypto PIT aggregates CRYPTO account sells separately from PIT-38", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const instrument = await prisma.instrument.create({
+    data: {
+      symbol: "BTC",
+      name: "Bitcoin",
+      currency: "PLN",
+      assetClass: "STOCK",
+      provider: "manual",
+      providerSymbol: "BTC-PLN",
+      allowlisted: true,
+    },
+  });
+  const account = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "CRYPTO",
+      name: "Crypto wallet",
+      currency: "PLN",
+      cashBalance: 1_000_000,
+      openingBalance: 1_000_000,
+    },
+  });
+  const buy = await prisma.assetTrade.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      side: "BUY",
+      quantity: 1,
+      unitPrice: 100,
+      commission: 0,
+      currency: "PLN",
+      occurredAt: utcDateFromYmd("2025-01-10"),
+    },
+  });
+  const holding = await prisma.holding.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      quantity: 0,
+    },
+  });
+  const lot = await prisma.lot.create({
+    data: {
+      holdingId: holding.id,
+      openTradeId: buy.id,
+      openedAt: buy.occurredAt,
+      quantityOpen: 0,
+      quantityClosed: 1,
+      unitCost: 100,
+      commissionOpen: 0,
+    },
+  });
+  const sell = await prisma.assetTrade.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      side: "SELL",
+      quantity: 1,
+      unitPrice: 150,
+      commission: 0,
+      currency: "PLN",
+      occurredAt: utcDateFromYmd("2025-06-15"),
+    },
+  });
+  await prisma.lotClose.create({
+    data: {
+      lotId: lot.id,
+      tradeId: sell.id,
+      quantity: 1,
+      commissionAllocated: 0,
+    },
+  });
+
+  const pit38 = await request(app)
+    .get("/api/tax/2025/pit38?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(pit38.status, 200);
+  assert.equal(pit38.body.sells.length, 0);
+
+  const crypto = await request(app)
+    .get("/api/tax/2025/crypto-pit?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(crypto.status, 200, crypto.text);
+  assert.equal(crypto.body.sells.length, 1);
+  assert.equal(crypto.body.basePln, 50);
+  assert.equal(crypto.body.taxDuePln, 9.5);
+
+  const overview = await request(app)
+    .get("/api/tax/2025/overview?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(overview.status, 200);
+  assert.equal(overview.body.cryptoPit.sellCount, 1);
+  assert.equal(overview.body.cryptoPit.basePln, 50);
 });
 
 test("PIT-38 derivatives notice flags non-equity assetClass", async () => {

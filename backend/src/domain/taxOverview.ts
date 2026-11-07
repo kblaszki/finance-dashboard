@@ -1,12 +1,16 @@
 import type { PrismaClient } from "@prisma/client";
 import type { DerivativesNotice } from "./derivativesNotice";
 import type { GetMidFn } from "./fx";
-import { resolvePit38Report, resolvePitZgSection } from "./taxSnapshot";
+import {
+  resolveCryptoPitSection,
+  resolvePit38Report,
+  resolvePitZgSection,
+} from "./taxSnapshot";
 
 type Db = PrismaClient;
 
 export type TaxOverviewPlaceholder = {
-  key: "crypto" | "rental";
+  key: "rental";
   title: string;
   status: "coming_soon";
   note: string;
@@ -17,6 +21,14 @@ export type TaxOverviewPitZg = {
   byCountry: { country: string; amountPln: number; count: number }[];
   unassignedIncomeCount: number;
   rowCount: number;
+  stale: boolean;
+  frozenAt: string | null;
+};
+
+export type TaxOverviewCrypto = {
+  basePln: number;
+  taxDuePln: number;
+  sellCount: number;
   stale: boolean;
   frozenAt: string | null;
 };
@@ -41,17 +53,12 @@ export type TaxOverview = {
     rowCount: number;
   };
   pitZg: TaxOverviewPitZg;
+  cryptoPit: TaxOverviewCrypto;
   placeholders: TaxOverviewPlaceholder[];
   derivativesNotice: DerivativesNotice;
 };
 
 const PLACEHOLDERS: TaxOverviewPlaceholder[] = [
-  {
-    key: "crypto",
-    title: "Crypto (PIT scale)",
-    status: "coming_soon",
-    note: "Coming when crypto lots domain ships (FR-043).",
-  },
   {
     key: "rental",
     title: "Rental (PIT-36 / ryczałt)",
@@ -60,7 +67,7 @@ const PLACEHOLDERS: TaxOverviewPlaceholder[] = [
   },
 ];
 
-/** Thin aggregator over PIT-38/Belka/PIT-ZG for the tax-year hub (FR-046). */
+/** Thin aggregator over PIT-38/Belka/PIT-ZG/crypto for the tax-year hub. */
 export async function buildTaxOverview(input: {
   db: Db;
   userId: number;
@@ -75,8 +82,7 @@ export async function buildTaxOverview(input: {
     getMid: input.getMid,
     mode: input.mode,
   });
-  // PIT/ZG frozen mode fails closed if no snapshot — overview keeps live pitZg
-  // summary when frozen pit-zg is missing so the hub still loads.
+
   let pitZg;
   try {
     pitZg = await resolvePitZgSection({
@@ -95,6 +101,26 @@ export async function buildTaxOverview(input: {
       mode: "live",
     });
   }
+
+  let cryptoPit;
+  try {
+    cryptoPit = await resolveCryptoPitSection({
+      db: input.db,
+      userId: input.userId,
+      taxYear: input.taxYear,
+      getMid: input.getMid,
+      mode: input.mode,
+    });
+  } catch {
+    cryptoPit = await resolveCryptoPitSection({
+      db: input.db,
+      userId: input.userId,
+      taxYear: input.taxYear,
+      getMid: input.getMid,
+      mode: "live",
+    });
+  }
+
   return {
     taxYear: report.taxYear,
     rulesetVersion: report.rulesetVersion,
@@ -121,6 +147,13 @@ export async function buildTaxOverview(input: {
       rowCount: pitZg.rows.length,
       stale: pitZg.stale,
       frozenAt: pitZg.frozenAt,
+    },
+    cryptoPit: {
+      basePln: cryptoPit.basePln,
+      taxDuePln: cryptoPit.taxDuePln,
+      sellCount: cryptoPit.sells.length,
+      stale: cryptoPit.stale,
+      frozenAt: cryptoPit.frozenAt,
     },
     placeholders: PLACEHOLDERS,
     derivativesNotice: report.derivativesNotice,

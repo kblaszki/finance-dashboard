@@ -171,10 +171,26 @@ export type PreSellSimulatorResult = {
 };
 
 export type TaxOverviewPlaceholder = {
-  key: "crypto" | "rental" | string;
+  key: "rental" | string;
   title: string;
   status: "coming_soon" | string;
   note: string;
+};
+
+export type CryptoPitSection = {
+  taxYear: number;
+  rulesetVersion: string;
+  disclaimer: string;
+  basePln: number;
+  taxDuePln: number;
+  sells: Array<{
+    tradeId: number;
+    symbol: string;
+    realizedPnlPln: number;
+  }>;
+  mode: "live" | "frozen";
+  stale: boolean;
+  frozenAt: string | null;
 };
 
 export type PitZgByCountry = {
@@ -233,6 +249,13 @@ export type TaxOverview = {
     byCountry: PitZgByCountry[];
     unassignedIncomeCount: number;
     rowCount: number;
+    stale: boolean;
+    frozenAt: string | null;
+  };
+  cryptoPit: {
+    basePln: number;
+    taxDuePln: number;
+    sellCount: number;
     stale: boolean;
     frozenAt: string | null;
   };
@@ -371,4 +394,29 @@ export async function downloadPitZgCsv(
   mode: "live" | "frozen" = "live",
 ): Promise<Blob> {
   return apiClient.getBlob(`/api/tax/${year}/pit-zg.csv?mode=${mode}`);
+}
+
+export async function fetchCryptoPit(
+  year: number,
+  mode: "live" | "frozen" = "live",
+): Promise<CryptoPitSection> {
+  return apiClient.get<CryptoPitSection>(
+    `/api/tax/${year}/crypto-pit?mode=${mode}`,
+  );
+}
+
+export async function freezeCryptoPit(
+  year: number,
+): Promise<CryptoPitSection> {
+  return apiClient.post<CryptoPitSection>(
+    `/api/tax/${year}/crypto-pit/freeze`,
+    {},
+  );
+}
+
+export async function downloadCryptoPitCsv(
+  year: number,
+  mode: "live" | "frozen" = "live",
+): Promise<Blob> {
+  return apiClient.getBlob(`/api/tax/${year}/crypto-pit.csv?mode=${mode}`);
 }
