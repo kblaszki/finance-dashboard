@@ -23,6 +23,7 @@ import {
   setTaxChecklistItem,
 } from "../domain/taxChecklist";
 import { cryptoPitCsv } from "../domain/cryptoPit";
+import { buildRentalSection, rentalCsv } from "../domain/rental";
 import { pitZgCsv } from "../domain/pitZg";
 import { buildTaxOverview } from "../domain/taxOverview";
 import {
@@ -462,6 +463,50 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.send(csv);
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to export PIT/ZG CSV");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/rental",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const section = await buildRentalSection({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+        });
+        res.json(section);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to load rental helper");
+      }
+    },
+  );
+
+  router.get(
+    "/api/tax/:year/rental.csv",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const taxYear = parseTaxYear(String(req.params.year));
+        const section = await buildRentalSection({
+          db: prisma,
+          userId: uid(req),
+          taxYear,
+          getMid,
+        });
+        const csv = rentalCsv(section);
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="rental-${taxYear}.csv"`,
+        );
+        res.send(csv);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to export rental CSV");
       }
     },
   );

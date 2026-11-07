@@ -166,7 +166,7 @@ Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calend
 |--------|------|------|-------|
 | GET | `/api/tax/:year/checklist` | Bearer | Default filing checklist merged with user toggles: `{ taxYear, items: [{ itemKey, label, done, updatedAt }] }`. |
 | PATCH | `/api/tax/:year/checklist/:itemKey` | Bearer | Body `{ done: boolean }`. Keys: `gather_pit8c`\|`review_pit38`\|`review_belka`\|`file_return`. Upserts `TaxChecklistItem`. 200 |
-| GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub: `pit38` totals, `belka` summary, live `pitZg` (`basePln`, `byCountry[]`, `unassignedIncomeCount`, `rowCount`), `cryptoPit` summary, `placeholders[]` for rental (`coming_soon`). Same freeze/stale fields as PIT-38 (freeze remains PIT-38/Belka-only). |
+| GET | `/api/tax/:year/overview` | Bearer | Query `mode=live\|frozen` (default live). Thin hub: `pit38` totals, `belka` summary, live `pitZg` (`basePln`, `byCountry[]`, `unassignedIncomeCount`, `rowCount`), `cryptoPit` + `rental` summaries. Same freeze/stale fields as PIT-38 (freeze remains PIT-38/Belka-only). |
 | GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `carryforwardApplications[]`, `belka` (base/taxDue/rows/exclusions/categoryIds), `derivativesNotice` (`show`, `instruments[]` — informational FR-025), `stale`, `frozenAt`. Frozen without snapshot → `404`. |
 | POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report (includes Belka) |
 | GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |
@@ -177,6 +177,8 @@ Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calend
 | GET | `/api/tax/:year/crypto-pit` | Bearer | Query `mode`. CRYPTO-account FIFO sells; separate from PIT-38. |
 | POST | `/api/tax/:year/crypto-pit/freeze` | Bearer | Upsert `reportType=crypto_pit`; 201 |
 | GET | `/api/tax/:year/crypto-pit.csv` | Bearer | CSV; query `mode` |
+| GET | `/api/tax/:year/rental` | Bearer | REAL_ESTATE cash income/expense helper |
+| GET | `/api/tax/:year/rental.csv` | Bearer | CSV by account |
 | GET | `/api/tax/belka-categories` | Bearer | Mapped INCOME categories `{ categoryId, name, ledgerType }[]` |
 | PUT | `/api/tax/belka-categories` | Bearer | Body `{ categoryIds: number[] }` replace-all; owned INCOME only. 200 |
 | GET | `/api/tax/loss-carryforwards` | Bearer | List own `TaxLossCarryforward` rows |

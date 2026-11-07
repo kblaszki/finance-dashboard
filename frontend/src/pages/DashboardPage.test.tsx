@@ -42,6 +42,7 @@ const account = {
   openingBalance: 500, // differs from cashBalance so setup checklist completes
   openingCashAsOf: null,
   description: null,
+  rentalTaxMethod: null,
   totalBalance: 1000,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",

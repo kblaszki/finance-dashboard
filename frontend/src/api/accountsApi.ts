@@ -51,12 +51,18 @@ export type Account = {
   openingBalance: number;
   openingCashAsOf: string | null;
   description: string | null;
+  rentalTaxMethod: "RYCZALT" | "SKALA" | null;
   totalBalance: number;
   createdAt: string;
   updatedAt: string;
 };
 
-export const ASSET_TRADE_ACCOUNT_TYPES = ["BROKERAGE", "IKE", "IKZE"] as const;
+export const ASSET_TRADE_ACCOUNT_TYPES = [
+  "BROKERAGE",
+  "IKE",
+  "IKZE",
+  "CRYPTO",
+] as const;
 
 export function supportsAssetTrades(accountType: string): boolean {
   return (ASSET_TRADE_ACCOUNT_TYPES as readonly string[]).includes(
@@ -81,6 +87,7 @@ export type UpdateAccountInput = {
   name?: string;
   currency?: string;
   description?: string | null;
+  rentalTaxMethod?: "RYCZALT" | "SKALA" | null;
 };
 
 export async function fetchAccounts(): Promise<Account[]> {

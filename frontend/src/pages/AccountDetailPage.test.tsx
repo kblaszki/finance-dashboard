@@ -96,6 +96,7 @@ const account = {
   openingBalance: 0,
   openingCashAsOf: null,
   description: null,
+  rentalTaxMethod: null,
   totalBalance: 10,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",

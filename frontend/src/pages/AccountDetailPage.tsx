@@ -5,6 +5,7 @@ import {
   fetchAccountBalanceHistory,
   supportsAssetTrades,
   supportsTreasuryBonds,
+  updateAccount,
 } from "../api/accountsApi";
 import { BrokerageHoldingsPanel } from "../components/account/BrokerageHoldingsPanel";
 import { TreasuryBondsPanel } from "../components/account/TreasuryBondsPanel";
@@ -296,6 +297,30 @@ export function AccountDetailPage() {
           />
         </div>
       )}
+
+      {account && account.accountType === "REAL_ESTATE" ? (
+        <div className="form-section-gap card">
+          <label>
+            Rental tax method
+            <select
+              className="field-control"
+              value={account.rentalTaxMethod ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                const rentalTaxMethod =
+                  raw === "RYCZALT" || raw === "SKALA" ? raw : null;
+                void updateAccount(accountId, { rentalTaxMethod }).then(() =>
+                  reloadAccount(),
+                );
+              }}
+            >
+              <option value="">Not set</option>
+              <option value="RYCZALT">Ryczałt</option>
+              <option value="SKALA">Skala (PIT-36)</option>
+            </select>
+          </label>
+        </div>
+      ) : null}
 
       {account && supportsAssetTrades(account.accountType) && (
         <div className="form-section-gap">

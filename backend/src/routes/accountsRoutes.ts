@@ -9,6 +9,7 @@ import {
   resolveBalanceHistoryMonth,
 } from "../domain/accountBalanceHistory";
 import { parseAccountType } from "../domain/accountTypes";
+import { parseRentalTaxMethod } from "../domain/rental";
 import { assertFxCurrency } from "../domain/fx";
 import { decimalToMinor, minorToMajor, parseOpeningBalance } from "../domain/money";
 import { findOwnedAccount } from "../domain/ownedAccount";
@@ -96,6 +97,7 @@ export function accountPayload(
       ? account.openingCashAsOf.toISOString()
       : null,
     description: account.description,
+    rentalTaxMethod: account.rentalTaxMethod ?? null,
     totalBalance: cashBalance,
     createdAt: account.createdAt.toISOString(),
     updatedAt: account.updatedAt.toISOString(),
@@ -280,6 +282,12 @@ export function createAccountsRouter(deps: AccountsDeps): Router {
       }
       if (body.description !== undefined) {
         data.description = parseOptionalDescription(body.description) ?? null;
+      }
+      if (body.rentalTaxMethod !== undefined) {
+        if (account.accountType !== "REAL_ESTATE") {
+          throw badRequest("rentalTaxMethod is only valid for REAL_ESTATE accounts");
+        }
+        data.rentalTaxMethod = parseRentalTaxMethod(body.rentalTaxMethod);
       }
 
       if (Object.keys(data).length === 0) {

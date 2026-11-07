@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import type { DerivativesNotice } from "./derivativesNotice";
 import type { GetMidFn } from "./fx";
+import { buildRentalSection } from "./rental";
 import {
   resolveCryptoPitSection,
   resolvePit38Report,
@@ -8,13 +9,6 @@ import {
 } from "./taxSnapshot";
 
 type Db = PrismaClient;
-
-export type TaxOverviewPlaceholder = {
-  key: "rental";
-  title: string;
-  status: "coming_soon";
-  note: string;
-};
 
 export type TaxOverviewPitZg = {
   basePln: number;
@@ -31,6 +25,14 @@ export type TaxOverviewCrypto = {
   sellCount: number;
   stale: boolean;
   frozenAt: string | null;
+};
+
+export type TaxOverviewRental = {
+  incomePln: number;
+  expensePln: number;
+  netPln: number;
+  accountCount: number;
+  note: string;
 };
 
 export type TaxOverview = {
@@ -54,20 +56,12 @@ export type TaxOverview = {
   };
   pitZg: TaxOverviewPitZg;
   cryptoPit: TaxOverviewCrypto;
-  placeholders: TaxOverviewPlaceholder[];
+  rental: TaxOverviewRental;
+  placeholders: never[];
   derivativesNotice: DerivativesNotice;
 };
 
-const PLACEHOLDERS: TaxOverviewPlaceholder[] = [
-  {
-    key: "rental",
-    title: "Rental (PIT-36 / ryczałt)",
-    status: "coming_soon",
-    note: "Coming when property cash-flow domain ships (FR-026).",
-  },
-];
-
-/** Thin aggregator over PIT-38/Belka/PIT-ZG/crypto for the tax-year hub. */
+/** Thin aggregator for the tax-year hub. */
 export async function buildTaxOverview(input: {
   db: Db;
   userId: number;
@@ -121,6 +115,13 @@ export async function buildTaxOverview(input: {
     });
   }
 
+  const rental = await buildRentalSection({
+    db: input.db,
+    userId: input.userId,
+    taxYear: input.taxYear,
+    getMid: input.getMid,
+  });
+
   return {
     taxYear: report.taxYear,
     rulesetVersion: report.rulesetVersion,
@@ -155,7 +156,14 @@ export async function buildTaxOverview(input: {
       stale: cryptoPit.stale,
       frozenAt: cryptoPit.frozenAt,
     },
-    placeholders: PLACEHOLDERS,
+    rental: {
+      incomePln: rental.incomePln,
+      expensePln: rental.expensePln,
+      netPln: rental.netPln,
+      accountCount: rental.byAccount.length,
+      note: rental.note,
+    },
+    placeholders: [],
     derivativesNotice: report.derivativesNotice,
   };
 }

@@ -78,6 +78,7 @@ User-scoped financial account. Create accepts allow-listed types; `accountType` 
 | cashBalance | Int | Working cash in minor units (cents). API JSON uses major units |
 | openingBalance | Int | Opening cash seed in minor units (default 0) |
 | openingCashAsOf | DateTime? | Optional opening date. Effective opening for balance / net-worth history: `openingCashAsOf ?? oldest ledger occurredAt ?? createdAt` (balance is 0 before that instant) |
+| rentalTaxMethod | String? | REAL_ESTATE only: `RYCZALT` \| `SKALA` |
 | description | String? | Optional note |
 | createdAt | DateTime | Default now |
 | updatedAt | DateTime | `@updatedAt` |
@@ -94,7 +95,7 @@ Frozen filing-grade tax report for one user/year/report type.
 | userId | Int | FK → User (`onDelete: Cascade`) |
 | taxYear | Int | Calendar year |
 | reportType | String | `pit38` | `pit_zg` | `crypto_pit` |
-| rulesetVersion | String | e.g. `pl-tax-2025.9` |
+| rulesetVersion | String | e.g. `pl-tax-2025.10` |
 | inputsHash | String | SHA-256 of in-scope inputs for that report type |
 | payload | String | JSON report body |
 | frozenAt | DateTime | Freeze instant |

@@ -1,6 +1,6 @@
 ---
 id: FR-026
-status: planned
+status: done
 domain: tax
 title: Rental PIT-36 helper section
 phase: 5
@@ -10,19 +10,20 @@ phase: 5
 
 ## Summary
 
-Rental income/expense helper on tax overview from property cash flows (FR-030/FR-044).
+Rental income/expense helper on tax overview from REAL_ESTATE cash (lean).
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| UI | Tax report / overview section |
+| UI | Tax overview rental card; REAL_ESTATE account method select |
+| API | `GET /api/tax/:year/rental`, CSV |
 
 ## Acceptance
 
-- [ ] Section appears when rental cash flows exist
-- [ ] Method note (ryczałt vs skala) from account/settings
+- [x] Section appears when rental cash flows exist
+- [x] Method note (ryczałt vs skala) from account
 
 ## Implementation notes
 
-- Depends on property domain; fail-soft if absent
+- FR-030/044 richer property domain still planned

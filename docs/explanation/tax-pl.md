@@ -36,12 +36,12 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 | Interest / coupons (Belka) | 19% zryczałtowany | Mapped INCOME cash ledger categories (not bond liquidation estimate) | 3 |
 | IKE / IKZE / PPK wrappers | Generally outside PIT-38 until withdrawal | Account type + later withdrawal events | 1 lite / 6 full (`MVP-060`) |
 | Crypto | Separate scale / report | CRYPTO account FIFO sells + overview/CSV | 5 lean (`FR-043`) |
-| Rental | PIT-36 / ryczałt helpers | Placeholder on overview until property domain | 5 full (`FR-026`) |
+| Rental | PIT-36 / ryczałt helpers | REAL_ESTATE cash + rentalTaxMethod | 5 lean (`FR-026`) |
 | Foreign-source aggregates | PIT/ZG helper | `CashTransaction.sourceCountry` INCOME lean + overview/CSV | 5 lean (`FR-028`) |
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.9`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. crypto PIT lean ships as `.9`.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.10`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. rental helper lean ships as `.10`.
 
 ## Filing-grade rule matrix (Phase 1–5 lean implemented)
 
@@ -75,6 +75,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `DERIV-NOTICE` | Informational banner when holdings/sells look derivative-like; no pricing; no PIT-38 inclusion change | Product boundary vs unsupported instruments | `derivativesNotice.ts`, `pit38.ts` | Phase 5+ |
 | `PITZG-BY-COUNTRY` | Foreign INCOME with `sourceCountry` set and ≠ `PL`, grouped by country in PLN (NBP D-1); missing country fail-soft via `unassignedIncomeCount`; IKE/IKZE excluded; freeze via `reportType=pit_zg` | PIT/ZG annex practice (country of source) | `pitZg.ts`, `taxSnapshot.ts`, `taxOverview.ts` | Phase 5 lean+ |
 | `CRYPTO-PIT-FIFO` | CRYPTO-account SELL FIFO → separate crypto PIT section (19% estimate); not merged into PIT-38 | Product boundary vs securities | `cryptoPit.ts` | Phase 5 lean+ |
+| `RENTAL-CASH-LEAN` | REAL_ESTATE INCOME/EXPENSE cash → year helper; optional RYCZALT/SKALA note | Product lean vs FR-030/044 | `rental.ts` | Phase 5 lean+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
 **Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze).
@@ -94,7 +95,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | 4 | *(shipped lean)* Stock splits + merger/spinoff audit | FR-040 |
 | 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
 | 5 lean | *(shipped)* Overview + checklist + derivatives notice + PIT/ZG lean (`sourceCountry`); crypto/rental placeholders | FR-046, FR-045, FR-025, FR-028 |
-| 5 full | Rental helper (still planned); crypto lean shipped | FR-026 |
+| 5 full | Property sales / richer rental still planned | FR-030, FR-044 |
 | 6 | Wrapper withdrawals/contributions; FR-048 overview/calendar UX *(shipped lite)* | MVP-060, FR-048 |
 
 ## Related

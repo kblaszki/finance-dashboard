@@ -64,6 +64,7 @@ Hub: [docs/README.md](../README.md).
 | FR-028 | PIT/ZG lean | `CashTransaction.sourceCountry`; `GET …/pit-zg` + CSV; `pitZg` on overview |
 | FR-048 | Snapshot correction UX | `stale` banners on overview/calendar + freeze CTA (Phase 6 lite) |
 | FR-043 | Crypto PIT lean | CRYPTO asset trades; `GET …/crypto-pit` + CSV/freeze; overview card |
+| FR-026 | Rental helper lean | REAL_ESTATE cash + `rentalTaxMethod`; `GET …/rental` |
 
 ## Planned / not in this codebase
 

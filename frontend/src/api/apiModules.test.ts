@@ -66,6 +66,8 @@ import {
   fetchCryptoPit,
   freezeCryptoPit,
   downloadCryptoPitCsv,
+  fetchRental,
+  downloadRentalCsv,
   fetchLossCarryforwards,
   createLossCarryforward,
   updateLossCarryforward,
@@ -779,5 +781,11 @@ describe('API modules', () => {
     expect(apiClient.getBlob).toHaveBeenCalledWith(
       '/api/tax/2025/crypto-pit.csv?mode=live',
     )
+
+    await fetchRental(2025)
+    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/2025/rental')
+
+    await downloadRentalCsv(2025)
+    expect(apiClient.getBlob).toHaveBeenCalledWith('/api/tax/2025/rental.csv')
   })
 })

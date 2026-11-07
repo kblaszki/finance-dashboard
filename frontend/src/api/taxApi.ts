@@ -259,6 +259,13 @@ export type TaxOverview = {
     stale: boolean;
     frozenAt: string | null;
   };
+  rental: {
+    incomePln: number;
+    expensePln: number;
+    netPln: number;
+    accountCount: number;
+    note: string;
+  };
   placeholders: TaxOverviewPlaceholder[];
   derivativesNotice?: DerivativesNotice;
 };
@@ -419,4 +426,28 @@ export async function downloadCryptoPitCsv(
   mode: "live" | "frozen" = "live",
 ): Promise<Blob> {
   return apiClient.getBlob(`/api/tax/${year}/crypto-pit.csv?mode=${mode}`);
+}
+
+export type RentalSection = {
+  taxYear: number;
+  incomePln: number;
+  expensePln: number;
+  netPln: number;
+  byAccount: Array<{
+    accountId: number;
+    accountName: string;
+    method: "RYCZALT" | "SKALA" | null;
+    incomePln: number;
+    expensePln: number;
+    netPln: number;
+  }>;
+  note: string;
+};
+
+export async function fetchRental(year: number): Promise<RentalSection> {
+  return apiClient.get<RentalSection>(`/api/tax/${year}/rental`);
+}
+
+export async function downloadRentalCsv(year: number): Promise<Blob> {
+  return apiClient.getBlob(`/api/tax/${year}/rental.csv`);
 }

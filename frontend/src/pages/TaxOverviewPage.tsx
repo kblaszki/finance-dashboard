@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   downloadCryptoPitCsv,
   downloadPitZgCsv,
+  downloadRentalCsv,
   fetchTaxOverview,
   freezeCryptoPit,
   freezePit38Report,
@@ -125,8 +126,8 @@ export function TaxOverviewPage() {
       <header className="page-header">
         <h1 className="page-title">Tax overview · {year}</h1>
         <p className="muted">
-          Year hub for PIT-38, Belka, PIT/ZG, and crypto scale. Rental remains a
-          placeholder until that domain ships.
+          Year hub for PIT-38, Belka, PIT/ZG, crypto scale, and rental cash
+          helper.
         </p>
       </header>
 
@@ -353,6 +354,53 @@ export function TaxOverviewPage() {
                 onClick={() => void onDownloadCryptoCsv()}
               >
                 Download crypto CSV
+              </button>
+            </p>
+          </section>
+
+          <section className="card" aria-label="Rental helper">
+            <h2 className="section-title">Rental (PIT-36 / ryczałt)</h2>
+            <p>
+              Income{" "}
+              <strong>{formatMoney(data.rental.incomePln, "PLN")}</strong>
+              {" · "}
+              Expense{" "}
+              <strong>{formatMoney(data.rental.expensePln, "PLN")}</strong>
+              {" · "}
+              Net <strong>{formatMoney(data.rental.netPln, "PLN")}</strong>
+            </p>
+            <p className="muted">
+              {data.rental.accountCount} REAL_ESTATE account
+              {data.rental.accountCount === 1 ? "" : "s"}. {data.rental.note}
+            </p>
+            <p>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={csvBusy}
+                onClick={() => {
+                  void (async () => {
+                    setCsvBusy(true);
+                    setCsvError(null);
+                    try {
+                      const blob = await downloadRentalCsv(year);
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = `rental-${year}.csv`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    } catch (e: unknown) {
+                      setCsvError(
+                        e instanceof Error ? e.message : "CSV download failed",
+                      );
+                    } finally {
+                      setCsvBusy(false);
+                    }
+                  })();
+                }}
+              >
+                Download rental CSV
               </button>
             </p>
           </section>

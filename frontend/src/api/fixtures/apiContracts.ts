@@ -173,6 +173,7 @@ export const accountEquityFixture: Account = {
   openingBalance: 15_000,
   openingCashAsOf: null,
   description: null,
+  rentalTaxMethod: null,
   totalBalance: 10_000,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",

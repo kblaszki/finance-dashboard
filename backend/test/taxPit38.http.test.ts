@@ -114,7 +114,7 @@ test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
     .get("/api/tax/2025/pit38?mode=live")
     .set("Authorization", `Bearer ${token}`);
   assert.equal(res.status, 200);
-  assert.equal(res.body.rulesetVersion, "pl-tax-2025.9");
+  assert.equal(res.body.rulesetVersion, "pl-tax-2025.10");
   assert.equal(res.body.sells.length, 1);
   assert.ok(res.body.belka);
   assert.equal(res.body.belka.basePln, 0);
@@ -362,8 +362,10 @@ test("GET tax overview aggregates PIT-38 and Belka with placeholders", async () 
   assert.ok(Array.isArray(res.body.placeholders));
   assert.ok(res.body.cryptoPit);
   assert.equal(res.body.cryptoPit.sellCount, 0);
-  assert.equal(res.body.placeholders.length, 1);
-  assert.equal(res.body.placeholders[0].key, "rental");
+  assert.ok(res.body.rental);
+  assert.equal(res.body.rental.accountCount, 0);
+  assert.ok(Array.isArray(res.body.placeholders));
+  assert.equal(res.body.placeholders.length, 0);
 });
 
 test("PIT/ZG groups foreign INCOME by country and excludes IKE", async () => {
@@ -500,6 +502,53 @@ test("PIT/ZG groups foreign INCOME by country and excludes IKE", async () => {
   assert.equal(frozen.status, 200);
   assert.equal(frozen.body.basePln, 150);
   assert.equal(frozen.body.stale, true);
+});
+
+test("rental helper aggregates REAL_ESTATE cash by year", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const acct = await prisma.account.create({
+    data: {
+      userId,
+      accountType: "REAL_ESTATE",
+      name: "Flat",
+      currency: "PLN",
+      cashBalance: 0,
+      openingBalance: 0,
+      rentalTaxMethod: "RYCZALT",
+    },
+  });
+  await prisma.cashTransaction.createMany({
+    data: [
+      {
+        accountId: acct.id,
+        type: "INCOME",
+        amount: 20_000,
+        occurredAt: utcDateFromYmd("2025-02-01"),
+        description: "rent",
+      },
+      {
+        accountId: acct.id,
+        type: "EXPENSE",
+        amount: 5_000,
+        occurredAt: utcDateFromYmd("2025-03-01"),
+        description: "repair",
+      },
+    ],
+  });
+
+  const res = await request(app)
+    .get("/api/tax/2025/rental")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(res.status, 200, res.text);
+  assert.equal(res.body.incomePln, 200);
+  assert.equal(res.body.expensePln, 50);
+  assert.equal(res.body.netPln, 150);
+  assert.equal(res.body.byAccount[0].method, "RYCZALT");
+
+  const overview = await request(app)
+    .get("/api/tax/2025/overview?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(overview.body.rental.netPln, 150);
 });
 
 test("crypto PIT aggregates CRYPTO account sells separately from PIT-38", async () => {
