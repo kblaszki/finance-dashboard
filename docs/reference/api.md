@@ -154,6 +154,16 @@ Nested under an owned account. Cross-user or unknown account → `404`. `amount`
 | PATCH | `/api/accounts/:accountId/bond-positions/:id` | Bearer | Update rate/qty/dates/fee/notes/series fields. 404 if missing. |
 | DELETE | `/api/accounts/:accountId/bond-positions/:id` | Bearer | Delete lot. 204 |
 
+## Tax (PIT-38)
+
+Filing-grade helper — see [tax-pl.md](../explanation/tax-pl.md). Year = calendar tax year. `BROKERAGE` sells only in taxable totals; `IKE`/`IKZE` listed under `exclusions`. Missing NBP mid for non-PLN → `400`.
+
+| Method | Path | Auth | Notes |
+|--------|------|------|-------|
+| GET | `/api/tax/:year/pit38` | Bearer | Query `mode=live\|frozen` (default live). Body: `rulesetVersion`, `disclaimer`, `totals`, `sells[]`, `exclusions[]`, `ratesUsed[]`, `stale`, `frozenAt`. Frozen without snapshot → `404`. |
+| POST | `/api/tax/:year/pit38/freeze` | Bearer | Upsert `TaxYearSnapshot`; 201 with frozen report |
+| GET | `/api/tax/:year/pit38.csv` | Bearer | CSV of taxable sell rows; query `mode` as above |
+
 ## Transfers
 
 User-scoped internal cash transfers (`CashTransfer` header + two ledger legs). Cross-user or unknown account → `404`. Same currency: `amountTo` optional (defaults to `amountFrom`); mismatched values → `400`. Different currencies: `amountTo` required. Response includes major-unit `amountFrom` / `amountTo`, account currencies, and computed `fxRate` (`amountTo / amountFrom`). Create/update/delete run in one DB transaction and reverse/recreate legs as needed.

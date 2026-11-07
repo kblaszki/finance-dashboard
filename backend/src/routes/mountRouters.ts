@@ -26,6 +26,7 @@ import { createMarketsRouter } from "./marketsRoutes";
 import { createAppConfigRouter } from "./appConfigRoutes";
 import { createAssetTradesRouter } from "./assetTradesRoutes";
 import { createBondPositionsRouter } from "./bondPositionsRoutes";
+import { createTaxRouter } from "./taxRoutes";
 
 export function mountApiRouters(app: Express, prisma: PrismaClient): void {
   const requireAuth = createRequireAuth(prisma);
@@ -128,6 +129,13 @@ export function mountApiRouters(app: Express, prisma: PrismaClient): void {
   );
   app.use(
     createBondPositionsRouter({
+      prisma,
+      requireAuth,
+      uid,
+    }),
+  );
+  app.use(
+    createTaxRouter({
       prisma,
       requireAuth,
       uid,

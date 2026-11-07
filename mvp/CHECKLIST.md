@@ -15,7 +15,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 | done | stub | planned | in_progress | total |
 |------|------|---------|-------------|-------|
-| 28 | 0 | 46 | 0 | 74 |
+| 30 | 0 | 44 | 0 | 74 |
 
 ## Master table
 
@@ -72,8 +72,8 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-030 | Property rental and maintenance cash flows | planned | [features/property/property-cash-flows.md](features/property/property-cash-flows.md) | REAL_ESTATE account |
 | FR-044 | Property sales and rental tax method | planned | [features/property/property-sales.md](features/property/property-sales.md) | REAL_ESTATE account + tax |
 | MVP-030 | Manual asset valuation timeline | planned | [features/property/asset-valuations.md](features/property/asset-valuations.md) | Revalue account types |
-| FR-022 | PIT-38 FIFO tax report | planned | [features/tax/pit38-tax-report.md](features/tax/pit38-tax-report.md) | /tax/:year |
-| FR-023 | Tax report sell-row and instrument detail | planned | [features/tax/tax-report-detail-rows.md](features/tax/tax-report-detail-rows.md) | Tax report tables |
+| FR-022 | PIT-38 FIFO tax report | done | [features/tax/pit38-tax-report.md](features/tax/pit38-tax-report.md) | /tax/:year |
+| FR-023 | Tax report sell-row and instrument detail | done | [features/tax/tax-report-detail-rows.md](features/tax/tax-report-detail-rows.md) | Tax report tables |
 | FR-025 | Derivatives notice on tax report | planned | [features/tax/derivatives-notice.md](features/tax/derivatives-notice.md) | Tax report section |
 | FR-026 | Rental PIT-36 helper section | planned | [features/tax/rental-pit36-helper.md](features/tax/rental-pit36-helper.md) | Tax report |
 | FR-027 | Belka on interest and coupons | planned | [features/tax/belka-interest.md](features/tax/belka-interest.md) | Tax report |
@@ -182,8 +182,8 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 ### tax
 
-- **planned** [FR-022 PIT-38 FIFO tax report](features/tax/pit38-tax-report.md)
-- **planned** [FR-023 Tax report sell-row and instrument detail](features/tax/tax-report-detail-rows.md)
+- **done** [FR-022 PIT-38 FIFO tax report](features/tax/pit38-tax-report.md)
+- **done** [FR-023 Tax report sell-row and instrument detail](features/tax/tax-report-detail-rows.md)
 - **planned** [FR-025 Derivatives notice on tax report](features/tax/derivatives-notice.md)
 - **planned** [FR-026 Rental PIT-36 helper section](features/tax/rental-pit36-helper.md)
 - **planned** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)

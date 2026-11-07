@@ -101,6 +101,7 @@ function pageTitle(pathname: string): string {
   if (
     pathname.startsWith("/accounts") ||
     pathname.startsWith("/markets") ||
+    pathname.startsWith("/tax") ||
     pathname.startsWith("/wealth")
   ) {
     return "Wealth";

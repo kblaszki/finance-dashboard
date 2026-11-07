@@ -45,6 +45,11 @@ import {
   deleteBondPosition,
 } from './bondPositionsApi'
 import {
+  fetchPit38Report,
+  freezePit38Report,
+  downloadPit38Csv,
+} from './taxApi'
+import {
   fetchTransactions,
   createTransaction,
   deleteTransaction,
@@ -606,6 +611,22 @@ describe('API modules', () => {
     await deleteBondPosition(4, 2)
     expect(apiClient.delete).toHaveBeenCalledWith(
       '/api/accounts/4/bond-positions/2',
+    )
+  })
+
+  it('taxApi calls PIT-38 endpoints', async () => {
+    await fetchPit38Report(2025, 'live')
+    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/2025/pit38?mode=live')
+
+    await freezePit38Report(2025)
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/tax/2025/pit38/freeze',
+      {},
+    )
+
+    await downloadPit38Csv(2025, 'frozen')
+    expect(apiClient.getBlob).toHaveBeenCalledWith(
+      '/api/tax/2025/pit38.csv?mode=frozen',
     )
   })
 })

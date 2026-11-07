@@ -1,0 +1,161 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import type { Express } from "express";
+import type { PrismaClient } from "@prisma/client";
+import { utcDateFromYmd } from "../src/domain/fx";
+import {
+  createUserAndToken as createUserAndTokenHarness,
+  resetHttpSuite,
+  startHttpSuite,
+  stopHttpSuite,
+  type HttpSuite,
+} from "./httpHarness";
+
+let suite: HttpSuite;
+let prisma: PrismaClient;
+let app: Express;
+
+test.before(async () => {
+  suite = await startHttpSuite();
+  prisma = suite.prisma;
+  app = suite.app;
+});
+
+test.after(async () => {
+  await stopHttpSuite(suite);
+});
+
+test.beforeEach(async () => {
+  await resetHttpSuite(suite);
+});
+
+async function seedBrokerSell(userId: number, accountType = "BROKERAGE") {
+  const instrument = await prisma.instrument.create({
+    data: {
+      symbol: "AAA",
+      name: "Aaa Corp",
+      currency: "PLN",
+      assetClass: "STOCK",
+      provider: "twelve_data",
+      providerSymbol: `AAA-${accountType}`,
+      allowlisted: true,
+    },
+  });
+  const account = await prisma.account.create({
+    data: {
+      userId,
+      accountType,
+      name: `Acct ${accountType}`,
+      currency: "PLN",
+      cashBalance: 1_000_000,
+      openingBalance: 1_000_000,
+    },
+  });
+  const buy = await prisma.assetTrade.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      side: "BUY",
+      quantity: 10,
+      unitPrice: 100,
+      commission: 2,
+      currency: "PLN",
+      occurredAt: utcDateFromYmd("2025-01-10"),
+    },
+  });
+  const holding = await prisma.holding.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      quantity: 0,
+    },
+  });
+  const lot = await prisma.lot.create({
+    data: {
+      holdingId: holding.id,
+      openTradeId: buy.id,
+      openedAt: buy.occurredAt,
+      quantityOpen: 0,
+      quantityClosed: 10,
+      unitCost: 100,
+      commissionOpen: 0,
+    },
+  });
+  const sell = await prisma.assetTrade.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      side: "SELL",
+      quantity: 10,
+      unitPrice: 120,
+      commission: 3,
+      currency: "PLN",
+      occurredAt: utcDateFromYmd("2025-06-15"),
+    },
+  });
+  await prisma.lotClose.create({
+    data: {
+      lotId: lot.id,
+      tradeId: sell.id,
+      quantity: 10,
+      commissionAllocated: 2,
+    },
+  });
+  return { account, sell, instrument };
+}
+
+test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  await seedBrokerSell(userId, "BROKERAGE");
+  await seedBrokerSell(userId, "IKE");
+
+  const res = await request(app)
+    .get("/api/tax/2025/pit38?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.rulesetVersion, "pl-tax-2025.1");
+  assert.equal(res.body.sells.length, 1);
+  assert.equal(res.body.exclusions.length, 1);
+  assert.equal(res.body.exclusions[0].accountType, "IKE");
+  // proceeds 1200 − cost 1000 − openComm 2 − sellComm 3 = 195
+  assert.equal(res.body.totals.realizedPnlPln, 195);
+  assert.equal(res.body.totals.taxDuePln, 37.05);
+  assert.match(String(res.body.disclaimer), /not legal advice/i);
+});
+
+test("freeze PIT-38 snapshot and detect stale after trade edit", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const { sell } = await seedBrokerSell(userId, "BROKERAGE");
+
+  const freeze = await request(app)
+    .post("/api/tax/2025/pit38/freeze")
+    .set("Authorization", `Bearer ${token}`)
+    .send({});
+  assert.equal(freeze.status, 201);
+  assert.equal(freeze.body.mode, "frozen");
+
+  const frozen = await request(app)
+    .get("/api/tax/2025/pit38?mode=frozen")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(frozen.status, 200);
+  assert.equal(frozen.body.stale, false);
+
+  await prisma.assetTrade.update({
+    where: { id: sell.id },
+    data: { notes: "edited" },
+  });
+
+  const live = await request(app)
+    .get("/api/tax/2025/pit38?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(live.status, 200);
+  assert.equal(live.body.stale, true);
+
+  const csv = await request(app)
+    .get("/api/tax/2025/pit38.csv")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(csv.status, 200);
+  assert.match(csv.text, /tradeId,/);
+  assert.match(csv.text, /AAA/);
+});

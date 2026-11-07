@@ -17,7 +17,16 @@ import { TransfersPage } from "./pages/TransfersPage";
 import { StatisticsPage } from "./pages/StatisticsPage";
 import { MarketsPage } from "./pages/MarketsPage";
 import { InstrumentDetailPage } from "./pages/InstrumentDetailPage";
+import { TaxPit38Page } from "./pages/TaxPit38Page";
 import { useAuth } from "./state/auth";
+
+function TaxYearRedirect() {
+  const ymd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Warsaw",
+    year: "numeric",
+  }).format(new Date());
+  return <Navigate to={`/tax/${ymd}`} replace />;
+}
 
 function App() {
   return (
@@ -48,6 +57,8 @@ function App() {
               path="/markets/:instrumentId"
               element={<InstrumentDetailPage />}
             />
+            <Route path="/tax" element={<TaxYearRedirect />} />
+            <Route path="/tax/:year" element={<TaxPit38Page />} />
           </Route>
           <Route
             path="/organize"

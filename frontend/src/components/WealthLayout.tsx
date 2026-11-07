@@ -9,6 +9,7 @@ export function WealthLayout() {
         items={[
           { to: "/accounts", label: "Accounts", match: "/accounts" },
           { to: "/markets", label: "Markets", match: "/markets" },
+          { to: "/tax", label: "Tax", match: "/tax" },
         ]}
       />
       <Outlet />

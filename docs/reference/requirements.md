@@ -51,6 +51,8 @@ Hub: [docs/README.md](../README.md).
 | FR-010 | Historical NBP FX rates | `FxRateDaily`; `domain/fx.ts` + `fxRates.ts` + `nbpClient.ts`; `npm run fx:sync` (EUR/USD via PLN pivot); consumed by FR-038 |
 | MVP-021 | STOCK/ETF/INDEX catalog + EOD | `Instrument` allowlist + Yahoo valuations (TD catalog; Oanor/Stooq dormant); seed + Yahoo history/gap CLIs (independent of portfolio holdings UI) |
 | FR-039 | Markets watchlist UI | Allowlist/catalog search; `POST` allowlist; watchlist; [markets-watchlist.md](../how-to/markets-watchlist.md) |
+| FR-022 | PIT-38 FIFO tax report | `GET/POST /api/tax/:year/pit38`, CSV; `TaxYearSnapshot`; `/tax/:year`; [tax-year-workflow.md](../how-to/tax-year-workflow.md); rule matrix [tax-pl.md](../explanation/tax-pl.md) |
+| FR-023 | Tax report sell rows | `sells[]` on PIT-38 report + UI table |
 
 ## Planned / not in this codebase
 

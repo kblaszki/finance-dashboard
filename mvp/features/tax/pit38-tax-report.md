@@ -1,6 +1,6 @@
 ---
 id: FR-022
-status: planned
+status: done
 domain: tax
 title: PIT-38 FIFO tax report
 phase: 1
@@ -26,12 +26,12 @@ See taxable brokerage sells for a calendar year with 19% due estimate and accoun
 
 ## Acceptance
 
-- [ ] `GET /api/tax/:year/pit38?mode=live` returns sells, totals, taxDue, exclusions, rulesetVersion, disclaimer
-- [ ] `POST …/freeze` persists `TaxYearSnapshot`; `mode=frozen` returns it; stale when inputs change
-- [ ] CSV export of taxable sell rows
-- [ ] IKE/IKZE sells excluded from totals
-- [ ] Missing NBP mid for non-PLN → 400 fail-closed
-- [ ] UI at `/tax/:year` with freeze + CSV
+- [x] `GET /api/tax/:year/pit38?mode=live` returns sells, totals, taxDue, exclusions, rulesetVersion, disclaimer
+- [x] `POST …/freeze` persists `TaxYearSnapshot`; `mode=frozen` returns it; stale when inputs change
+- [x] CSV export of taxable sell rows
+- [x] IKE/IKZE sells excluded from totals
+- [x] Missing NBP mid for non-PLN → 400 fail-closed
+- [x] UI at `/tax/:year` with freeze + CSV
 
 ## Implementation notes
 

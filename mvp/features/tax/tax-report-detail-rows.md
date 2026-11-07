@@ -1,6 +1,6 @@
 ---
 id: FR-023
-status: planned
+status: done
 domain: tax
 title: Tax report sell-row and instrument detail
 phase: 1
@@ -22,7 +22,7 @@ Each PIT-38 sell row shows instrument, qty, dates, proceeds/cost/commissions in 
 
 ## Acceptance
 
-- [ ] Sell row includes symbol/name, account, occurredAt, optional settlementDate, qty, unitPrice, commissions, PLN proceeds/cost/pnl, lot close count
+- [x] Sell row includes symbol/name, account, occurredAt, optional settlementDate, qty, unitPrice, commissions, PLN proceeds/cost/pnl, lot close count
 - [ ] Phase 2: richer drill-down per instrument
 
 ## Implementation notes

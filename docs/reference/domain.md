@@ -84,6 +84,24 @@ User-scoped financial account. Create accepts allow-listed types; `accountType` 
 
 Indexes: `[userId, accountType]`. API responses expose `cashBalance`, `holdingsValue` (equity MTM **or** treasury bond gross for `TREASURY_BONDS`), and `totalEquity` (= cash + holdingsValue in account currency); `totalBalance` remains an alias of cash for older clients. Allow-list: `backend/src/domain/accountTypes.ts`. Relations: `cashTransactions` → `CashTransaction[]` (`onDelete: Cascade`); `transfersFrom` / `transfersTo` → `CashTransfer[]` (`onDelete: Restrict` — delete account while transfers exist → API `409`); `holdings` → `Holding[]` (`onDelete: Cascade`); `assetTrades` → `AssetTrade[]` (`onDelete: Restrict`); `bondPositions` → `BondPosition[]` (`onDelete: Cascade`); `csvImportPresets` → `CsvImportPreset[]` (`onDelete: Cascade`); `importBatches` → `ImportBatch[]` (`onDelete: Cascade`).
 
+## TaxYearSnapshot
+
+Frozen filing-grade tax report for one user/year/report type.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User (`onDelete: Cascade`) |
+| taxYear | Int | Calendar year |
+| reportType | String | e.g. `pit38` |
+| rulesetVersion | String | e.g. `pl-tax-2025.1` |
+| inputsHash | String | SHA-256 of in-scope brokerage SELL ids + `updatedAt` |
+| payload | String | JSON report body |
+| frozenAt | DateTime | Freeze instant |
+| createdAt / updatedAt | DateTime | |
+
+Unique `[userId, taxYear, reportType]`. Domain: `taxSnapshot.ts`, `pit38.ts`. Explanation: [tax-pl.md](../explanation/tax-pl.md).
+
 ## BondPosition
 
 Polish retail treasury bond lot on a `TREASURY_BONDS` account (not equity `Holding` / Markets). Currency = account currency; create API requires `PLN`. Valuation: `backend/src/domain/bondValuation.ts` (actual/365 accrual, early-exit fee, Belka 19% estimate). Net worth / account equity uses **gross** (nominal + accrued); liquidation net is list/detail only.
