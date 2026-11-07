@@ -26,6 +26,7 @@ model User {
   categoryDescriptionRules CategoryDescriptionRule[]
   watchlistItems WatchlistItem[]
   taxYearSnapshots TaxYearSnapshot[]
+  taxLossCarryforwards TaxLossCarryforward[]
 }
 
 model Category {
@@ -406,6 +407,25 @@ model AssetTrade {
 
   @@index([accountId, occurredAt])
   @@index([instrumentId])
+}
+
+/// User-asserted prior-year capital loss for PIT-38 carryforward (FR-042).
+model TaxLossCarryforward {
+  id                 Int      @id @default(autoincrement())
+  userId             Int
+  /// Calendar year the loss originated.
+  originYear         Int
+  /// Original loss amount in PLN (major units).
+  originalAmountPln  Decimal
+  /// Remaining unused loss in PLN.
+  remainingAmountPln Decimal
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, originYear])
+  @@index([userId])
 }
 
 /// Frozen tax-year report payload (filing-grade archive).

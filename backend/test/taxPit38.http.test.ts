@@ -114,7 +114,7 @@ test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
     .get("/api/tax/2025/pit38?mode=live")
     .set("Authorization", `Bearer ${token}`);
   assert.equal(res.status, 200);
-  assert.equal(res.body.rulesetVersion, "pl-tax-2025.1");
+  assert.equal(res.body.rulesetVersion, "pl-tax-2025.2");
   assert.equal(res.body.sells.length, 1);
   assert.equal(res.body.exclusions.length, 1);
   assert.equal(res.body.exclusions[0].accountType, "IKE");

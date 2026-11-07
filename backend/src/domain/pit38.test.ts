@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 import {
+  fxWarsawYmd,
   pit38Csv,
   taxYearBoundsWarsaw,
   warsawYmd,
@@ -30,11 +31,17 @@ test("taxYearBoundsWarsaw is full calendar year", () => {
   });
 });
 
-test("resolveTaxRuleset uses 19% and version pl-tax-YEAR.1", () => {
+test("resolveTaxRuleset uses 19% and version pl-tax-YEAR.2", () => {
   const r = resolveTaxRuleset(2025);
   assert.equal(r.pit38Rate, 0.19);
-  assert.equal(r.rulesetVersion, "pl-tax-2025.1");
-  assert.equal(r.carryforwardAppliedPln, 0);
+  assert.equal(r.rulesetVersion, "pl-tax-2025.2");
+});
+
+test("fxWarsawYmd prefers settlementDate when set", () => {
+  const occurred = new Date("2025-06-15T12:00:00.000Z");
+  const settle = new Date("2025-06-17T12:00:00.000Z");
+  assert.equal(fxWarsawYmd(occurred, null), warsawYmd(occurred));
+  assert.equal(fxWarsawYmd(occurred, settle), warsawYmd(settle));
 });
 
 test("FIFO realizedPnl feeds PIT-38 cost math", () => {
@@ -57,7 +64,7 @@ test("FIFO realizedPnl feeds PIT-38 cost math", () => {
 test("pit38Csv emits header and taxable rows only", () => {
   const csv = pit38Csv({
     taxYear: 2025,
-    rulesetVersion: "pl-tax-2025.1",
+    rulesetVersion: "pl-tax-2025.2",
     disclaimer: "x",
     mode: "live",
     stale: false,
@@ -71,6 +78,7 @@ test("pit38Csv emits header and taxable rows only", () => {
       carryforwardAppliedPln: 0,
       taxDuePln: 3.61,
     },
+    carryforwardApplications: [],
     sells: [
       {
         tradeId: 9,
@@ -104,6 +112,6 @@ test("pit38Csv emits header and taxable rows only", () => {
     ratesUsed: [],
   });
   assert.match(csv, /^tradeId,/);
-  assert.match(csv, /9,2025-06-01,Broker,AAA/);
+  assert.match(csv, /9,2025-06-01,,Broker,AAA/);
   assert.ok(utcDateFromYmd("2025-06-01"));
 });

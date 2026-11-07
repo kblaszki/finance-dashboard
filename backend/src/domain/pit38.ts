@@ -10,6 +10,11 @@ import {
   utcDateFromYmd,
 } from "./fx";
 import { realizedPnl, type CloseAllocation } from "./lots";
+import {
+  applyCarryforwardToGain,
+  type CarryforwardApplication,
+  type CarryforwardRow,
+} from "./taxLossCarryforward";
 import { resolveTaxRuleset, TAX_DISCLAIMER } from "./taxRuleset";
 
 type Db = PrismaClient;
@@ -112,7 +117,13 @@ export type Pit38Report = {
   sells: Pit38SellRow[];
   exclusions: Pit38Exclusion[];
   ratesUsed: Pit38RateUsed[];
+  carryforwardApplications: CarryforwardApplication[];
 };
+
+/** FX calendar day: settlement when set, else trade occurredAt (FX-DATE-SETTLEMENT). */
+export function fxWarsawYmd(occurredAt: Date, settlementDate: Date | null): string {
+  return warsawYmd(settlementDate ?? occurredAt);
+}
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -267,7 +278,8 @@ export async function buildPit38Report(input: {
       continue;
     }
 
-    const fxAsOf = ymdMinusOneCalendarDay(wYmd);
+    const fxYmd = fxWarsawYmd(trade.occurredAt, trade.settlementDate);
+    const fxAsOf = ymdMinusOneCalendarDay(fxYmd);
     const proceedsConv = await toPln(
       proceeds.toNumber(),
       trade.currency,
@@ -324,10 +336,32 @@ export async function buildPit38Report(input: {
     });
   }
 
-  const realizedSum = sells.reduce((s, r) => s + r.realizedPnlPln, 0);
-  const taxableGainPln = round2(
-    Math.max(0, realizedSum - ruleset.carryforwardAppliedPln),
-  );
+  const realizedSum = round2(sells.reduce((s, r) => s + r.realizedPnlPln, 0));
+
+  const cfRows = await input.db.taxLossCarryforward.findMany({
+    where: { userId: input.userId },
+    orderBy: [{ originYear: "asc" }, { id: "asc" }],
+  });
+  const carryRows: CarryforwardRow[] = cfRows.map((r) => ({
+    id: r.id,
+    originYear: r.originYear,
+    originalAmountPln: Number(r.originalAmountPln),
+    remainingAmountPln: Number(r.remainingAmountPln),
+  }));
+  const cf =
+    realizedSum > 0
+      ? applyCarryforwardToGain({
+          gainPln: realizedSum,
+          taxYear: input.taxYear,
+          rows: carryRows,
+        })
+      : {
+          appliedPln: 0,
+          applications: [] as CarryforwardApplication[],
+          updatedRemaining: [],
+        };
+
+  const taxableGainPln = round2(Math.max(0, realizedSum - cf.appliedPln));
   const taxDuePln = round2(taxableGainPln * ruleset.pit38Rate);
 
   const totals: Pit38Totals = {
@@ -336,9 +370,9 @@ export async function buildPit38Report(input: {
     sellCommissionPln: round2(
       sells.reduce((s, r) => s + r.sellCommissionPln, 0),
     ),
-    realizedPnlPln: round2(realizedSum),
+    realizedPnlPln: realizedSum,
     taxableGainPln,
-    carryforwardAppliedPln: ruleset.carryforwardAppliedPln,
+    carryforwardAppliedPln: cf.appliedPln,
     taxDuePln,
   };
 
@@ -353,6 +387,7 @@ export async function buildPit38Report(input: {
     sells,
     exclusions,
     ratesUsed: [...ratesUsed.values()],
+    carryforwardApplications: cf.applications,
   };
 }
 
@@ -390,9 +425,11 @@ export function pit38Csv(report: Pit38Report): string {
   const header = [
     "tradeId",
     "warsawTradeDate",
+    "settlementDate",
     "accountName",
     "symbol",
     "quantity",
+    "unitPrice",
     "currency",
     "proceeds",
     "costBasis",
@@ -402,15 +439,19 @@ export function pit38Csv(report: Pit38Report): string {
     "costBasisPln",
     "sellCommissionPln",
     "realizedPnlPln",
+    "fxAsOfYmd",
+    "lotCloseCount",
     "rulesetVersion",
   ].join(",");
   const lines = report.sells.map((r) =>
     [
       r.tradeId,
       r.warsawTradeDate,
+      r.settlementDate ?? "",
       csvEscape(r.accountName),
       csvEscape(r.symbol),
       r.quantity,
+      r.unitPrice,
       r.currency,
       r.proceeds,
       r.costBasis,
@@ -420,6 +461,8 @@ export function pit38Csv(report: Pit38Report): string {
       r.costBasisPln,
       r.sellCommissionPln,
       r.realizedPnlPln,
+      r.fxAsOfYmd ?? "",
+      r.lotCloseCount,
       report.rulesetVersion,
     ].join(","),
   );
