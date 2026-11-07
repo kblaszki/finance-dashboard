@@ -40,7 +40,7 @@ Hub: [docs/README.md](../README.md).
 | `/markets` | Protected | Under `WealthLayout`. `MarketsPage` — allowlist search + catalog “Add to markets” + watchlist; clients `instrumentsApi` / `watchlistApi`; seed via `market:seed-universe` |
 | `/markets/:instrumentId` | Protected | Under `WealthLayout`. `InstrumentDetailPage` — EOD close chart (`fetchInstrumentHistory`); range 3/6/12 months or calendar-year pager (‹ ›); linked from watchlist symbols |
 | `/tax` | Protected | Redirects to `/tax/{Europe/Warsaw year}/overview` |
-| `/tax/:year/overview` | Protected | Under `WealthLayout` + `TaxLayout` tabs. `TaxOverviewPage` — PIT-38/Belka summary cards + crypto/rental/PIT-ZG placeholders; client `fetchTaxOverview` |
+| `/tax/:year/overview` | Protected | Under `WealthLayout` + `TaxLayout` tabs. `TaxOverviewPage` — PIT-38/Belka/PIT-ZG summaries + crypto/rental placeholders; client `fetchTaxOverview` / `downloadPitZgCsv` |
 | `/tax/:year` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxPit38Page` — PIT-38 + Belka section + Belka category mapper + carryforward CRUD, freeze, CSVs; client `taxApi.ts`. Pre-sell estimate on `BrokerageHoldingsPanel` (SELL) |
 | `/tax/calendar` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxCalendarPage` — year picker (`?year=`), filing-window blurb, checklist toggles; client `fetchTaxChecklist` / `setTaxChecklistItem` |
 | `/organize` | Protected | Redirect → `/organize/categories` |
@@ -91,7 +91,7 @@ Production Docker serves `frontend/dist` from Express (`STATIC_DIR`); deep links
 | `frontend/src/api/accountsApi.ts` | list/create/get/patch/delete accounts; `fetchAccountBalanceHistory`; `ACCOUNT_TYPES` / `supportsAssetTrades`; `ACCOUNT_CURRENCIES` (`PLN`\|`EUR`\|`USD`); equity fields `holdingsValue` / `totalEquity` |
 | `frontend/src/api/holdingsApi.ts` | `fetchAccountHoldings` → `/api/accounts/:id/holdings` (includes `costBasis` / `averageCost` / `unrealizedPnl`) |
 | `frontend/src/api/bondPositionsApi.ts` | `fetchBondPositions` / create / patch / delete → `/api/accounts/:id/bond-positions` |
-| `frontend/src/api/taxApi.ts` | Tax overview + PIT-38 + Belka categories/CSV + loss-carryforward CRUD + `simulatePreSell` → `/api/tax/*` |
+| `frontend/src/api/taxApi.ts` | Tax overview + PIT-38 + Belka + PIT/ZG JSON/CSV + loss-carryforward CRUD + `simulatePreSell` → `/api/tax/*` |
 | `frontend/src/api/assetTradesApi.ts` | `fetchAssetTrades`, `createAssetTrade`, `deleteAssetTrade` → `/api/accounts/:id/asset-trades` |
 | `frontend/src/api/corporateActionsApi.ts` | `fetchCorporateActions`, `createCorporateAction` → `/api/accounts/:id/corporate-actions` |
 | `frontend/src/api/positionTransfersApi.ts` | `fetchPositionTransfers`, `createPositionTransfer` → `/api/accounts/:id/position-transfers` |

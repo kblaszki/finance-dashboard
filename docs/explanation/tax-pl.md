@@ -37,11 +37,11 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 | IKE / IKZE / PPK wrappers | Generally outside PIT-38 until withdrawal | Account type + later withdrawal events | 1 lite / 6 full (`MVP-060`) |
 | Crypto | Separate scale / report | Placeholder on overview until crypto lots | 5 full (`FR-043`) |
 | Rental | PIT-36 / ryczałt helpers | Placeholder on overview until property domain | 5 full (`FR-026`) |
-| Foreign-source aggregates | PIT/ZG helper | Placeholder on overview until country tags | 5 full (`FR-028`) |
+| Foreign-source aggregates | PIT/ZG helper | `CashTransaction.sourceCountry` INCOME lean + overview/CSV | 5 lean (`FR-028`) |
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.5`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 4b+5 lean ships as `.5`.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.6`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 5 PIT/ZG lean ships as `.6`.
 
 ## Filing-grade rule matrix (Phase 1–5 lean implemented)
 
@@ -73,6 +73,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `POS-XFER-NO-SELL` | Inter-brokerage move of open qty is non-taxable; no PIT-38 sell row | Non-disposal transfer of cost basis | `positionTransfers.ts` | Phase 4b+ |
 | `POS-XFER-FIFO-COST` | Destination lots inherit FIFO slice `unitCost`, `openedAt`, commission share | Preserve acquisition cost | `positionTransfers.ts` | Phase 4b+ |
 | `DERIV-NOTICE` | Informational banner when holdings/sells look derivative-like; no pricing; no PIT-38 inclusion change | Product boundary vs unsupported instruments | `derivativesNotice.ts`, `pit38.ts` | Phase 5+ |
+| `PITZG-BY-COUNTRY` | Foreign INCOME with `sourceCountry` set and ≠ `PL`, grouped by country in PLN (NBP D-1); missing country fail-soft via `unassignedIncomeCount`; IKE/IKZE excluded; live overview + CSV (no freeze in v1) | PIT/ZG annex practice (country of source) | `pitZg.ts`, `taxOverview.ts` | Phase 5 lean+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
 **Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze).
@@ -80,6 +81,8 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 **Pre-sell simulator:** dry-run FIFO against open lots; `incrementalTaxPln` = 19% × max(0, pnlPln) (marginal, not a full-year recompute). Domain: `preSellSimulator.ts`.
 
 **Belka lean:** user maps INCOME categories via `TaxBelkaCategory`; report embeds `belka` on PIT-38 JSON + `GET …/belka.csv`. FR-033 IncomeEvent / coupon calendar remains out of scope. Banks often withhold — helper estimate only.
+
+**PIT/ZG lean:** optional `sourceCountry` on INCOME cash; `buildPitZgSection` + overview/`GET …/pit-zg` + CSV. Freeze remains PIT-38/Belka-only in v1.
 
 ## Phase roadmap (rule extensions)
 
@@ -89,8 +92,8 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | 3 | *(shipped)* Belka lean from mapped INCOME cash (not bond card estimate; not FR-033) | FR-027 |
 | 4 | *(shipped lean)* Stock splits + merger/spinoff audit | FR-040 |
 | 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
-| 5 lean | *(shipped)* Overview + calendar checklist + derivatives notice; crypto/rental/PIT-ZG placeholders only | FR-046, FR-045, FR-025 |
-| 5 full | Crypto lots, rental helper, PIT/ZG (still planned) | FR-043, FR-026, FR-028 |
+| 5 lean | *(shipped)* Overview + checklist + derivatives notice + PIT/ZG lean (`sourceCountry`); crypto/rental placeholders | FR-046, FR-045, FR-025, FR-028 |
+| 5 full | Crypto lots, rental helper (still planned); richer PIT/ZG later | FR-043, FR-026 |
 | 6 | Wrapper withdrawals/contributions; full snapshot correction UX | MVP-060, FR-048 |
 
 ## Related

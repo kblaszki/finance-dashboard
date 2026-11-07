@@ -21,7 +21,7 @@ export function resolveTaxRuleset(taxYear: number): TaxRuleset {
     throw new Error(`taxYear out of range: ${taxYear}`);
   }
   return {
-    rulesetVersion: `pl-tax-${taxYear}.5`,
+    rulesetVersion: `pl-tax-${taxYear}.6`,
     taxYear,
     pit38Rate: 0.19,
     belkaRate: 0.19,

@@ -1,6 +1,6 @@
 ---
 id: FR-028
-status: planned
+status: done
 domain: tax
 title: PIT/ZG foreign income helper
 phase: 5
@@ -10,19 +10,21 @@ phase: 5
 
 ## Summary
 
-Aggregate foreign-source income by country for PIT/ZG helper tables.
+Aggregate foreign-source income by country for PIT/ZG helper tables (lean: ledger `sourceCountry`).
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| UI | Tax report section |
+| UI | Tax overview PIT/ZG card + INCOME country on ledger |
+| API | `GET /api/tax/:year/pit-zg`, `…/pit-zg.csv`; `pitZg` on overview |
 
 ## Acceptance
 
-- [ ] Group amounts by country code
-- [ ] Fail-soft when country metadata missing
+- [x] Group amounts by country code
+- [x] Fail-soft when country metadata missing
 
 ## Implementation notes
 
-- Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md)
+- Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md), [tax-year-workflow.md](../../../docs/how-to/tax-year-workflow.md)
+- `CashTransaction.sourceCountry` ISO-2; INCOME only; ≠ `PL`; IKE/IKZE excluded; live-only (no freeze v1)

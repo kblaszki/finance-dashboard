@@ -171,10 +171,38 @@ export type PreSellSimulatorResult = {
 };
 
 export type TaxOverviewPlaceholder = {
-  key: "crypto" | "rental" | "pit_zg" | string;
+  key: "crypto" | "rental" | string;
   title: string;
   status: "coming_soon" | string;
   note: string;
+};
+
+export type PitZgByCountry = {
+  country: string;
+  amountPln: number;
+  count: number;
+};
+
+export type PitZgSection = {
+  taxYear: number;
+  basePln: number;
+  rows: Array<{
+    cashTransactionId: number;
+    accountId: number;
+    accountName: string;
+    accountType: string;
+    country: string;
+    occurredAt: string;
+    warsawDate: string;
+    amount: number;
+    currency: string;
+    amountPln: number;
+    fxAsOfYmd: string | null;
+    description: string | null;
+  }>;
+  byCountry: PitZgByCountry[];
+  unassignedIncomeCount: number;
+  ratesUsed: Array<{ currency: string; rateDate: string; mid: number }>;
 };
 
 export type TaxOverview = {
@@ -194,6 +222,12 @@ export type TaxOverview = {
   belka: {
     basePln: number;
     taxDuePln: number;
+    rowCount: number;
+  };
+  pitZg: {
+    basePln: number;
+    byCountry: PitZgByCountry[];
+    unassignedIncomeCount: number;
     rowCount: number;
   };
   placeholders: TaxOverviewPlaceholder[];
@@ -311,4 +345,12 @@ export async function downloadBelkaCsv(
   mode: "live" | "frozen" = "live",
 ): Promise<Blob> {
   return apiClient.getBlob(`/api/tax/${year}/belka.csv?mode=${mode}`);
+}
+
+export async function fetchPitZg(year: number): Promise<PitZgSection> {
+  return apiClient.get<PitZgSection>(`/api/tax/${year}/pit-zg`);
+}
+
+export async function downloadPitZgCsv(year: number): Promise<Blob> {
+  return apiClient.getBlob(`/api/tax/${year}/pit-zg.csv`);
 }

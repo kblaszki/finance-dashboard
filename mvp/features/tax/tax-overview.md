@@ -22,7 +22,7 @@ Single-year overview linking PIT-38, Belka, and placeholders for crypto/rental/P
 ## Acceptance
 
 - [x] Summaries + deep links to PIT-38 report
-- [x] Placeholder cards host future FR-043 / FR-026 / FR-028 entry
+- [x] Placeholder cards host future FR-043 / FR-026 entry; FR-028 PIT/ZG is live on overview
 
 ## Implementation notes
 

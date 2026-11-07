@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { fetchTaxOverview } from "../api/taxApi";
+import { downloadPitZgCsv, fetchTaxOverview } from "../api/taxApi";
 import { StatusBlock } from "../components/ui/StatusBlock";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { formatMoney } from "../utils/format";
@@ -23,6 +23,8 @@ export function TaxOverviewPage() {
   }, [params.year]);
 
   const [mode, setMode] = useState<"live" | "frozen">("live");
+  const [csvBusy, setCsvBusy] = useState(false);
+  const [csvError, setCsvError] = useState<string | null>(null);
 
   const load = useCallback(
     () => fetchTaxOverview(year, mode),
@@ -30,13 +32,31 @@ export function TaxOverviewPage() {
   );
   const { data, error, loading } = useAsyncData(load);
 
+  async function onDownloadPitZgCsv() {
+    setCsvBusy(true);
+    setCsvError(null);
+    try {
+      const blob = await downloadPitZgCsv(year);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pit-zg-${year}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e: unknown) {
+      setCsvError(e instanceof Error ? e.message : "CSV download failed");
+    } finally {
+      setCsvBusy(false);
+    }
+  }
+
   return (
     <div className="page-stack">
       <header className="page-header">
         <h1 className="page-title">Tax overview · {year}</h1>
         <p className="muted">
-          Year hub for PIT-38 / Belka totals. Crypto, rental, and PIT/ZG are
-          placeholders until those domains ship.
+          Year hub for PIT-38, Belka, and PIT/ZG foreign income. Crypto and
+          rental remain placeholders until those domains ship.
         </p>
       </header>
 
@@ -133,6 +153,54 @@ export function TaxOverviewPage() {
             <p className="muted">
               {data.belka.rowCount} mapped income row
               {data.belka.rowCount === 1 ? "" : "s"} (see PIT-38 Belka section)
+            </p>
+          </section>
+
+          <section className="card" aria-label="PIT/ZG foreign income">
+            <h2 className="section-title">PIT/ZG foreign income</h2>
+            <p>
+              Foreign income base{" "}
+              <strong>{formatMoney(data.pitZg.basePln, "PLN")}</strong>
+              {" · "}
+              {data.pitZg.rowCount} row
+              {data.pitZg.rowCount === 1 ? "" : "s"}
+            </p>
+            {data.pitZg.byCountry.length > 0 ? (
+              <ul>
+                {data.pitZg.byCountry.map((c) => (
+                  <li key={c.country}>
+                    {c.country}: {formatMoney(c.amountPln, "PLN")} ({c.count}{" "}
+                    row{c.count === 1 ? "" : "s"})
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">
+                No foreign-source income with a non-PL country code this year.
+                Set country on INCOME ledger rows to include them.
+              </p>
+            )}
+            {data.pitZg.unassignedIncomeCount > 0 ? (
+              <p className="muted">
+                {data.pitZg.unassignedIncomeCount} income row
+                {data.pitZg.unassignedIncomeCount === 1 ? "" : "s"} without a
+                source country (omitted from country totals).
+              </p>
+            ) : null}
+            <p>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={csvBusy}
+                onClick={() => void onDownloadPitZgCsv()}
+              >
+                {csvBusy ? "Downloading…" : "Download PIT/ZG CSV"}
+              </button>
+            </p>
+            {csvError ? <p className="error-banner">{csvError}</p> : null}
+            <p className="muted">
+              Live only — freeze still covers PIT-38/Belka. IKE/IKZE income is
+              excluded.
             </p>
           </section>
 
