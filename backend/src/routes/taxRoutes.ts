@@ -4,6 +4,10 @@ import type { AuthedRequest } from "../auth";
 import { getMidOnOrBefore } from "../domain/fxRates";
 import { pit38Csv } from "../domain/pit38";
 import {
+  parsePreSellBody,
+  simulatePreSell,
+} from "../domain/preSellSimulator";
+import {
   parseCarryforwardCreate,
   parseCarryforwardPatch,
 } from "../domain/taxLossCarryforward";
@@ -173,6 +177,25 @@ export function createTaxRouter(deps: TaxDeps): Router {
         res.status(204).send();
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to delete loss carryforward");
+      }
+    },
+  );
+
+  router.post(
+    "/api/tax/pre-sell-simulator",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const body = parsePreSellBody(req.body ?? {});
+        const result = await simulatePreSell({
+          db: prisma,
+          userId: uid(req),
+          body,
+          getMid,
+        });
+        res.json(result);
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to simulate pre-sell");
       }
     },
   );

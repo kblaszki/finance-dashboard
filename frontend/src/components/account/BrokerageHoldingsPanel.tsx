@@ -12,6 +12,10 @@ import {
   type AccountHolding,
 } from "../../api/holdingsApi";
 import { searchInstruments, type Instrument } from "../../api/instrumentsApi";
+import {
+  simulatePreSell,
+  type PreSellSimulatorResult,
+} from "../../api/taxApi";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { formatMoney } from "../../utils/format";
 import { StatusBlock } from "../ui/StatusBlock";
@@ -31,6 +35,9 @@ export function BrokerageHoldingsPanel(props: Props) {
   const { accountId, currency, onChanged } = props;
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [taxEstimate, setTaxEstimate] = useState<PreSellSimulatorResult | null>(
+    null,
+  );
 
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<Instrument[]>([]);
@@ -132,6 +139,7 @@ export function BrokerageHoldingsPanel(props: Props) {
     };
     setBusy(true);
     setFormError(null);
+    setTaxEstimate(null);
     try {
       await createAssetTrade(accountId, input);
       setQuantity("1");
@@ -142,6 +150,59 @@ export function BrokerageHoldingsPanel(props: Props) {
       onChanged();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Trade failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleEstimateTax() {
+    if (instrumentId == null) {
+      setFormError("Pick an instrument");
+      return;
+    }
+    if (side !== "SELL") {
+      setFormError("Tax estimate is for SELL only");
+      return;
+    }
+    const qty = Number(quantity);
+    const price = Number(unitPrice);
+    const fee = Number(commission);
+    if (!Number.isFinite(qty) || qty <= 0) {
+      setFormError("quantity must be positive");
+      return;
+    }
+    if (!Number.isFinite(price) || price <= 0) {
+      setFormError("unitPrice must be positive");
+      return;
+    }
+    if (!Number.isFinite(fee) || fee < 0) {
+      setFormError("commission must be ≥ 0");
+      return;
+    }
+    let occurredAtIso: string;
+    try {
+      occurredAtIso = dateInputToIso(occurredAt);
+    } catch {
+      setFormError("Invalid date");
+      return;
+    }
+    setBusy(true);
+    setFormError(null);
+    try {
+      const result = await simulatePreSell({
+        accountId,
+        instrumentId,
+        quantity: qty,
+        unitPrice: price,
+        commission: fee,
+        occurredAt: occurredAtIso,
+      });
+      setTaxEstimate(result);
+    } catch (err) {
+      setTaxEstimate(null);
+      setFormError(
+        err instanceof Error ? err.message : "Tax estimate failed",
+      );
     } finally {
       setBusy(false);
     }
@@ -342,10 +403,30 @@ export function BrokerageHoldingsPanel(props: Props) {
             inputMode="decimal"
           />
         </label>
-        <button type="submit" className="btn-primary" disabled={busy}>
-          Record trade
-        </button>
+        <div className="form-actions-row">
+          <button type="submit" className="btn-primary" disabled={busy}>
+            Record trade
+          </button>
+          {side === "SELL" ? (
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={busy}
+              onClick={() => void handleEstimateTax()}
+            >
+              Estimate tax
+            </button>
+          ) : null}
+        </div>
       </form>
+      {taxEstimate ? (
+        <p className="muted" role="status">
+          Pre-sell estimate: P&amp;L{" "}
+          {formatMoney(taxEstimate.realizedPnlPln, "PLN")} · marginal tax{" "}
+          {formatMoney(taxEstimate.incrementalTaxPln, "PLN")} (
+          {taxEstimate.rulesetVersion}). {taxEstimate.note}
+        </p>
+      ) : null}
 
       <h3 className="section-title">Recent trades</h3>
       <StatusBlock

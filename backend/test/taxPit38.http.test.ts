@@ -158,6 +158,65 @@ test("loss carryforward CRUD applies into PIT-38 taxable gain", async () => {
   assert.equal(del.status, 204);
 });
 
+test("pre-sell simulator dry-runs FIFO without writing trades", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  const { account, instrument } = await seedBrokerSell(userId, "BROKERAGE");
+  // seedBrokerSell closes all qty — open a fresh lot for sim
+  const buy = await prisma.assetTrade.create({
+    data: {
+      accountId: account.id,
+      instrumentId: instrument.id,
+      side: "BUY",
+      quantity: 4,
+      unitPrice: 100,
+      commission: 0,
+      currency: "PLN",
+      occurredAt: utcDateFromYmd("2025-07-01"),
+    },
+  });
+  const holding = await prisma.holding.findFirstOrThrow({
+    where: { accountId: account.id, instrumentId: instrument.id },
+  });
+  await prisma.holding.update({
+    where: { id: holding.id },
+    data: { quantity: 4 },
+  });
+  await prisma.lot.create({
+    data: {
+      holdingId: holding.id,
+      openTradeId: buy.id,
+      openedAt: buy.occurredAt,
+      quantityOpen: 4,
+      quantityClosed: 0,
+      unitCost: 100,
+      commissionOpen: 0,
+    },
+  });
+
+  const beforeCount = await prisma.assetTrade.count({
+    where: { accountId: account.id },
+  });
+  const res = await request(app)
+    .post("/api/tax/pre-sell-simulator")
+    .set("Authorization", `Bearer ${token}`)
+    .send({
+      accountId: account.id,
+      instrumentId: instrument.id,
+      quantity: 2,
+      unitPrice: 130,
+      commission: 1,
+      occurredAt: "2025-08-01T12:00:00.000Z",
+    });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.quantity, 2);
+  assert.equal(res.body.realizedPnl, 59);
+  assert.equal(res.body.incrementalTaxPln, 11.21);
+  const afterCount = await prisma.assetTrade.count({
+    where: { accountId: account.id },
+  });
+  assert.equal(afterCount, beforeCount);
+});
+
 test("freeze PIT-38 snapshot and detect stale after trade edit", async () => {
   const { token, userId } = await createUserAndTokenHarness(suite);
   const { sell } = await seedBrokerSell(userId, "BROKERAGE");
