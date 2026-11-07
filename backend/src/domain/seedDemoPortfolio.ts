@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
+import { setBelkaCategories } from "./belka";
 import { categoryNameKey, seedDefaultCategories } from "./categories";
 import {
   signedDelta,
@@ -1134,5 +1135,10 @@ export async function seedDemoPortfolio(
       description: transfer.description,
       categoryId,
     });
+  }
+
+  const interestCatId = categoryMap["Interest credit"];
+  if (interestCatId != null) {
+    await setBelkaCategories(db, userId, [interestCatId]);
   }
 }

@@ -60,6 +60,48 @@ export type Pit38Report = {
   exclusions: Pit38Exclusion[];
   ratesUsed: Array<{ currency: string; rateDate: string; mid: number }>;
   carryforwardApplications: Array<{ originYear: number; amountPln: number }>;
+  belka: BelkaSection;
+};
+
+export type BelkaRow = {
+  cashTransactionId: number;
+  accountId: number;
+  accountName: string;
+  accountType: string;
+  categoryId: number;
+  categoryName: string;
+  occurredAt: string;
+  warsawDate: string;
+  amount: number;
+  currency: string;
+  amountPln: number;
+  fxAsOfYmd: string | null;
+};
+
+export type BelkaExclusion = {
+  cashTransactionId: number;
+  accountId: number;
+  accountName: string;
+  accountType: string;
+  reason: string;
+  warsawDate: string;
+  amount: number;
+  currency: string;
+};
+
+export type BelkaSection = {
+  basePln: number;
+  taxDuePln: number;
+  rows: BelkaRow[];
+  exclusions: BelkaExclusion[];
+  ratesUsed: Array<{ currency: string; rateDate: string; mid: number }>;
+  categoryIds: number[];
+};
+
+export type BelkaCategoryMapping = {
+  categoryId: number;
+  name: string;
+  ledgerType: string;
 };
 
 export type TaxLossCarryforward = {
@@ -168,4 +210,23 @@ export async function simulatePreSell(
     "/api/tax/pre-sell-simulator",
     body,
   );
+}
+
+export async function fetchBelkaCategories(): Promise<BelkaCategoryMapping[]> {
+  return apiClient.get<BelkaCategoryMapping[]>("/api/tax/belka-categories");
+}
+
+export async function setBelkaCategories(
+  categoryIds: number[],
+): Promise<BelkaCategoryMapping[]> {
+  return apiClient.put<BelkaCategoryMapping[]>("/api/tax/belka-categories", {
+    categoryIds,
+  });
+}
+
+export async function downloadBelkaCsv(
+  year: number,
+  mode: "live" | "frozen" = "live",
+): Promise<Blob> {
+  return apiClient.getBlob(`/api/tax/${year}/belka.csv?mode=${mode}`);
 }

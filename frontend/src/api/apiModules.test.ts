@@ -48,11 +48,14 @@ import {
   fetchPit38Report,
   freezePit38Report,
   downloadPit38Csv,
+  downloadBelkaCsv,
   fetchLossCarryforwards,
   createLossCarryforward,
   updateLossCarryforward,
   deleteLossCarryforward,
   simulatePreSell,
+  fetchBelkaCategories,
+  setBelkaCategories,
 } from './taxApi'
 import {
   fetchTransactions,
@@ -666,6 +669,19 @@ describe('API modules', () => {
     expect(apiClient.post).toHaveBeenCalledWith(
       '/api/tax/pre-sell-simulator',
       expect.objectContaining({ accountId: 3, instrumentId: 7 }),
+    )
+
+    await fetchBelkaCategories()
+    expect(apiClient.get).toHaveBeenCalledWith('/api/tax/belka-categories')
+
+    await setBelkaCategories([5, 9])
+    expect(apiClient.put).toHaveBeenCalledWith('/api/tax/belka-categories', {
+      categoryIds: [5, 9],
+    })
+
+    await downloadBelkaCsv(2025, 'live')
+    expect(apiClient.getBlob).toHaveBeenCalledWith(
+      '/api/tax/2025/belka.csv?mode=live',
     )
   })
 })
