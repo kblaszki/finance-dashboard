@@ -3,34 +3,28 @@ id: FR-048
 status: planned
 domain: tax
 title: Tax snapshot correction warning
+phase: 1
 ---
 
 # Tax snapshot correction warning
 
 ## Summary
 
-Warn when inputs changed since cached snapshot.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Warn when ledger/trades changed after a frozen tax-year snapshot.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Tax calendar/overview |
+| Phase 1 | `/tax/:year` stale banner when live hash ≠ frozen |
+| Phase 5–6 | Calendar / overview |
+| Rules | `SNAPSHOT` |
 
 ## Acceptance
 
-- [ ] Correction banner when stale
+- [ ] Phase 1 lite: `stale: true` on live response when freeze exists and hash differs
+- [ ] Phase 6: correction checklist UX on calendar/overview
 
 ## Implementation notes
 
-- Docs: docs/how-to/tax-year-workflow.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Docs: [tax-year-workflow.md](../../../docs/how-to/tax-year-workflow.md)

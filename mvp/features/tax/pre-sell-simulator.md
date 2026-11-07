@@ -3,34 +3,28 @@ id: FR-050
 status: planned
 domain: tax
 title: Pre-sell tax impact simulator
+phase: 2
 ---
 
 # Pre-sell tax impact simulator
 
 ## Summary
 
-Estimate FIFO tax impact before selling.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Estimate FIFO realized P&L and incremental PIT-38 impact before placing a SELL.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Holding detail |
+| UI | Holding detail / brokerage panel |
+| API | `POST /api/tax/pre-sell-simulator` |
+| Rules | Same FIFO/`realizedPnl` as FR-022 |
 
 ## Acceptance
 
-- [ ] POST pre-sell-simulator returns estimate
+- [ ] Body: accountId, instrumentId, qty, unitPrice, optional commission
+- [ ] Returns estimated PLN pnl and tax at 19% on incremental gain
 
 ## Implementation notes
 
-- Docs: docs/how-to/tax-year-workflow.md, docs/explanation/fifo-cost-basis.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Docs: [fifo-cost-basis.md](../../../docs/explanation/fifo-cost-basis.md), [tax-pl.md](../../../docs/explanation/tax-pl.md)

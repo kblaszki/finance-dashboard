@@ -1,37 +1,34 @@
 ---
-id: FR-039
+id: MVP-060
 status: planned
 domain: tax
 title: IKE/IKZE/PPK tax wrappers
+phase: 1
 ---
 
 # IKE/IKZE/PPK tax wrappers
 
 ## Summary
 
-Wrapper type, withdrawals, IKZE contributions; PIT-38 exclusion rules.
+Tax-advantaged account handling: Phase 1 excludes `IKE`/`IKZE` sells from PIT-38; later phases track contributions/withdrawals and PPK.
 
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+**Note:** Former id `FR-039` collided with Markets watchlist (done). Wrappers use **`MVP-060`**.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Account + tax settings |
+| Phase 1 | PIT-38 `exclusions[]` by `accountType` |
+| Later | Account + tax settings; withdrawal events |
+| Rules | `WRAPPER-EXCLUDE` |
 
 ## Acceptance
 
-- [ ] Set taxWrapperType
-- [ ] Record withdrawals/IKZE
+- [x] Phase 1 lite: exclude IKE/IKZE from PIT-38 taxable totals (ship with FR-022)
+- [ ] Set explicit `taxWrapperType` / PPK flags
+- [ ] Record withdrawals / IKZE contributions affecting tax
 
 ## Implementation notes
 
-- Docs: docs/how-to/tax-year-workflow.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md), [tax-year-workflow.md](../../../docs/how-to/tax-year-workflow.md)
+- Full depth = Phase 6

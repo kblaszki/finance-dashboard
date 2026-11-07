@@ -45,6 +45,9 @@ Shipped FR map: [docs/reference/requirements.md](docs/reference/requirements.md)
 | [docs/how-to/markets-watchlist.md](docs/how-to/markets-watchlist.md) | Allowlist seed, history/quotes, `/markets` catalog add + favorites |
 | [docs/how-to/brokerage-asset-trades.md](docs/how-to/brokerage-asset-trades.md) | Brokerage BUY/SELL, holdings MTM, FIFO lots |
 | [docs/how-to/treasury-bonds.md](docs/how-to/treasury-bonds.md) | Polish retail SP bond lots on TREASURY_BONDS |
+| [docs/how-to/tax-year-workflow.md](docs/how-to/tax-year-workflow.md) | PIT-38 live/freeze/CSV for a tax year |
+| [docs/explanation/tax-pl.md](docs/explanation/tax-pl.md) | PL tax regimes + filing-grade rule matrix (law anchors) |
+| [docs/explanation/fifo-cost-basis.md](docs/explanation/fifo-cost-basis.md) | FIFO lots as tax cost basis |
 | [docs/how-to/write-integration-tests.md](docs/how-to/write-integration-tests.md) | HTTP / integration tests |
 | [docs/how-to/private-deploy.md](docs/how-to/private-deploy.md) | Private single-user deploy |
 

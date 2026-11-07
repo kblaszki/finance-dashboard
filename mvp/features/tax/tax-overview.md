@@ -3,34 +3,26 @@ id: FR-046
 status: planned
 domain: tax
 title: Consolidated tax overview
+phase: 5
 ---
 
 # Consolidated tax overview
 
 ## Summary
 
-Annual consolidated tax estimate (link from report, not sidebar).
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Single-year overview linking PIT-38, Belka, crypto, rental helpers — linked from report, not a top-level sidebar dump.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | /tax/:year/overview |
+| UI | `/tax/:year/overview` |
 
 ## Acceptance
 
-- [ ] GET tax-overview
+- [ ] Summaries + deep links to section reports
+- [ ] Host FR-043 export entry
 
 ## Implementation notes
 
-- Docs: docs/how-to/tax-year-workflow.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Docs: [tax-year-workflow.md](../../../docs/how-to/tax-year-workflow.md)

@@ -3,34 +3,26 @@ id: FR-026
 status: planned
 domain: tax
 title: Rental PIT-36 helper section
+phase: 5
 ---
 
 # Rental PIT-36 helper section
 
 ## Summary
 
-Rental section from property cash flows and rental method.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Rental income/expense helper on tax overview from property cash flows (FR-030/FR-044).
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Tax report |
+| UI | Tax report / overview section |
 
 ## Acceptance
 
-- [ ] Rental section on tax report
+- [ ] Section appears when rental cash flows exist
+- [ ] Method note (ryczałt vs skala) from account/settings
 
 ## Implementation notes
 
-- Docs: docs/explanation/tax-pl.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Depends on property domain; fail-soft if absent

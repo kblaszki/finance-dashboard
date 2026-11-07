@@ -3,34 +3,29 @@ id: FR-023
 status: planned
 domain: tax
 title: Tax report sell-row and instrument detail
+phase: 1
 ---
 
 # Tax report sell-row and instrument detail
 
 ## Summary
 
-Detailed sell rows and by-instrument breakdown on report.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Each PIT-38 sell row shows instrument, qty, dates, proceeds/cost/commissions in trade ccy and PLN, realized P&L.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Tax report tables |
+| UI | `/tax/:year` table |
+| API | `sells[]` on `GET /api/tax/:year/pit38` |
+| Rules | `FIFO-SAME-INSTR`, `COST-BASIS`, `PROCEEDS`, `FX-NBP-D-1`, `TRADE-DATE` |
 
 ## Acceptance
 
-- [ ] Report shows instrument/sell detail
+- [ ] Sell row includes symbol/name, account, occurredAt, optional settlementDate, qty, unitPrice, commissions, PLN proceeds/cost/pnl, lot close count
+- [ ] Phase 2: richer drill-down per instrument
 
 ## Implementation notes
 
-- Docs: docs/how-to/tax-year-workflow.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Phase 1 ships basic rows with FR-022; polish in Phase 2
+- Docs: [tax-year-workflow.md](../../../docs/how-to/tax-year-workflow.md)

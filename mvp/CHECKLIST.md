@@ -78,7 +78,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-026 | Rental PIT-36 helper section | planned | [features/tax/rental-pit36-helper.md](features/tax/rental-pit36-helper.md) | Tax report |
 | FR-027 | Belka on interest and coupons | planned | [features/tax/belka-interest.md](features/tax/belka-interest.md) | Tax report |
 | FR-028 | PIT/ZG foreign income helper | planned | [features/tax/pit-zg-helper.md](features/tax/pit-zg-helper.md) | Tax report |
-| FR-039 | IKE/IKZE/PPK tax wrappers | planned | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | Account + tax settings |
+| MVP-060 | IKE/IKZE/PPK tax wrappers | planned | [features/tax/tax-wrappers.md](features/tax/tax-wrappers.md) | PIT-38 exclusions (Phase 1 lite); settings later |
 | FR-040 | Corporate actions and stock splits | planned | [features/tax/corporate-actions.md](features/tax/corporate-actions.md) | Tax settings / holding split |
 | FR-041 | Position transfers between brokerages | planned | [features/tax/position-transfers.md](features/tax/position-transfers.md) | Tax settings |
 | FR-042 | Tax loss carryforward register | planned | [features/tax/loss-carryforward.md](features/tax/loss-carryforward.md) | Tax settings + report |
@@ -188,7 +188,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **planned** [FR-026 Rental PIT-36 helper section](features/tax/rental-pit36-helper.md)
 - **planned** [FR-027 Belka on interest and coupons](features/tax/belka-interest.md)
 - **planned** [FR-028 PIT/ZG foreign income helper](features/tax/pit-zg-helper.md)
-- **planned** [FR-039 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
+- **planned** [MVP-060 IKE/IKZE/PPK tax wrappers](features/tax/tax-wrappers.md)
 - **planned** [FR-040 Corporate actions and stock splits](features/tax/corporate-actions.md)
 - **planned** [FR-041 Position transfers between brokerages](features/tax/position-transfers.md)
 - **planned** [FR-042 Tax loss carryforward register](features/tax/loss-carryforward.md)

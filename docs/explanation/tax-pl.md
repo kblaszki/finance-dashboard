@@ -1,0 +1,72 @@
+---
+diataxis: explanation
+use_when: Understanding Polish personal capital-gains tax model, PIT-38 vs Belka vs wrappers, filing-grade rule matrix
+audience: both
+related_docs:
+  - docs/how-to/tax-year-workflow.md
+  - docs/explanation/fifo-cost-basis.md
+  - docs/explanation/holdings-market-architecture.md
+  - mvp/CHECKLIST.md
+related_code:
+  - backend/src/domain/taxRuleset.ts
+  - backend/src/domain/pit38.ts
+  - backend/src/domain/taxSnapshot.ts
+  - backend/src/domain/lots.ts
+  - backend/src/domain/fx.ts
+---
+
+# Polish personal tax model (capital markets)
+
+Hub: [docs/README.md](../README.md). How-to: [tax-year-workflow.md](../how-to/tax-year-workflow.md). FIFO mapping: [fifo-cost-basis.md](fifo-cost-basis.md).
+
+## Disclaimer
+
+This product is a **filing-grade helper**: it applies a documented, versioned ruleset to the user’s ledger and lots. It is **not** legal advice, not an e-Deklaracje client, and not a substitute for a tax advisor. The taxpayer remains responsible for the return filed with the tax office.
+
+## Regimes we model
+
+| Regime | Typical form / rate | In-app source | Phase |
+|--------|---------------------|---------------|-------|
+| Securities capital gains | PIT-38, **19%** flat | `AssetTrade` SELL + `Lot`/`LotClose` on `BROKERAGE` | 1 |
+| Interest / coupons (Belka) | 19% zryczałtowany | Income/coupon events (not bond liquidation estimate alone) | 3 |
+| IKE / IKZE / PPK wrappers | Generally outside PIT-38 until withdrawal | Account type + later withdrawal events | 1 lite / 6 full (`MVP-060`) |
+| Crypto | Separate scale / report | Future crypto lots | 5 (`FR-043`) |
+| Rental | PIT-36 / ryczałt helpers | Property cash flows | 5 (`FR-026`) |
+| Foreign-source aggregates | PIT/ZG helper | Country tags on income | 5 (`FR-028`) |
+
+## Ruleset versioning
+
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.1`). Changing a Phase 1 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time.
+
+## Filing-grade rule matrix (Phase 1 implemented)
+
+Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych** (ustawa o PIT), as commonly applied to capital gains. Article numbers are anchors for implementers; always verify the consolidated text for the tax year.
+
+| RuleId | Product rule | Legal / practice anchor | Implemented in | Tax years |
+|--------|--------------|-------------------------|----------------|-----------|
+| `PIT38-RATE` | Tax due = **19%** × max(0, year net capital gain after Phase-1 stub carryforward=0) | Ustawa o PIT — zryczałtowany podatek od zysków z kapitałów pieniężnych (m.in. art. **30b**; przychody z art. **17** ust. 1 pkt 6) | `taxRuleset.ts`, `pit38.ts` | 2024+ via ruleset |
+| `PIT38-YEAR` | Tax year = calendar year; trade bucketing uses **Europe/Warsaw** calendar date of `AssetTrade.occurredAt` | Rok podatkowy = rok kalendarzowy | `pit38.ts` | all |
+| `FIFO-SAME-INSTR` | Cost matching FIFO per holding (`accountId`+`instrumentId`) via `Lot`/`LotClose` — no LIFO/average | Ustalona praktyka FIFO dla rozchodu tych samych instrumentów w ewidencji | `lots.ts` + `pit38.ts` | all |
+| `COST-BASIS` | Cost = Σ(qty×unitCost + pro-rated commissionOpen); sell costs = SELL commission | Koszty uzyskania przychodu: cena nabycia + koszty nabycia/zbycia | `lots.realizedPnl`, `pit38.ts` | all |
+| `PROCEEDS` | Proceeds = qty×unitPrice (gross); net P&L via `realizedPnl` | Przychód ze zbycia papierów wartościowych | `pit38.ts` | all |
+| `FX-NBP-D-1` | Non-PLN → PLN using NBP mid from last quoted day **on or before the calendar day preceding** the Warsaw trade date; missing mid → fail-closed | Ustawa o PIT — przeliczanie walut obcych kursem średnim NBP z ostatniego dnia roboczego poprzedzającego dzień uzyskania przychodu / poniesienia kosztu (m.in. art. **11a**) | `pit38.ts` + `fxRates.getMidOnOrBefore` | all |
+| `TRADE-DATE` | Year + FX day from Warsaw date of `occurredAt`; `settlementDate` stored on row but **not** used for FX in Phase 1 | Product simplification; settlement-based FX = Phase 2 flag | `pit38.ts` | Phase 1 |
+| `WRAPPER-EXCLUDE` | Sells on `IKE`/`IKZE` excluded from PIT-38 totals; listed under `exclusions` | Dochody w IKE/IKZE zasadniczo poza PIT-38 do wypłaty (ustawy o IKE/IKZE) | `pit38.ts` | Phase 1 lite |
+| `SAME-CCY-V1` | Trades remain same-currency as brokerage v1; FX still converts account ccy → PLN | Align with holdings architecture | trade gate + `pit38.ts` | Phase 1 |
+| `SNAPSHOT` | Freeze writes `TaxYearSnapshot` (hash + payload + rulesetVersion); live hash ≠ frozen → stale | Audyt / korekty (FR-048) | `taxSnapshot.ts` | Phase 1 lite |
+| `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
+
+## Phase roadmap (rule extensions)
+
+| Phase | Add to matrix | FR / MVP |
+|-------|---------------|----------|
+| 2 | Loss carryforward ≤50%/year, 5-year window; settlementDate FX option; pre-sell sim | FR-042, FR-050, FR-023 polish |
+| 3 | Belka on interest/coupons (report section; not bond card liquidation alone) | FR-027 |
+| 4 | Corporate actions / position transfers preserving FIFO | FR-040, FR-041 |
+| 5 | Overview, calendar, crypto, rental, PIT/ZG, derivatives notice | FR-045–046, FR-043, FR-026, FR-028, FR-025 |
+| 6 | Wrapper withdrawals/contributions; full snapshot correction UX | MVP-060, FR-048 |
+
+## Related
+
+- [holdings-market-architecture.md](holdings-market-architecture.md) — lots / trades as-built
+- [mvp/features/tax/](../../mvp/features/tax/) — product checklist briefs

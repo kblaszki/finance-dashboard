@@ -3,35 +3,27 @@ id: FR-040
 status: planned
 domain: tax
 title: Corporate actions and stock splits
+phase: 4
 ---
 
 # Corporate actions and stock splits
 
 ## Summary
 
-stock_split/reverse_split mutate lots; merger/spinoff audit-only.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Stock splits scale open lots (qty/unitCost) without realizing gain; mergers leave audit-only rows in Phase 4.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Tax settings / holding split |
+| UI | Tax / holdings settings |
+| How-to | `docs/how-to/corporate-actions.md` (to author in Phase 4) |
 
 ## Acceptance
 
-- [ ] Split scales lots
-- [ ] Merger creates audit only
+- [ ] Split scales open lots preserving cost basis total
+- [ ] Merger/spinoff: audit event only (no silent P&L)
 
 ## Implementation notes
 
-- Docs: docs/how-to/corporate-actions.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Must not break `FIFO-SAME-INSTR` for PIT-38

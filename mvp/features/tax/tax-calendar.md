@@ -3,34 +3,27 @@ id: FR-045
 status: planned
 domain: tax
 title: Tax calendar and filing checklist
+phase: 5
 ---
 
 # Tax calendar and filing checklist
 
 ## Summary
 
-Deadlines and checklist itemKeys per year.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Per-year filing deadlines and toggleable checklist (`itemKeys`) for PL personal tax.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | /tax/calendar |
+| UI | `/tax/calendar` |
+| Model | `TaxChecklistItem` |
 
 ## Acceptance
 
-- [ ] Toggle checklist items
+- [ ] List default checklist items for a tax year
+- [ ] Toggle done/undone per user
 
 ## Implementation notes
 
-- Docs: docs/how-to/tax-year-workflow.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Host surface for FR-048 banners in Phase 5–6

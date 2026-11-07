@@ -3,34 +3,28 @@ id: FR-027
 status: planned
 domain: tax
 title: Belka on interest and coupons
+phase: 3
 ---
 
 # Belka on interest and coupons
 
 ## Summary
 
-Belka estimate from income events / INTEREST.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+19% Belka section on the tax year report from interest/coupon income events — **not** the treasury bond liquidation estimate on the account card.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Tax report |
+| UI | Tax report Belka section / overview |
+| Depends | FR-033 income/coupons lean; `BondPosition` coupons via cash ledger |
+| Rules | Extend matrix: `BELKA-RATE` 19% (ustawa o PIT — zryczałtowany od odsetek) |
 
 ## Acceptance
 
-- [ ] Belka section on report
+- [ ] Report lists Belka base and 19% estimate from tagged interest/coupon income
+- [ ] Distinct from `bondValuation.belkaEstimate` (early-exit helper)
 
 ## Implementation notes
 
-- Docs: docs/explanation/tax-pl.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md)

@@ -3,34 +3,28 @@ id: FR-042
 status: planned
 domain: tax
 title: Tax loss carryforward register
+phase: 2
 ---
 
 # Tax loss carryforward register
 
 ## Summary
 
-Prior-year losses applied oldest-first against gains.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+CRUD for prior-year capital losses; apply oldest-first against current-year gains with statutory caps.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Tax settings + report |
+| UI | Tax settings + PIT-38 totals |
+| Model | `TaxLossCarryforward` |
+| Rules | Extend matrix: max **50%** of a given year’s loss per year; **5-year** window (ustawa o PIT art. **9** ust. 3 practice for capital losses) |
 
 ## Acceptance
 
-- [ ] CRUD carryforward rows
+- [ ] CRUD carryforward rows (year, amount remaining)
+- [ ] PIT-38 applies oldest-first within caps; taxDue uses reduced base
 
 ## Implementation notes
 
-- Docs: docs/how-to/tax-year-workflow.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md), [tax-year-workflow.md](../../../docs/how-to/tax-year-workflow.md)

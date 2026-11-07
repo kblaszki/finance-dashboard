@@ -3,34 +3,27 @@ id: FR-043
 status: planned
 domain: tax
 title: Crypto PIT scale section and export
+phase: 5
 ---
 
 # Crypto PIT scale section and export
 
 ## Summary
 
-Crypto disposals separate from PIT-38; crypto_pit CSV.
-
-## User value
-
-Capability tracked in the product map for agents and humans; see linked docs for recipes.
+Separate crypto scale helper/export — **not** merged into PIT-38 securities totals.
 
 ## Surfaces
 
 | Kind | Location |
 |------|----------|
-| Primary | Tax overview + export |
+| UI | Tax overview export |
+| API | `reportType=crypto_pit` |
 
 ## Acceptance
 
-- [ ] reportType=crypto_pit export
+- [ ] Export distinct from FR-022 CSV
+- [ ] Depends on crypto lot/trade model (not shipped)
 
 ## Implementation notes
 
-- Docs: docs/explanation/tax-pl.md
-- Traceability: [docs/reference/requirements.md](../../../docs/reference/requirements.md) (when FR/NFR)
-- Code map: [docs/meta/code-map.md](../../../docs/meta/code-map.md)
-
-## Out of scope / follow-ups
-
-- See related planned/stub rows in [CHECKLIST.md](../../CHECKLIST.md)
+- Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md)
