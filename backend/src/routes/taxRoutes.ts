@@ -4,11 +4,46 @@ import type { AuthedRequest } from "../auth";
 import { getMidOnOrBefore } from "../domain/fxRates";
 import { pit38Csv } from "../domain/pit38";
 import {
+  parseCarryforwardCreate,
+  parseCarryforwardPatch,
+} from "../domain/taxLossCarryforward";
+import {
   freezePit38Snapshot,
   resolvePit38Report,
 } from "../domain/taxSnapshot";
 import { badRequest } from "../lib/errors";
-import { handleRouteError } from "./httpSupport";
+import { handleRouteError, notFound, parseIdParam } from "./httpSupport";
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "P2002"
+  );
+}
+
+function carryforwardPayload(row: {
+  id: number;
+  userId: number;
+  originYear: number;
+  originalAmountPln: { toString(): string } | number;
+  remainingAmountPln: { toString(): string } | number;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}) {
+  return {
+    id: row.id,
+    userId: row.userId,
+    originYear: row.originYear,
+    originalAmountPln: Number(row.originalAmountPln),
+    remainingAmountPln: Number(row.remainingAmountPln),
+    notes: row.notes,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
 
 export type TaxDeps = {
   prisma: PrismaClient;
@@ -38,6 +73,109 @@ export function createTaxRouter(deps: TaxDeps): Router {
 
   const getMid = (currency: "EUR" | "USD", asOf: Date) =>
     getMidOnOrBefore(prisma, currency, asOf);
+
+  router.get(
+    "/api/tax/loss-carryforwards",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const rows = await prisma.taxLossCarryforward.findMany({
+          where: { userId: uid(req) },
+          orderBy: [{ originYear: "asc" }, { id: "asc" }],
+        });
+        res.json(rows.map(carryforwardPayload));
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to list loss carryforwards");
+      }
+    },
+  );
+
+  router.post(
+    "/api/tax/loss-carryforwards",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const input = parseCarryforwardCreate(req.body ?? {});
+        const row = await prisma.taxLossCarryforward.create({
+          data: {
+            userId: uid(req),
+            originYear: input.originYear,
+            originalAmountPln: input.originalAmountPln,
+            remainingAmountPln: input.remainingAmountPln,
+            notes: input.notes,
+          },
+        });
+        res.status(201).json(carryforwardPayload(row));
+      } catch (e: unknown) {
+        if (isUniqueConstraintError(e)) {
+          handleRouteError(
+            res,
+            badRequest("A carryforward for this originYear already exists"),
+            "Create carryforward failed",
+          );
+          return;
+        }
+        handleRouteError(res, e, "Failed to create loss carryforward");
+      }
+    },
+  );
+
+  router.patch(
+    "/api/tax/loss-carryforwards/:id",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const id = parseIdParam(req.params.id);
+        const existing = await prisma.taxLossCarryforward.findFirst({
+          where: { id, userId: uid(req) },
+        });
+        if (!existing) throw notFound("Loss carryforward not found");
+        const patch = parseCarryforwardPatch(req.body ?? {});
+        const original =
+          patch.originalAmountPln ?? existing.originalAmountPln;
+        const remaining =
+          patch.remainingAmountPln ?? existing.remainingAmountPln;
+        if (
+          Number(remaining) > Number(original)
+        ) {
+          throw badRequest("remainingAmountPln cannot exceed originalAmountPln");
+        }
+        const row = await prisma.taxLossCarryforward.update({
+          where: { id },
+          data: {
+            ...(patch.originalAmountPln !== undefined
+              ? { originalAmountPln: patch.originalAmountPln }
+              : {}),
+            ...(patch.remainingAmountPln !== undefined
+              ? { remainingAmountPln: patch.remainingAmountPln }
+              : {}),
+            ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
+          },
+        });
+        res.json(carryforwardPayload(row));
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to update loss carryforward");
+      }
+    },
+  );
+
+  router.delete(
+    "/api/tax/loss-carryforwards/:id",
+    requireAuth,
+    async (req: AuthedRequest, res) => {
+      try {
+        const id = parseIdParam(req.params.id);
+        const existing = await prisma.taxLossCarryforward.findFirst({
+          where: { id, userId: uid(req) },
+        });
+        if (!existing) throw notFound("Loss carryforward not found");
+        await prisma.taxLossCarryforward.delete({ where: { id } });
+        res.status(204).send();
+      } catch (e: unknown) {
+        handleRouteError(res, e, "Failed to delete loss carryforward");
+      }
+    },
+  );
 
   router.get(
     "/api/tax/:year/pit38",

@@ -124,6 +124,40 @@ test("GET PIT-38 includes brokerage sell and excludes IKE", async () => {
   assert.match(String(res.body.disclaimer), /not legal advice/i);
 });
 
+test("loss carryforward CRUD applies into PIT-38 taxable gain", async () => {
+  const { token, userId } = await createUserAndTokenHarness(suite);
+  await seedBrokerSell(userId, "BROKERAGE");
+  // realized 195; create 2024 loss original 100 remaining 100 → max 50 applied
+  const created = await request(app)
+    .post("/api/tax/loss-carryforwards")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ originYear: 2024, originalAmountPln: 100, remainingAmountPln: 100 });
+  assert.equal(created.status, 201);
+
+  const report = await request(app)
+    .get("/api/tax/2025/pit38?mode=live")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(report.status, 200);
+  assert.equal(report.body.totals.realizedPnlPln, 195);
+  assert.equal(report.body.totals.carryforwardAppliedPln, 50);
+  assert.equal(report.body.totals.taxableGainPln, 145);
+  assert.equal(report.body.totals.taxDuePln, 27.55);
+  assert.deepEqual(report.body.carryforwardApplications, [
+    { originYear: 2024, amountPln: 50 },
+  ]);
+
+  const list = await request(app)
+    .get("/api/tax/loss-carryforwards")
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(list.status, 200);
+  assert.equal(list.body.length, 1);
+
+  const del = await request(app)
+    .delete(`/api/tax/loss-carryforwards/${created.body.id}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(del.status, 204);
+});
+
 test("freeze PIT-38 snapshot and detect stale after trade edit", async () => {
   const { token, userId } = await createUserAndTokenHarness(suite);
   const { sell } = await seedBrokerSell(userId, "BROKERAGE");
