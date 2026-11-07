@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { downloadPitZgCsv, fetchTaxOverview } from "../api/taxApi";
+import {
+  downloadPitZgCsv,
+  fetchTaxOverview,
+  freezePit38Report,
+} from "../api/taxApi";
 import { StatusBlock } from "../components/ui/StatusBlock";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { formatMoney } from "../utils/format";
@@ -25,12 +29,14 @@ export function TaxOverviewPage() {
   const [mode, setMode] = useState<"live" | "frozen">("live");
   const [csvBusy, setCsvBusy] = useState(false);
   const [csvError, setCsvError] = useState<string | null>(null);
+  const [freezeBusy, setFreezeBusy] = useState(false);
+  const [freezeError, setFreezeError] = useState<string | null>(null);
 
   const load = useCallback(
     () => fetchTaxOverview(year, mode),
     [year, mode],
   );
-  const { data, error, loading } = useAsyncData(load);
+  const { data, error, loading, reload } = useAsyncData(load);
 
   async function onDownloadPitZgCsv() {
     setCsvBusy(true);
@@ -47,6 +53,19 @@ export function TaxOverviewPage() {
       setCsvError(e instanceof Error ? e.message : "CSV download failed");
     } finally {
       setCsvBusy(false);
+    }
+  }
+
+  async function onFreeze() {
+    setFreezeBusy(true);
+    setFreezeError(null);
+    try {
+      await freezePit38Report(year);
+      reload();
+    } catch (e: unknown) {
+      setFreezeError(e instanceof Error ? e.message : "Freeze failed");
+    } finally {
+      setFreezeBusy(false);
     }
   }
 
@@ -84,6 +103,16 @@ export function TaxOverviewPage() {
             <option value="frozen">Frozen snapshot</option>
           </select>
         </label>
+        <div className="form-actions-row">
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={freezeBusy}
+            onClick={() => void onFreeze()}
+          >
+            {freezeBusy ? "Freezing…" : "Freeze year"}
+          </button>
+        </div>
       </div>
 
       <StatusBlock
@@ -91,16 +120,31 @@ export function TaxOverviewPage() {
         error={error}
         loadingMessage="Loading tax overview…"
       />
+      {freezeError ? (
+        <p className="error-banner" role="alert">
+          {freezeError}
+        </p>
+      ) : null}
 
       {data ? (
         <>
           <p className="muted">
             Ruleset {data.rulesetVersion}
-            {data.stale ? " · frozen snapshot is stale" : ""}
             {data.frozenAt
               ? ` · frozen ${new Date(data.frozenAt).toLocaleString()}`
               : ""}
           </p>
+          {data.stale ? (
+            <div className="error-banner" role="status">
+              <p>
+                PIT-38/Belka snapshot is stale relative to current trades or
+                Belka-mapped income. Review{" "}
+                <Link to={`/tax/${year}`}>live PIT-38</Link> and re-freeze if
+                appropriate. Calendar checklist: re-check{" "}
+                <em>review PIT-38</em>.
+              </p>
+            </div>
+          ) : null}
           <p className="muted">{data.disclaimer}</p>
 
           {data.derivativesNotice?.show ? (

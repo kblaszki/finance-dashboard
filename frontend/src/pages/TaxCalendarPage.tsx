@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   fetchTaxChecklist,
+  fetchTaxOverview,
   setTaxChecklistItem,
   type TaxChecklistItem,
 } from "../api/taxApi";
@@ -28,8 +29,14 @@ export function TaxCalendarPage() {
   const [busy, setBusy] = useState(false);
   const [actionErr, setActionErr] = useState<string | null>(null);
 
-  const load = useCallback(() => fetchTaxChecklist(year), [year]);
-  const { data, error, loading, reload } = useAsyncData(load);
+  const loadChecklist = useCallback(() => fetchTaxChecklist(year), [year]);
+  const { data, error, loading, reload } = useAsyncData(loadChecklist);
+
+  const loadOverview = useCallback(
+    () => fetchTaxOverview(year, "live"),
+    [year],
+  );
+  const { data: overview } = useAsyncData(loadOverview);
 
   async function onToggle(item: TaxChecklistItem) {
     setBusy(true);
@@ -52,8 +59,7 @@ export function TaxCalendarPage() {
         <h1 className="page-title">Tax calendar · {year}</h1>
         <p className="muted">
           Filing checklist for the selected tax year. Deadlines below are
-          informal reminders — confirm against official MF calendars. Host for
-          future snapshot-stale banners (FR-048).
+          informal reminders — confirm against official MF calendars.
         </p>
       </header>
 
@@ -79,6 +85,18 @@ export function TaxCalendarPage() {
           <Link to={`/tax/${year}/overview`}>tax overview</Link>.
         </p>
       </div>
+
+      {overview?.stale ? (
+        <div className="error-banner" role="status">
+          <p>
+            Frozen PIT-38/Belka snapshot for {year} is stale. Review{" "}
+            <Link to={`/tax/${year}/overview`}>overview</Link> or{" "}
+            <Link to={`/tax/${year}`}>PIT-38</Link> and re-freeze. Soft reminder:
+            uncheck/re-check <em>review PIT-38</em> on the checklist after
+            corrections.
+          </p>
+        </div>
+      ) : null}
 
       {actionErr ? (
         <p className="error-banner" role="alert">

@@ -62,6 +62,7 @@ Hub: [docs/README.md](../README.md).
 | FR-045 | Tax calendar checklist | `TaxChecklistItem`; `GET/PATCH …/checklist`; `/tax/calendar` |
 | FR-025 | Derivatives notice | `derivativesNotice` on PIT-38/overview; informational only |
 | FR-028 | PIT/ZG lean | `CashTransaction.sourceCountry`; `GET …/pit-zg` + CSV; `pitZg` on overview |
+| FR-048 | Snapshot correction UX | `stale` banners on overview/calendar + freeze CTA (Phase 6 lite) |
 
 ## Planned / not in this codebase
 

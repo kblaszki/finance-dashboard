@@ -85,7 +85,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-043 | Crypto PIT scale section and export | planned | [features/tax/crypto-pit-export.md](features/tax/crypto-pit-export.md) | Tax overview + export |
 | FR-045 | Tax calendar and filing checklist | done | [features/tax/tax-calendar.md](features/tax/tax-calendar.md) | /tax/calendar |
 | FR-046 | Consolidated tax overview | done | [features/tax/tax-overview.md](features/tax/tax-overview.md) | /tax/:year/overview |
-| FR-048 | Tax snapshot correction warning | planned | [features/tax/tax-snapshot-warning.md](features/tax/tax-snapshot-warning.md) | Tax calendar/overview |
+| FR-048 | Tax snapshot correction warning | done | [features/tax/tax-snapshot-warning.md](features/tax/tax-snapshot-warning.md) | Tax calendar/overview |
 | FR-050 | Pre-sell tax impact simulator | done | [features/tax/pre-sell-simulator.md](features/tax/pre-sell-simulator.md) | BrokerageHoldingsPanel Estimate tax |
 | FR-035 | Account sync settings (stub) | planned | [features/automation-export/account-sync-stub.md](features/automation-export/account-sync-stub.md) | /settings |
 | FR-036 | PSD2 bank connection (stub) | planned | [features/automation-export/psd2-bank-stub.md](features/automation-export/psd2-bank-stub.md) | /settings |
@@ -195,7 +195,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **planned** [FR-043 Crypto PIT scale section and export](features/tax/crypto-pit-export.md)
 - **done** [FR-045 Tax calendar and filing checklist](features/tax/tax-calendar.md)
 - **done** [FR-046 Consolidated tax overview](features/tax/tax-overview.md)
-- **planned** [FR-048 Tax snapshot correction warning](features/tax/tax-snapshot-warning.md)
+- **done** [FR-048 Tax snapshot correction warning](features/tax/tax-snapshot-warning.md)
 - **done** [FR-050 Pre-sell tax impact simulator](features/tax/pre-sell-simulator.md)
 
 ### automation-export

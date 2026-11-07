@@ -41,7 +41,7 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.6`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 5 PIT/ZG lean ships as `.6`.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.7`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. FR-048 correction UX ships as `.7`.
 
 ## Filing-grade rule matrix (Phase 1–5 lean implemented)
 
@@ -62,7 +62,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `LOSS-CF-FIFO-YEAR` | Apply remaining balances **oldest `originYear` first** against positive `realizedPnlPln` before `taxDue` | Product + practice | `taxLossCarryforward.ts`, `pit38.ts` | Phase 2+ |
 | `WRAPPER-EXCLUDE` | Sells on `IKE`/`IKZE` excluded from PIT-38 totals; listed under `exclusions` | Dochody w IKE/IKZE zasadniczo poza PIT-38 do wypłaty (ustawy o IKE/IKZE) | `pit38.ts` | Phase 1 lite |
 | `SAME-CCY-V1` | Trades remain same-currency as brokerage v1; FX still converts account ccy → PLN | Align with holdings architecture | trade gate + `pit38.ts` | Phase 1 |
-| `SNAPSHOT` | Freeze writes `TaxYearSnapshot` (hash + payload + rulesetVersion); live hash ≠ frozen → stale; hash includes Belka cash inputs | Audyt / korekty (FR-048) | `taxSnapshot.ts` | Phase 1 lite |
+| `SNAPSHOT` | Freeze writes `TaxYearSnapshot` (hash + payload + rulesetVersion); live hash ≠ frozen → stale; hash includes Belka cash inputs; overview/calendar show correction banners + re-freeze | Audyt / korekty (FR-048) | `taxSnapshot.ts`, TaxOverview/Calendar UI | Phase 1+6 lite |
 | `BELKA-RATE` | Belka due estimate = **19%** × year Belka income base (PLN) | Ustawa o PIT — zryczałtowany od odsetek (m.in. art. **30a**) | `taxRuleset.ts`, `belka.ts` | Phase 3+ |
 | `BELKA-SOURCE-LEDGER` | Base = user-mapped INCOME cash rows only; not `bondValuation.belkaEstimate` | Product boundary vs MVP-026 card | `belka.ts` | Phase 3+ |
 | `BELKA-WRAPPER-EXCLUDE` | IKE/IKZE account income excluded from Belka section | Align with wrapper lite | `belka.ts` | Phase 3+ |
@@ -94,7 +94,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
 | 5 lean | *(shipped)* Overview + checklist + derivatives notice + PIT/ZG lean (`sourceCountry`); crypto/rental placeholders | FR-046, FR-045, FR-025, FR-028 |
 | 5 full | Crypto lots, rental helper (still planned); richer PIT/ZG later | FR-043, FR-026 |
-| 6 | Wrapper withdrawals/contributions; full snapshot correction UX | MVP-060, FR-048 |
+| 6 | Wrapper withdrawals/contributions; FR-048 overview/calendar UX *(shipped lite)* | MVP-060, FR-048 |
 
 ## Related
 

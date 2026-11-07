@@ -45,8 +45,8 @@ related_code:
 5. For foreign dividends/interest, set **country** on INCOME ledger rows (account detail). Overview PIT/ZG groups non-`PL` countries in PLN; rows without a country count as unassigned (fail-soft). Download **PIT/ZG CSV** from overview (live only — not part of freeze).
 6. Maintain **Loss carryforward** on the PIT-38 page: one row per origin year (`original` + `remaining`). The report applies oldest-first within the 5-year window and ≤50% of original per origin year — it does **not** rewrite remaining; edit remaining yourself after filing.
 7. If FX mids are missing for a non-PLN as-of day (`settlementDate` when set, else trade/cash day), the API fails closed — sync FX and reload.
-8. **Freeze** when the year is ready for archive: stores `TaxYearSnapshot` with `rulesetVersion` (`pl-tax-{YYYY}.6`) + inputs hash (includes Belka cash; remaining CF balances unchanged). Freeze remains PIT-38/Belka-only.
-9. After freeze, **Download CSV** (PIT-38 sells) and **Download Belka CSV**; if you edit trades or Belka-mapped income later, the page shows a **stale** warning — re-freeze after review.
+8. **Freeze** when the year is ready for archive (overview or PIT-38 page): stores `TaxYearSnapshot` with `rulesetVersion` (`pl-tax-{YYYY}.7`) + inputs hash (includes Belka cash; remaining CF balances unchanged). Freeze remains PIT-38/Belka-only.
+9. After freeze, **Download CSV** (PIT-38 sells) and **Download Belka CSV**; if you edit trades or Belka-mapped income later, overview / PIT-38 / calendar show a **stale** correction banner — re-freeze after review.
 10. Use **Calendar** (`/tax/calendar`) for the filing checklist — see [tax-calendar.md](tax-calendar.md).
 11. Use live mode to recompute anytime; frozen mode returns the snapshot payload until replaced.
 
