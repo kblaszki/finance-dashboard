@@ -14,14 +14,14 @@ export type TaxRuleset = {
 
 /**
  * Resolve ruleset for a calendar tax year.
- * Patch `.4` = Phase 4 (stock split lot scale; merger/spinoff audit-only).
+ * Patch `.5` = Phase 4b+5 lean (position transfers; tax overview/calendar; derivatives notice).
  */
 export function resolveTaxRuleset(taxYear: number): TaxRuleset {
   if (!Number.isInteger(taxYear) || taxYear < 2000 || taxYear > 2100) {
     throw new Error(`taxYear out of range: ${taxYear}`);
   }
   return {
-    rulesetVersion: `pl-tax-${taxYear}.4`,
+    rulesetVersion: `pl-tax-${taxYear}.5`,
     taxYear,
     pit38Rate: 0.19,
     belkaRate: 0.19,

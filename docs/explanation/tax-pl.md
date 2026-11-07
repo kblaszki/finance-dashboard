@@ -35,15 +35,15 @@ This product is a **filing-grade helper**: it applies a documented, versioned ru
 | Securities capital gains | PIT-38, **19%** flat | `AssetTrade` SELL + `Lot`/`LotClose` on `BROKERAGE` | 1 |
 | Interest / coupons (Belka) | 19% zryczałtowany | Mapped INCOME cash ledger categories (not bond liquidation estimate) | 3 |
 | IKE / IKZE / PPK wrappers | Generally outside PIT-38 until withdrawal | Account type + later withdrawal events | 1 lite / 6 full (`MVP-060`) |
-| Crypto | Separate scale / report | Future crypto lots | 5 (`FR-043`) |
-| Rental | PIT-36 / ryczałt helpers | Property cash flows | 5 (`FR-026`) |
-| Foreign-source aggregates | PIT/ZG helper | Country tags on income | 5 (`FR-028`) |
+| Crypto | Separate scale / report | Placeholder on overview until crypto lots | 5 full (`FR-043`) |
+| Rental | PIT-36 / ryczałt helpers | Placeholder on overview until property domain | 5 full (`FR-026`) |
+| Foreign-source aggregates | PIT/ZG helper | Placeholder on overview until country tags | 5 full (`FR-028`) |
 
 ## Ruleset versioning
 
-Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.4`). Changing a Phase 1–4 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 4 ships as `.4`.
+Code and snapshots stamp `rulesetVersion` as `pl-tax-{YYYY}.{n}` (e.g. `pl-tax-2026.5`). Changing a Phase 1–5 rule bumps `n` for that calendar year. Frozen `TaxYearSnapshot` rows keep the version used at freeze time. Phase 4b+5 lean ships as `.5`.
 
-## Filing-grade rule matrix (Phase 1–4 implemented)
+## Filing-grade rule matrix (Phase 1–5 lean implemented)
 
 Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych** (ustawa o PIT), as commonly applied to capital gains. Article numbers are anchors for implementers; always verify the consolidated text for the tax year.
 
@@ -72,6 +72,7 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | `CA-NO-PIT38-SELL` | Corporate action never creates a taxable SELL | Distinct from disposal | `corporateActions.ts` | Phase 4+ |
 | `POS-XFER-NO-SELL` | Inter-brokerage move of open qty is non-taxable; no PIT-38 sell row | Non-disposal transfer of cost basis | `positionTransfers.ts` | Phase 4b+ |
 | `POS-XFER-FIFO-COST` | Destination lots inherit FIFO slice `unitCost`, `openedAt`, commission share | Preserve acquisition cost | `positionTransfers.ts` | Phase 4b+ |
+| `DERIV-NOTICE` | Informational banner when holdings/sells look derivative-like; no pricing; no PIT-38 inclusion change | Product boundary vs unsupported instruments | `derivativesNotice.ts`, `pit38.ts` | Phase 5+ |
 | `NO-SUBMIT` | No e-Deklaracje / XML / e-Urząd | Product boundary | n/a | all |
 
 **Carryforward register:** rows are **user-asserted** (broker PIT-8C / prior returns), not auto-inferred from app history. Live/frozen reports expose **computed** `carryforwardAppliedPln` / `carryforwardApplications[]`; remaining balances are edited only via CRUD (not auto-decremented on GET or freeze).
@@ -88,7 +89,8 @@ Citations refer to **Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osó
 | 3 | *(shipped)* Belka lean from mapped INCOME cash (not bond card estimate; not FR-033) | FR-027 |
 | 4 | *(shipped lean)* Stock splits + merger/spinoff audit | FR-040 |
 | 4b | *(shipped)* Position transfers between owned BROKERAGE accounts | FR-041 |
-| 5 | Overview, calendar, crypto, rental, PIT/ZG, derivatives notice | FR-045–046, FR-043, FR-026, FR-028, FR-025 |
+| 5 lean | *(shipped)* Overview + calendar checklist + derivatives notice; crypto/rental/PIT-ZG placeholders only | FR-046, FR-045, FR-025 |
+| 5 full | Crypto lots, rental helper, PIT/ZG (still planned) | FR-043, FR-026, FR-028 |
 | 6 | Wrapper withdrawals/contributions; full snapshot correction UX | MVP-060, FR-048 |
 
 ## Related

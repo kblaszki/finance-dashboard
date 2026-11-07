@@ -29,5 +29,5 @@ Stock splits scale open lots (qty/unitCost) without realizing gain; mergers/spin
 
 ## Implementation notes
 
-- FR-041 position transfers remain planned
+- FR-041 position transfers shipped (Phase 4b)
 - Docs: [tax-pl.md](../../../docs/explanation/tax-pl.md), [fifo-cost-basis.md](../../../docs/explanation/fifo-cost-basis.md)

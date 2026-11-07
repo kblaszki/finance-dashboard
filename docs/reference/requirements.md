@@ -58,13 +58,16 @@ Hub: [docs/README.md](../README.md).
 | FR-027 | Belka lean (mapped INCOME) | `TaxBelkaCategory`; `belka` on PIT-38; `GET/PUT /api/tax/belka-categories`; `…/belka.csv` |
 | FR-040 | Stock splits (lean) | `CorporateAction`; `POST/GET …/corporate-actions`; scale open lots; merger/spinoff audit-only |
 | FR-041 | Position transfers | `PositionTransfer`; `POST/GET …/position-transfers`; FIFO cost preserve; BROKERAGE-only |
+| FR-046 | Tax overview hub | `GET /api/tax/:year/overview`; `/tax/:year/overview` + placeholders |
+| FR-045 | Tax calendar checklist | `TaxChecklistItem`; `GET/PATCH …/checklist`; `/tax/calendar` |
+| FR-025 | Derivatives notice | `derivativesNotice` on PIT-38/overview; informational only |
 
 ## Planned / not in this codebase
 
 | Area | Where to look |
 |------|----------------|
 | Password reset (MVP-003) | [mvp/features/auth/password-reset-api.md](../../mvp/features/auth/password-reset-api.md) |
-| Later Polish tax phases | [tax-pl.md](../explanation/tax-pl.md) — Phase 5 hub / crypto / rental / wrappers; [mvp/features/tax/](../../mvp/features/tax/) |
+| Later Polish tax phases | [tax-pl.md](../explanation/tax-pl.md) — Phase 5 full crypto/rental/PIT-ZG / wrappers; [mvp/features/tax/](../../mvp/features/tax/) |
 | Portfolio page (FR-008), budgets, cross-currency trades, … | [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) |
 
 ### Tax phase map (product)
@@ -77,8 +80,8 @@ Hub: [docs/README.md](../README.md).
 | 3 | *(shipped)* Belka lean from mapped INCOME cash | FR-027 |
 | 4 | *(shipped lean)* Stock splits + CA audit | FR-040 |
 | 4b | *(shipped)* Position transfers between BROKERAGE | FR-041 |
-| 4 | Splits / position transfers | FR-040, FR-041 |
-| 5 | Hub, crypto, rental, PIT/ZG, derivatives notice | FR-045, FR-046, FR-043, FR-026, FR-028, FR-025 |
+| 5 lean | *(shipped)* Overview + calendar + derivatives notice; crypto/rental/PIT-ZG placeholders | FR-046, FR-045, FR-025 |
+| 5 full | Crypto lots, rental helper, PIT/ZG (planned) | FR-043, FR-026, FR-028 |
 | 6 | Wrapper withdrawals + full snapshot UX | MVP-060 full, FR-048 full |
 
 Do not invent “implemented” rows for domain FRs until the feature ships and docs-sync updates this page.

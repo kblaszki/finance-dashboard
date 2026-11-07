@@ -5,14 +5,21 @@ audience: both
 related_docs:
   - docs/explanation/tax-pl.md
   - docs/explanation/fifo-cost-basis.md
+  - docs/how-to/tax-calendar.md
+  - docs/how-to/position-transfers.md
   - docs/reference/api.md
 related_code:
   - backend/src/routes/taxRoutes.ts
   - backend/src/domain/pit38.ts
+  - backend/src/domain/taxOverview.ts
+  - backend/src/domain/taxChecklist.ts
   - backend/src/domain/taxLossCarryforward.ts
   - backend/src/domain/belka.ts
   - backend/src/domain/preSellSimulator.ts
+  - backend/src/domain/derivativesNotice.ts
+  - frontend/src/pages/TaxOverviewPage.tsx
   - frontend/src/pages/TaxPit38Page.tsx
+  - frontend/src/pages/TaxCalendarPage.tsx
   - frontend/src/components/account/BrokerageHoldingsPanel.tsx
   - frontend/src/api/taxApi.ts
 ---
@@ -29,18 +36,24 @@ related_code:
 
 ## Steps
 
-1. Open `/tax/:year` (default = current Europe/Warsaw calendar year).
-2. Review **live** sell rows (settlement, proceeds/cost PLN, FX as-of, lot closes), totals, tax due (19%), carryforward applications, and **exclusions** (IKE/IKZE sells).
-3. Under **Belka categories**, check the INCOME categories that are interest/coupon income (demo maps “Interest credit”). Save; the **Belka** section lists matching cash rows and a 19% estimate (IKE/IKZE excluded). Distinct from treasury bond card liquidation Belka.
-4. Maintain **Loss carryforward** on the same page: one row per origin year (`original` + `remaining`). The report applies oldest-first within the 5-year window and ≤50% of original per origin year — it does **not** rewrite remaining; edit remaining yourself after filing.
-5. If FX mids are missing for a non-PLN as-of day (`settlementDate` when set, else trade/cash day), the API fails closed — sync FX and reload.
-6. **Freeze** when the year is ready for archive: stores `TaxYearSnapshot` with `rulesetVersion` + inputs hash (includes Belka cash; remaining CF balances unchanged).
-7. After freeze, **Download CSV** (PIT-38 sells) and **Download Belka CSV**; if you edit trades or Belka-mapped income later, the page shows a **stale** warning — re-freeze after review.
-8. Use live mode to recompute anytime; frozen mode returns the snapshot payload until replaced.
+1. Open `/tax` → redirects to `/tax/{year}/overview` (current Europe/Warsaw calendar year). Tabs: **Overview** · **PIT-38** · **Calendar**.
+2. On **Overview**, scan PIT-38 / Belka summaries, any **derivatives notice**, and placeholders for crypto / rental / PIT-ZG.
+3. Open **PIT-38** (`/tax/:year`). Review **live** sell rows (settlement, proceeds/cost PLN, FX as-of, lot closes), totals, tax due (19%), carryforward applications, and **exclusions** (IKE/IKZE sells).
+4. Under **Belka categories**, check the INCOME categories that are interest/coupon income (demo maps “Interest credit”). Save; the **Belka** section lists matching cash rows and a 19% estimate (IKE/IKZE excluded). Distinct from treasury bond card liquidation Belka.
+5. Maintain **Loss carryforward** on the same page: one row per origin year (`original` + `remaining`). The report applies oldest-first within the 5-year window and ≤50% of original per origin year — it does **not** rewrite remaining; edit remaining yourself after filing.
+6. If FX mids are missing for a non-PLN as-of day (`settlementDate` when set, else trade/cash day), the API fails closed — sync FX and reload.
+7. **Freeze** when the year is ready for archive: stores `TaxYearSnapshot` with `rulesetVersion` (`pl-tax-{YYYY}.5`) + inputs hash (includes Belka cash; remaining CF balances unchanged).
+8. After freeze, **Download CSV** (PIT-38 sells) and **Download Belka CSV**; if you edit trades or Belka-mapped income later, the page shows a **stale** warning — re-freeze after review.
+9. Use **Calendar** (`/tax/calendar`) for the filing checklist — see [tax-calendar.md](tax-calendar.md).
+10. Use live mode to recompute anytime; frozen mode returns the snapshot payload until replaced.
 
 ## Pre-sell estimate
 
 On a `BROKERAGE` account detail, open **New trade**, choose **SELL**, fill qty/price, then **Estimate tax**. This dry-runs FIFO against open lots and shows PLN P&L plus marginal 19% tax — it does not write a trade or recompute the full tax year.
+
+## Position transfers
+
+Move open qty between owned `BROKERAGE` accounts without realizing gain — [position-transfers.md](position-transfers.md).
 
 ## Interpret exclusions
 
@@ -49,10 +62,13 @@ Sells on `IKE` / `IKZE` appear under exclusions only (not in taxable totals). Fu
 ## API sketch
 
 ```http
+GET /api/tax/2025/overview?mode=live
 GET /api/tax/2025/pit38?mode=live
 POST /api/tax/2025/pit38/freeze
 GET /api/tax/2025/pit38.csv
 GET /api/tax/2025/belka.csv
+GET /api/tax/2025/checklist
+PATCH /api/tax/2025/checklist/review_pit38
 GET /api/tax/belka-categories
 PUT /api/tax/belka-categories
 GET /api/tax/loss-carryforwards
