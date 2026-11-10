@@ -7,9 +7,7 @@ import {
   type LedgerTxType,
 } from "./cashLedger";
 import { createTransfer } from "./cashTransfers";
-import { formatYmdUtc } from "./fx";
 import { INSTRUMENT_PROVIDER_TWELVE_DATA } from "./instruments";
-import { upsertInstrumentClose } from "./instrumentValuations";
 import { METAL_YAHOO_SYMBOL, TROY_OUNCE_GRAMS } from "./metalValuation";
 import { quantizeMajorToMinor } from "./money";
 import { tagNameKey } from "./tags";
@@ -1153,35 +1151,33 @@ async function seedDemoPreciousMetals(
   userId: number,
   now: Date,
 ): Promise<void> {
-  const asOfYmd = formatYmdUtc(
-    new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-    ),
-  );
-  const commoditySeed: Array<{
-    symbol: string;
-    name: string;
-    close: number;
-  }> = [
-    { symbol: METAL_YAHOO_SYMBOL.GOLD, name: "Gold Futures (COMEX)", close: 2650 },
-    {
-      symbol: METAL_YAHOO_SYMBOL.SILVER,
-      name: "Silver Futures (COMEX)",
-      close: 31.5,
-    },
-    {
-      symbol: METAL_YAHOO_SYMBOL.PLATINUM,
-      name: "Platinum Futures (NYMEX)",
-      close: 980,
-    },
-    {
-      symbol: METAL_YAHOO_SYMBOL.PALLADIUM,
-      name: "Palladium Futures (NYMEX)",
-      close: 1050,
-    },
-  ];
+  // Allowlisted COMMODITY instruments so seedDemoMarkets can import monthly
+  // Yahoo futures closes from demo-eod.ndjson (GC=F / SI=F / PL=F / PA=F).
+  const commoditySeed: Array<{ symbol: string; name: string; exchange: string }> =
+    [
+      {
+        symbol: METAL_YAHOO_SYMBOL.GOLD,
+        name: "Gold Futures (COMEX)",
+        exchange: "COMEX",
+      },
+      {
+        symbol: METAL_YAHOO_SYMBOL.SILVER,
+        name: "Silver Futures (COMEX)",
+        exchange: "COMEX",
+      },
+      {
+        symbol: METAL_YAHOO_SYMBOL.PLATINUM,
+        name: "Platinum Futures (NYMEX)",
+        exchange: "NYMEX",
+      },
+      {
+        symbol: METAL_YAHOO_SYMBOL.PALLADIUM,
+        name: "Palladium Futures (NYMEX)",
+        exchange: "NYMEX",
+      },
+    ];
   for (const row of commoditySeed) {
-    const instrument = await db.instrument.upsert({
+    await db.instrument.upsert({
       where: {
         provider_providerSymbol: {
           provider: INSTRUMENT_PROVIDER_TWELVE_DATA,
@@ -1191,7 +1187,7 @@ async function seedDemoPreciousMetals(
       create: {
         symbol: row.symbol,
         name: row.name,
-        exchange: "COMEX",
+        exchange: row.exchange,
         currency: "USD",
         assetClass: "COMMODITY",
         provider: INSTRUMENT_PROVIDER_TWELVE_DATA,
@@ -1202,13 +1198,8 @@ async function seedDemoPreciousMetals(
         allowlisted: true,
         assetClass: "COMMODITY",
         name: row.name,
+        exchange: row.exchange,
       },
-    });
-    await upsertInstrumentClose(db, {
-      instrumentId: instrument.id,
-      asOfYmd,
-      close: row.close,
-      source: "yahoo",
     });
   }
 

@@ -107,20 +107,22 @@ export async function seedDemoMarkets(
     valuationsUpserted += 1;
   }
 
-  // Full local export → curated 5 favorites. Sparse committed/test file → symbols in file.
-  const watchlistSymbols =
-    sourceKind === "local-export"
-      ? [...DEMO_MARKET_WATCHLIST_SYMBOLS]
-      : symbolsInFile;
+  // Curated favorites only (equity/index demo tickers) — never dump every
+  // symbol from the history file (e.g. commodity futures in demo-eod.ndjson).
+  const watchlistSymbols = [...DEMO_MARKET_WATCHLIST_SYMBOLS];
 
   for (const providerSymbol of watchlistSymbols) {
     const instrumentId = instrumentBySymbol.get(providerSymbol);
     if (instrumentId == null) {
-      if (
-        sourceKind === "local-export" &&
-        !skippedMissingInstruments.includes(providerSymbol)
-      ) {
-        skippedMissingInstruments.push(providerSymbol);
+      if (!skippedMissingInstruments.includes(providerSymbol)) {
+        // Only note missing curated favorites when the fixture was expected to
+        // cover them (local export) or when they appear elsewhere in the file.
+        if (
+          sourceKind === "local-export" ||
+          symbolsInFile.includes(providerSymbol)
+        ) {
+          skippedMissingInstruments.push(providerSymbol);
+        }
       }
       continue;
     }

@@ -32,7 +32,7 @@ npm run market:seed-universe
 npm run db:seed           # re-attach markets fixture onto demo watchlist
 ```
 
-`seedDemoMarkets` prefers `data/market-history/exports/allowlist-eod.ndjson.gz` when present (full local dump); otherwise committed `demo-eod.ndjson`. It **deletes** prior valuations for symbols in that file, then imports. Demo watchlist uses the curated 5 favorites when loading a full export.
+`seedDemoMarkets` prefers `data/market-history/exports/allowlist-eod.ndjson.gz` when present (full local dump); otherwise committed `demo-eod.ndjson`. It **deletes** prior valuations for symbols in that file, then imports. Demo watchlist always uses the curated 5 equity/index favorites (AAPL, VOO, SPX, XTB, ETFBW20TR) — commodity futures in the fixture are for bullion MTM only, not favorites.
 
 ### Incremental re-seed (keep catalog)
 
@@ -45,7 +45,7 @@ npm run db:seed           # re-attach markets fixture onto demo watchlist
 
 | Surface | Sample content |
 |---------|----------------|
-| `/accounts` | Everyday Checking (BANK/PLN), Euro Travel (BANK/EUR), Brokerage Cash (BROKERAGE/PLN), Brokerage USD (BROKERAGE/USD), Crypto Spot (CRYPTO/USD), Everyday Credit Card (CREDIT_CARD/PLN, debt), IKE Brokerage (IKE/PLN), Rental flat Kraków (REAL_ESTATE/PLN, RYCZAŁT) |
+| `/accounts` | Everyday Checking (BANK/PLN), Euro Travel (BANK/EUR), Brokerage Cash (BROKERAGE/PLN), Brokerage USD (BROKERAGE/USD), Crypto Spot (CRYPTO/USD), Everyday Credit Card (CREDIT_CARD/PLN, debt), IKE Brokerage (IKE/PLN), Bullion Vault (PRECIOUS_METAL/PLN — Au/Ag lots), Rental flat Kraków (REAL_ESTATE/PLN, RYCZAŁT) |
 | `/tax/2026/overview` | PIT-38 sells; PIT/ZG rows with `US`/`DE` `sourceCountry`; crypto BTC sell; rental cash; IKE wrapper event; seeded 2024 loss carryforward |
 | `/categories` | Default roots by ledgerType plus a **demo-only** nest to depth 3 (e.g. Food → Groceries → Supermarket; Salary → Primary job → Base salary; Internal transfer → Investment → Brokerage cash). Empty users still get flat roots only. |
 | `/tags` | Cross-cutting trip/project tags (Italy trip 2026, Home renovation, Kids birthday, …) on matching cash expenses — one tag groups spend across many categories |
@@ -53,7 +53,7 @@ npm run db:seed           # re-attach markets fixture onto demo watchlist
 | `/transfers` | Same-/cross-currency showcase rows, plus monthly Checking → Credit Card payments (450 PLN) and Checking → IKE contributions (500 PLN) for each ledger month — each transfer tagged with a TRANSFER category |
 | `/dashboard` | NBP-converted net-worth buckets + history chart (credit-card debt in liabilities; brokerage equity includes holdings MTM), period KPIs converted into the topbar reporting currency across all accounts (pick PLN/EUR/USD). Seed auto-loads ~24m EUR/USD mids (live NBP, or offline monthly fixture if NBP is unreachable) |
 | `/statistics` | Period KPIs, cashflow chart, and category breakdown across the seeded history (transfer legs excluded). Donut rolls to **tree roots**; detail starts collapsed at roots — expand Food to see Groceries → Supermarket (rolled-up totals) |
-| `/markets` | When catalog + universe are present: demo watchlist (AAPL, VOO, SPX, XTB, ETFBW20TR) with sparse EOD from committed `demo-eod.ndjson` (~1y, one close/month) — no Yahoo/TD on seed |
+| `/markets` | When catalog + universe are present: demo watchlist (AAPL, VOO, SPX, XTB, ETFBW20TR) with sparse EOD from committed `demo-eod.ndjson` (~1y, one close/month) — no Yahoo/TD on seed. Same fixture also carries monthly `GC=F`/`SI=F`/`PL=F`/`PA=F` closes for Bullion Vault MTM |
 
 ## Notes
 

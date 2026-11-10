@@ -20,7 +20,7 @@ related_code:
 ## Prerequisites
 
 - Account type `PRECIOUS_METAL` (any of PLN / EUR / USD)
-- Commodity instruments on the allowlist (`GC=F`, `SI=F`, `PL=F`, `PA=F`) with Yahoo EOD closes — seeded via market universe `commodities.json` / demo seed
+- Commodity instruments on the allowlist (`GC=F`, `SI=F`, `PL=F`, `PA=F`) with Yahoo EOD closes — demo upserts instruments then imports monthly closes from `backend/data/market-history/demo-eod.ndjson` (`provider: twelve_data`, `source: yahoo`); live/universe: `commodities.json` + Yahoo history sync
 - NBP USD (and account FX) mids for conversion into account currency
 
 ## UI
