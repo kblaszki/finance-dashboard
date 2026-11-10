@@ -61,6 +61,7 @@ Never load all docs. Prefer reference for facts, how-to for tasks, explanation f
 | [position-transfers.md](how-to/position-transfers.md) | Move open qty between owned BROKERAGE accounts (FIFO cost preserved) |
 | [tax-calendar.md](how-to/tax-calendar.md) | Tax-year filing checklist + informal deadline blurb |
 | [treasury-bonds.md](how-to/treasury-bonds.md) | Polish retail SP bond lots on TREASURY_BONDS, valuation, capital gains tax estimate |
+| [precious-metals.md](how-to/precious-metals.md) | Investment bullion lots on PRECIOUS_METAL, Yahoo futures MTM |
 | [tax-year-workflow.md](how-to/tax-year-workflow.md) | PIT-38 live/freeze/CSV tax year workflow |
 | [write-integration-tests.md](how-to/write-integration-tests.md) | HTTP / integration tests |
 | [private-deploy.md](how-to/private-deploy.md) | Private single-user deploy |

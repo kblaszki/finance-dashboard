@@ -15,7 +15,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 | done | stub | planned | in_progress | total |
 |------|------|---------|-------------|-------|
-| 34 | 0 | 40 | 0 | 74 |
+| 35 | 0 | 39 | 0 | 74 |
 
 ## Master table
 
@@ -37,7 +37,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 | FR-006 | Extended account types | done | [features/accounts/extended-account-types.md](features/accounts/extended-account-types.md) | /accounts create |
 | FR-012 | Accounts list with type filter | done | [features/accounts/accounts-list-filter.md](features/accounts/accounts-list-filter.md) | /accounts |
 | MVP-026 | Polish retail treasury bond positions | done | [features/accounts/treasury-bond-positions.md](features/accounts/treasury-bond-positions.md) | /accounts/:id TreasuryBondsPanel |
-| FR-032 | Precious metal grams on account | planned | [features/accounts/precious-metal-grams.md](features/accounts/precious-metal-grams.md) | PRECIOUS_METAL account detail |
+| FR-032 | Precious metal bullion positions + Yahoo MTM | done | [features/accounts/precious-metal-grams.md](features/accounts/precious-metal-grams.md) | PRECIOUS_METAL account detail |
 | MVP-010 | Manual revalue and account detail | planned | [features/accounts/account-detail-revalue.md](features/accounts/account-detail-revalue.md) | /accounts/:id |
 | FR-011 | Internal cash transfers with FX suggestion | done | [features/cash-transfers/internal-cash-transfers.md](features/cash-transfers/internal-cash-transfers.md) | /transfers |
 | FR-018 | Transaction categories (splits deferred) | done | [features/cash-transfers/transaction-categories-splits.md](features/cash-transfers/transaction-categories-splits.md) | /accounts/:id ledger |
@@ -111,7 +111,7 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 - **done** [FR-006 Extended account types](features/accounts/extended-account-types.md)
 - **done** [FR-012 Accounts list with type filter](features/accounts/accounts-list-filter.md)
 - **done** [MVP-026 Polish retail treasury bond positions](features/accounts/treasury-bond-positions.md)
-- **planned** [FR-032 Precious metal grams on account](features/accounts/precious-metal-grams.md)
+- **done** [FR-032 Precious metal bullion positions + Yahoo MTM](features/accounts/precious-metal-grams.md)
 - **planned** [MVP-010 Manual revalue and account detail](features/accounts/account-detail-revalue.md)
 
 ### cash-transfers

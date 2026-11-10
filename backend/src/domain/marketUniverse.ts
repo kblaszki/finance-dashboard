@@ -28,13 +28,14 @@ export type SeedUniverseResult = {
   warnings: string[];
 };
 
-const ASSET_SET = new Set<string>([...INSTRUMENT_ASSET_CLASSES, "INDEX"]);
+const ASSET_SET = new Set<string>([...INSTRUMENT_ASSET_CLASSES]);
 
 const UNIVERSE_FILES = [
   "sp500.json",
   "gpw-wig20-mwig40.json",
   "indices.json",
   "etfs.json",
+  "commodities.json",
 ] as const;
 
 /** Former GPW tickers removed/renamed — drop from allowlist on seed. */

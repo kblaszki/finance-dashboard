@@ -74,6 +74,10 @@ export function supportsTreasuryBonds(accountType: string): boolean {
   return String(accountType).trim().toUpperCase() === "TREASURY_BONDS";
 }
 
+export function supportsPreciousMetals(accountType: string): boolean {
+  return String(accountType).trim().toUpperCase() === "PRECIOUS_METAL";
+}
+
 export type CreateAccountInput = {
   name: string;
   currency?: string;

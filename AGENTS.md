@@ -48,6 +48,7 @@ Shipped FR map: [docs/reference/requirements.md](docs/reference/requirements.md)
 | [docs/how-to/position-transfers.md](docs/how-to/position-transfers.md) | Brokerage position transfers (FIFO cost preserved) |
 | [docs/how-to/tax-calendar.md](docs/how-to/tax-calendar.md) | Tax filing checklist / calendar |
 | [docs/how-to/treasury-bonds.md](docs/how-to/treasury-bonds.md) | Polish retail SP bond lots on TREASURY_BONDS |
+| [docs/how-to/precious-metals.md](docs/how-to/precious-metals.md) | Investment bullion on PRECIOUS_METAL (Yahoo GC=F/SI=F/…) |
 | [docs/how-to/tax-year-workflow.md](docs/how-to/tax-year-workflow.md) | PIT-38 live/freeze/CSV for a tax year |
 | [docs/explanation/tax-pl.md](docs/explanation/tax-pl.md) | PL tax regimes + filing-grade rule matrix (law anchors) |
 | [docs/explanation/fifo-cost-basis.md](docs/explanation/fifo-cost-basis.md) | FIFO lots as tax cost basis |

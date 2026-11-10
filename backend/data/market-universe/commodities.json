@@ -1,0 +1,42 @@
+[
+  {
+    "symbol": "GC=F",
+    "name": "Gold Futures (COMEX)",
+    "assetClass": "COMMODITY",
+    "exchange": "COMEX",
+    "country": "United States",
+    "currency": "USD",
+    "providerSymbol": "GC=F",
+    "historySource": "yahoo"
+  },
+  {
+    "symbol": "SI=F",
+    "name": "Silver Futures (COMEX)",
+    "assetClass": "COMMODITY",
+    "exchange": "COMEX",
+    "country": "United States",
+    "currency": "USD",
+    "providerSymbol": "SI=F",
+    "historySource": "yahoo"
+  },
+  {
+    "symbol": "PL=F",
+    "name": "Platinum Futures (NYMEX)",
+    "assetClass": "COMMODITY",
+    "exchange": "NYMEX",
+    "country": "United States",
+    "currency": "USD",
+    "providerSymbol": "PL=F",
+    "historySource": "yahoo"
+  },
+  {
+    "symbol": "PA=F",
+    "name": "Palladium Futures (NYMEX)",
+    "assetClass": "COMMODITY",
+    "exchange": "NYMEX",
+    "country": "United States",
+    "currency": "USD",
+    "providerSymbol": "PA=F",
+    "historySource": "yahoo"
+  }
+]

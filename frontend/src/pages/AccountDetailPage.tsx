@@ -4,10 +4,12 @@ import {
   fetchAccount,
   fetchAccountBalanceHistory,
   supportsAssetTrades,
+  supportsPreciousMetals,
   supportsTreasuryBonds,
   updateAccount,
 } from "../api/accountsApi";
 import { BrokerageHoldingsPanel } from "../components/account/BrokerageHoldingsPanel";
+import { PreciousMetalsPanel } from "../components/account/PreciousMetalsPanel";
 import { TreasuryBondsPanel } from "../components/account/TreasuryBondsPanel";
 import { fetchCategories } from "../api/categoriesApi";
 import { fetchTags } from "../api/tagsApi";
@@ -336,6 +338,16 @@ export function AccountDetailPage() {
       {account && supportsTreasuryBonds(account.accountType) && (
         <div className="form-section-gap">
           <TreasuryBondsPanel
+            accountId={accountId}
+            currency={account.currency}
+            onChanged={() => void refresh()}
+          />
+        </div>
+      )}
+
+      {account && supportsPreciousMetals(account.accountType) && (
+        <div className="form-section-gap">
+          <PreciousMetalsPanel
             accountId={accountId}
             currency={account.currency}
             onChanged={() => void refresh()}

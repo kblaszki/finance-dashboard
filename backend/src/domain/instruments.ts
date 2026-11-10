@@ -3,7 +3,12 @@ import { badRequest, notFound } from "../lib/errors";
 import type { TwelveDataCatalogRow } from "./twelveDataClient";
 
 export const INSTRUMENT_PROVIDER_TWELVE_DATA = "twelve_data";
-export const INSTRUMENT_ASSET_CLASSES = ["STOCK", "ETF", "INDEX"] as const;
+export const INSTRUMENT_ASSET_CLASSES = [
+  "STOCK",
+  "ETF",
+  "INDEX",
+  "COMMODITY",
+] as const;
 export type InstrumentAssetClass = (typeof INSTRUMENT_ASSET_CLASSES)[number];
 
 export const INSTRUMENT_SEARCH_SCOPES = ["allowlist", "catalog"] as const;

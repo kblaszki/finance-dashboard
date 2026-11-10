@@ -26,6 +26,7 @@ import { createMarketsRouter } from "./marketsRoutes";
 import { createAppConfigRouter } from "./appConfigRoutes";
 import { createAssetTradesRouter } from "./assetTradesRoutes";
 import { createBondPositionsRouter } from "./bondPositionsRoutes";
+import { createMetalPositionsRouter } from "./metalPositionsRoutes";
 import { createCorporateActionsRouter } from "./corporateActionsRoutes";
 import { createPositionTransfersRouter } from "./positionTransfersRoutes";
 import { createTaxRouter } from "./taxRoutes";
@@ -145,6 +146,13 @@ export function mountApiRouters(app: Express, prisma: PrismaClient): void {
   );
   app.use(
     createBondPositionsRouter({
+      prisma,
+      requireAuth,
+      uid,
+    }),
+  );
+  app.use(
+    createMetalPositionsRouter({
       prisma,
       requireAuth,
       uid,

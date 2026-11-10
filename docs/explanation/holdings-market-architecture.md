@@ -74,7 +74,7 @@ Mark-to-market never stores prices on `Holding`; it reads latest collapsed close
 ## Still out of scope / next
 
 - Full `/portfolio` page and bucket filters (FR-008)
-- CRYPTO / precious-metal asset trades; IKE/IKZE bond sleeve; GUS auto rates / roll wizard / Catalyst
+- CRYPTO asset trades; IKE/IKZE bond sleeve; GUS auto rates / roll wizard / Catalyst (precious-metal bullion uses `MetalPosition` + Yahoo futures MTM, not equity trades)
 - Cross-currency trades and holdings FX inside MTM
 - Corporate actions, tax lots UI, broker CSV import
 - React Query / global fetch cache

@@ -17,6 +17,7 @@ import {
   netWorthFixture,
   periodSummaryFixture,
   bondPositionsListFixture,
+  metalPositionsListFixture,
   pit38ReportFixture,
   taxOverviewFixture,
   transferImportPreviewFixture,
@@ -24,6 +25,7 @@ import {
   watchlistItemFixture,
 } from "./fixtures/apiContracts";
 import type { BondPositionsListResponse } from "./bondPositionsApi";
+import type { MetalPositionsListResponse } from "./metalPositionsApi";
 import type { Pit38Report, TaxOverview } from "./taxApi";
 import type { Account, AccountBalanceHistory } from "./accountsApi";
 import type { AppConfig } from "./appConfigApi";
@@ -156,5 +158,12 @@ describe("API contract fixtures", () => {
     expect(bonds.positions[0]?.seriesCode).toBe("COI0328");
     expect(bonds.positions[0]?.valuation.capitalGainsTaxEstimate).toBe(10.45);
     expect(bonds.totals.grossValue).toBe(1065);
+  });
+
+  it("metal positions list fixture matches types", () => {
+    const metals: MetalPositionsListResponse = metalPositionsListFixture;
+    expect(metals.positions[0]?.metal).toBe("GOLD");
+    expect(metals.positions[0]?.yahooSymbol).toBe("GC=F");
+    expect(metals.totals.priceMissing).toBe(false);
   });
 });

@@ -9,10 +9,11 @@ import {
 } from "./instruments";
 import { isValuationFresh } from "./instrumentValuations";
 
-test("assertAssetClass accepts STOCK ETF and INDEX", () => {
+test("assertAssetClass accepts STOCK ETF INDEX and COMMODITY", () => {
   assert.equal(assertAssetClass("stock"), "STOCK");
   assert.equal(assertAssetClass("ETF"), "ETF");
   assert.equal(assertAssetClass("INDEX"), "INDEX");
+  assert.equal(assertAssetClass("COMMODITY"), "COMMODITY");
   assert.throws(() => assertAssetClass("CRYPTO"), /assetClass/);
 });
 

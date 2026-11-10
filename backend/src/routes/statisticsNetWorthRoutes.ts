@@ -17,6 +17,12 @@ import {
   mergeHoldingsWithBondGross,
 } from "../domain/bondPositions";
 import {
+  loadMetalPositionsForAccounts,
+  loadMetalValuationsForReplay,
+  metalGrossByAccountIds,
+  metalGrossFromPositionsAsOf,
+} from "../domain/metalPositions";
+import {
   holdingsValueByAccountIds,
   holdingsValuesAsOf,
 } from "../domain/portfolioValuation";
@@ -55,9 +61,19 @@ export function createStatisticsNetWorthRouter(deps: StatisticsDeps): Router {
           },
         });
         const accountIds = accounts.map((a) => a.id);
+        const getMid = (code: "EUR" | "USD", asOfDate: Date) =>
+          getMidOnOrBefore(prisma, code, asOfDate);
         const holdingsByAccount = mergeHoldingsWithBondGross(
-          await holdingsValueByAccountIds(prisma, accountIds),
-          await bondGrossByAccountIds(prisma, accountIds, asOfDay),
+          mergeHoldingsWithBondGross(
+            await holdingsValueByAccountIds(prisma, accountIds),
+            await bondGrossByAccountIds(prisma, accountIds, asOfDay),
+          ),
+          await metalGrossByAccountIds(
+            prisma,
+            accounts.map((a) => ({ id: a.id, currency: a.currency })),
+            getMid,
+            asOfDay,
+          ),
         );
         res.json(
           await aggregateNetWorth({
@@ -69,8 +85,7 @@ export function createStatisticsNetWorthRouter(deps: StatisticsDeps): Router {
               cashBalance: minorToDecimal(account.cashBalance),
               holdingsValue: holdingsByAccount.get(account.id) ?? 0,
             })),
-            getMid: (code, asOfDate) =>
-              getMidOnOrBefore(prisma, code, asOfDate),
+            getMid,
             getMidRow: async (code, asOfDate) => {
               const row = await getMidRowOnOrBefore(prisma, code, asOfDate);
               return { mid: row.mid, rateDate: row.rateDate };
@@ -193,6 +208,20 @@ export function createStatisticsNetWorthRouter(deps: StatisticsDeps): Router {
           prisma,
           accountIds,
         );
+        const metalPositions = await loadMetalPositionsForAccounts(
+          prisma,
+          accountIds,
+        );
+        const metalReplay = await loadMetalValuationsForReplay(
+          prisma,
+          windowStart,
+          historyEnd,
+        );
+        const currencyById = new Map(
+          accounts.map((a) => [a.id, a.currency] as const),
+        );
+        const getMid = (code: "EUR" | "USD", asOfDate: Date) =>
+          getMidOnOrBefore(prisma, code, asOfDate);
 
         res.json(
           await aggregateNetWorthHistory({
@@ -214,8 +243,8 @@ export function createStatisticsNetWorthRouter(deps: StatisticsDeps): Router {
                 transactions,
               };
             }),
-            holdingsValueForExclusive: async (exclusive) =>
-              mergeHoldingsWithBondGross(
+            holdingsValueForExclusive: async (exclusive) => {
+              const withBonds = mergeHoldingsWithBondGross(
                 holdingsValuesAsOf(
                   accountIds,
                   assetTrades,
@@ -223,7 +252,19 @@ export function createStatisticsNetWorthRouter(deps: StatisticsDeps): Router {
                   exclusive,
                 ),
                 bondGrossFromPositions(bondPositions, exclusive),
-              ),
+              );
+              return mergeHoldingsWithBondGross(
+                withBonds,
+                await metalGrossFromPositionsAsOf(
+                  metalPositions,
+                  currencyById,
+                  metalReplay.instruments,
+                  metalReplay.valuations,
+                  exclusive,
+                  getMid,
+                ),
+              );
+            },
             getMidRow: async (code, asOfDate) => {
               const row = await getMidRowOnOrBefore(prisma, code, asOfDate);
               return { mid: row.mid, rateDate: row.rateDate };

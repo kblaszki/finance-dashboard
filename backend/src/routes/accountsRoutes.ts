@@ -23,6 +23,13 @@ import {
   loadBondPositionsForAccounts,
   mergeHoldingsWithBondGross,
 } from "../domain/bondPositions";
+import { getMidOnOrBefore } from "../domain/fxRates";
+import {
+  loadMetalPositionsForAccounts,
+  loadMetalValuationsForReplay,
+  metalGrossByAccountIds,
+  metalGrossFromPositionsAsOf,
+} from "../domain/metalPositions";
 import {
   holdingsValueByAccountIds,
   holdingsValuesAsOf,
@@ -117,9 +124,18 @@ export function createAccountsRouter(deps: AccountsDeps): Router {
         orderBy: { createdAt: "desc" },
       });
       const accountIds = accounts.map((a) => a.id);
+      const getMid = (code: "EUR" | "USD", asOf: Date) =>
+        getMidOnOrBefore(prisma, code, asOf);
       const holdingsByAccount = mergeHoldingsWithBondGross(
-        await holdingsValueByAccountIds(prisma, accountIds),
-        await bondGrossByAccountIds(prisma, accountIds),
+        mergeHoldingsWithBondGross(
+          await holdingsValueByAccountIds(prisma, accountIds),
+          await bondGrossByAccountIds(prisma, accountIds),
+        ),
+        await metalGrossByAccountIds(
+          prisma,
+          accounts.map((a) => ({ id: a.id, currency: a.currency })),
+          getMid,
+        ),
       );
       res.json(
         accounts.map((account) =>
@@ -174,9 +190,18 @@ export function createAccountsRouter(deps: AccountsDeps): Router {
     try {
       const id = parseIdParam(req.params.id);
       const account = await findOwnedAccount(prisma, uid(req), id);
+      const getMid = (code: "EUR" | "USD", asOf: Date) =>
+        getMidOnOrBefore(prisma, code, asOf);
       const holdingsByAccount = mergeHoldingsWithBondGross(
-        await holdingsValueByAccountIds(prisma, [id]),
-        await bondGrossByAccountIds(prisma, [id]),
+        mergeHoldingsWithBondGross(
+          await holdingsValueByAccountIds(prisma, [id]),
+          await bondGrossByAccountIds(prisma, [id]),
+        ),
+        await metalGrossByAccountIds(
+          prisma,
+          [{ id, currency: account.currency }],
+          getMid,
+        ),
       );
       res.json(
         accountPayload(account, {
@@ -240,12 +265,34 @@ export function createAccountsRouter(deps: AccountsDeps): Router {
           end,
         );
         const bondPositions = await loadBondPositionsForAccounts(prisma, [id]);
+        const metalPositions = await loadMetalPositionsForAccounts(prisma, [
+          id,
+        ]);
+        const metalReplay = await loadMetalValuationsForReplay(
+          prisma,
+          windowStart,
+          end,
+        );
+        const getMid = (code: "EUR" | "USD", asOf: Date) =>
+          getMidOnOrBefore(prisma, code, asOf);
+        const currencyById = new Map([[id, account.currency]]);
         const holdingsValueByMonth = new Map<string, number>();
         for (const monthKey of months) {
           const { end: exclusive } = parseMonthParam(monthKey);
-          const byAccount = mergeHoldingsWithBondGross(
+          const withBonds = mergeHoldingsWithBondGross(
             holdingsValuesAsOf([id], assetTrades, valuations, exclusive),
             bondGrossFromPositions(bondPositions, exclusive),
+          );
+          const byAccount = mergeHoldingsWithBondGross(
+            withBonds,
+            await metalGrossFromPositionsAsOf(
+              metalPositions,
+              currencyById,
+              metalReplay.instruments,
+              metalReplay.valuations,
+              exclusive,
+              getMid,
+            ),
           );
           holdingsValueByMonth.set(monthKey, byAccount.get(id) ?? 0);
         }
@@ -316,9 +363,18 @@ export function createAccountsRouter(deps: AccountsDeps): Router {
           data,
         });
       });
+      const getMid = (code: "EUR" | "USD", asOf: Date) =>
+        getMidOnOrBefore(prisma, code, asOf);
       const holdingsByAccount = mergeHoldingsWithBondGross(
-        await holdingsValueByAccountIds(prisma, [id]),
-        await bondGrossByAccountIds(prisma, [id]),
+        mergeHoldingsWithBondGross(
+          await holdingsValueByAccountIds(prisma, [id]),
+          await bondGrossByAccountIds(prisma, [id]),
+        ),
+        await metalGrossByAccountIds(
+          prisma,
+          [{ id, currency: updated.currency }],
+          getMid,
+        ),
       );
       res.json(
         accountPayload(updated, {

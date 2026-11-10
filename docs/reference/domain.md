@@ -72,7 +72,7 @@ User-scoped financial account. Create accepts allow-listed types; `accountType` 
 |-------|------|-------|
 | id | Int | PK, autoincrement |
 | userId | Int | FK → User |
-| accountType | String | `BANK`, `BROKERAGE`, `CRYPTO`, `PRECIOUS_METAL`, `REAL_ESTATE`, `CREDIT_CARD`, `IKE`, `IKZE`, `TREASURY_BONDS`, `OTHER`, `MANUAL` (omit/blank → `BANK`). `CREDIT_CARD` uses signed `cashBalance` (≤ 0 = debt). `BROKERAGE` / `IKE` / `IKZE` support asset trades + holdings MTM. `TREASURY_BONDS` supports `BondPosition` (retail SP); other types remain cash-only for trades. |
+| accountType | String | `BANK`, `BROKERAGE`, `CRYPTO`, `PRECIOUS_METAL`, `REAL_ESTATE`, `CREDIT_CARD`, `IKE`, `IKZE`, `TREASURY_BONDS`, `OTHER`, `MANUAL` (omit/blank → `BANK`). `CREDIT_CARD` uses signed `cashBalance` (≤ 0 = debt). `BROKERAGE` / `IKE` / `IKZE` support asset trades + holdings MTM. `TREASURY_BONDS` supports `BondPosition` (retail SP). `PRECIOUS_METAL` supports `MetalPosition` (bullion MTM via Yahoo futures). Other types remain cash-only for trades. |
 | name | String | Unique per user (`@@unique([userId, name])`) |
 | currency | String | FX whitelist only: `PLN`, `EUR`, or `USD` (stored uppercase). Create/PATCH reject other codes |
 | cashBalance | Int | Working cash in minor units (cents). API JSON uses major units |
@@ -83,7 +83,7 @@ User-scoped financial account. Create accepts allow-listed types; `accountType` 
 | createdAt | DateTime | Default now |
 | updatedAt | DateTime | `@updatedAt` |
 
-Indexes: `[userId, accountType]`. API responses expose `cashBalance`, `holdingsValue` (equity MTM **or** treasury bond gross for `TREASURY_BONDS`), and `totalEquity` (= cash + holdingsValue in account currency); `totalBalance` remains an alias of cash for older clients. Allow-list: `backend/src/domain/accountTypes.ts`. Relations: `cashTransactions` → `CashTransaction[]` (`onDelete: Cascade`); `transfersFrom` / `transfersTo` → `CashTransfer[]` (`onDelete: Restrict` — delete account while transfers exist → API `409`); `holdings` → `Holding[]` (`onDelete: Cascade`); `assetTrades` → `AssetTrade[]` (`onDelete: Restrict`); `bondPositions` → `BondPosition[]` (`onDelete: Cascade`); `csvImportPresets` → `CsvImportPreset[]` (`onDelete: Cascade`); `importBatches` → `ImportBatch[]` (`onDelete: Cascade`).
+Indexes: `[userId, accountType]`. API responses expose `cashBalance`, `holdingsValue` (equity MTM **and/or** treasury bond gross **and/or** precious-metal gross), and `totalEquity` (= cash + holdingsValue in account currency); `totalBalance` remains an alias of cash for older clients. Allow-list: `backend/src/domain/accountTypes.ts`. Relations: `cashTransactions` → `CashTransaction[]` (`onDelete: Cascade`); `transfersFrom` / `transfersTo` → `CashTransfer[]` (`onDelete: Restrict` — delete account while transfers exist → API `409`); `holdings` → `Holding[]` (`onDelete: Cascade`); `assetTrades` → `AssetTrade[]` (`onDelete: Restrict`); `bondPositions` → `BondPosition[]` (`onDelete: Cascade`); `metalPositions` → `MetalPosition[]` (`onDelete: Cascade`); `csvImportPresets` → `CsvImportPreset[]` (`onDelete: Cascade`); `importBatches` → `ImportBatch[]` (`onDelete: Cascade`).
 
 ## TaxYearSnapshot
 
@@ -195,6 +195,27 @@ Polish retail treasury bond lot on a `TREASURY_BONDS` account (not equity `Holdi
 | createdAt / updatedAt | DateTime | |
 
 Indexes: `[accountId]`, `[accountId, maturityDate]`. Domain helpers: `backend/src/domain/bondPositions.ts`.
+
+## MetalPosition
+
+Investment bullion lot on a `PRECIOUS_METAL` account (not equity `Holding`). Metals: `GOLD` \| `SILVER` \| `PLATINUM` \| `PALLADIUM`. Forms: `BULLION_BAR` \| `INVESTMENT_COIN`. Fine mass = quantity × unitMassGrams × purity. MTM uses Yahoo futures USD/oz (`GC=F` / `SI=F` / `PL=F` / `PA=F` via allowlisted `Instrument` + `InstrumentValuation`) converted with NBP FX into account currency. Domain: `metalValuation.ts`, `metalPositions.ts`.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| accountId | Int | FK → Account (`onDelete: Cascade`) |
+| metal | String | See above |
+| form | String | Bullion bar or investment coin |
+| quantity | Decimal | Number of units |
+| unitMassGrams | Decimal | Gross mass per unit (g) |
+| purity | Decimal | Fine fraction (0, 1] |
+| purchasedAt | DateTime | Purchase date |
+| unitCost | Decimal | Cost per unit in costCurrency |
+| costCurrency | String | `PLN` \| `EUR` \| `USD` |
+| notes | String? | Optional |
+| createdAt / updatedAt | DateTime | |
+
+Indexes: `[accountId]`, `[accountId, metal]`.
 
 ## CsvImportPreset
 
@@ -319,7 +340,7 @@ Global market catalog (no `userId`). Full table from Twelve Data via `market:syn
 | micCode | String? | Optional MIC |
 | country | String? | Optional country |
 | currency | String | Quote currency (e.g. `USD`) |
-| assetClass | String | `STOCK` \| `ETF` \| `INDEX` |
+| assetClass | String | `STOCK` \| `ETF` \| `INDEX` \| `COMMODITY` (Yahoo futures for metal MTM) |
 | provider | String | Default `twelve_data` |
 | providerSymbol | String | Symbol passed to Twelve Data APIs |
 | allowlisted | Boolean | Default `false`; Markets search + quote/history universe |

@@ -43,6 +43,7 @@ before(async () => {
     ]),
   );
   fs.writeFileSync(path.join(tmpDir, "etfs.json"), "[]");
+  fs.writeFileSync(path.join(tmpDir, "commodities.json"), "[]");
 });
 
 after(async () => {

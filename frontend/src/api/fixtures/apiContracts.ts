@@ -23,6 +23,7 @@ import type {
 } from "../transfersApi";
 import type { WatchlistItem } from "../watchlistApi";
 import type { BondPositionsListResponse } from "../bondPositionsApi";
+import type { MetalPositionsListResponse } from "../metalPositionsApi";
 import type { Pit38Report, TaxOverview } from "../taxApi";
 
 export const authUserFixture: AuthUser = {
@@ -335,6 +336,46 @@ export const bondPositionsListFixture: BondPositionsListResponse = {
     nominalValue: 1000,
     grossValue: 1065,
     liquidationNet: 1044.55,
+  },
+};
+
+export const metalPositionsListFixture: MetalPositionsListResponse = {
+  positions: [
+    {
+      id: 1,
+      accountId: 5,
+      metal: "GOLD",
+      form: "BULLION_BAR",
+      quantity: 1,
+      unitMassGrams: 31.1034768,
+      purity: 0.9999,
+      purchasedAt: "2025-06-01T00:00:00.000Z",
+      unitCost: 8000,
+      costCurrency: "PLN",
+      notes: null,
+      createdAt: "2025-06-01T00:00:00.000Z",
+      updatedAt: "2025-06-01T00:00:00.000Z",
+      yahooSymbol: "GC=F",
+      valuation: {
+        fineMassGrams: 31.1003665,
+        fineMassTroyOz: 0.9999,
+        priceUsdPerOz: 2000,
+        priceAsOf: "2026-01-15",
+        priceMissing: false,
+        grossValueUsd: 1999.8,
+        grossValueAccountCcy: 7999.2,
+        costBasisAccountCcy: 8000,
+        unrealizedPnlAccountCcy: -0.8,
+        fxMissing: false,
+      },
+    },
+  ],
+  totals: {
+    fineMassGrams: 31.1,
+    grossValue: 7999.2,
+    costBasis: 8000,
+    unrealizedPnl: -0.8,
+    priceMissing: false,
   },
 };
 
@@ -986,6 +1027,29 @@ function assertBondPositionsListShape(value: BondPositionsListResponse): void {
   }
 }
 
+function assertMetalPositionsListShape(value: MetalPositionsListResponse): void {
+  if (!Array.isArray(value.positions)) {
+    throw new Error("metalPositions.positions");
+  }
+  if (typeof value.totals.grossValue !== "number") {
+    throw new Error("metalPositions.totals.grossValue");
+  }
+  if (typeof value.totals.priceMissing !== "boolean") {
+    throw new Error("metalPositions.totals.priceMissing");
+  }
+  for (const [i, pos] of value.positions.entries()) {
+    if (typeof pos.metal !== "string") {
+      throw new Error(`metalPositions.positions[${i}].metal`);
+    }
+    if (typeof pos.valuation.fineMassGrams !== "number") {
+      throw new Error(`metalPositions.positions[${i}].valuation.fineMassGrams`);
+    }
+    if (typeof pos.valuation.priceMissing !== "boolean") {
+      throw new Error(`metalPositions.positions[${i}].valuation.priceMissing`);
+    }
+  }
+}
+
 export function validateApiContractFixtures(): void {
   assertAuthUserShape(authUserFixture);
   assertAuthConfigShape(authConfigFixture);
@@ -1008,4 +1072,5 @@ export function validateApiContractFixtures(): void {
   assertTaxOverviewShape(taxOverviewFixture);
   assertPit38ReportShape(pit38ReportFixture);
   assertBondPositionsListShape(bondPositionsListFixture);
+  assertMetalPositionsListShape(metalPositionsListFixture);
 }

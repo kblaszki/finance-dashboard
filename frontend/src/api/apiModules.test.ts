@@ -30,6 +30,7 @@ import {
   updateAccount,
   deleteAccount,
   supportsAssetTrades,
+  supportsPreciousMetals,
   supportsTreasuryBonds,
 } from './accountsApi'
 import { fetchAccountHoldings } from './holdingsApi'
@@ -44,6 +45,12 @@ import {
   updateBondPosition,
   deleteBondPosition,
 } from './bondPositionsApi'
+import {
+  fetchMetalPositions,
+  createMetalPosition,
+  updateMetalPosition,
+  deleteMetalPosition,
+} from './metalPositionsApi'
 import {
   fetchCorporateActions,
   createCorporateAction,
@@ -607,6 +614,8 @@ describe('API modules', () => {
     expect(supportsAssetTrades('BANK')).toBe(false)
     expect(supportsTreasuryBonds('TREASURY_BONDS')).toBe(true)
     expect(supportsTreasuryBonds('BROKERAGE')).toBe(false)
+    expect(supportsPreciousMetals('PRECIOUS_METAL')).toBe(true)
+    expect(supportsPreciousMetals('BROKERAGE')).toBe(false)
   })
 
   it('bondPositionsApi calls correct endpoints', async () => {
@@ -640,6 +649,39 @@ describe('API modules', () => {
     await deleteBondPosition(4, 2)
     expect(apiClient.delete).toHaveBeenCalledWith(
       '/api/accounts/4/bond-positions/2',
+    )
+  })
+
+  it('metalPositionsApi calls correct endpoints', async () => {
+    await fetchMetalPositions(5)
+    expect(apiClient.get).toHaveBeenCalledWith(
+      '/api/accounts/5/metal-positions',
+    )
+
+    await createMetalPosition(5, {
+      metal: 'GOLD',
+      form: 'BULLION_BAR',
+      quantity: 1,
+      unitMassGrams: 31.1034768,
+      purity: 0.9999,
+      purchasedAt: '2025-06-01T12:00:00.000Z',
+      unitCost: 8000,
+      costCurrency: 'PLN',
+    })
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/api/accounts/5/metal-positions',
+      expect.objectContaining({ metal: 'GOLD', quantity: 1 }),
+    )
+
+    await updateMetalPosition(5, 2, { quantity: 2 })
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      '/api/accounts/5/metal-positions/2',
+      { quantity: 2 },
+    )
+
+    await deleteMetalPosition(5, 2)
+    expect(apiClient.delete).toHaveBeenCalledWith(
+      '/api/accounts/5/metal-positions/2',
     )
   })
 

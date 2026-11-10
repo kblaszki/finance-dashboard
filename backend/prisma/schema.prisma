@@ -100,6 +100,7 @@ model Account {
   holdings        Holding[]
   assetTrades     AssetTrade[]
   bondPositions   BondPosition[]
+  metalPositions  MetalPosition[]
   corporateActions CorporateAction[]
   positionTransfersFrom PositionTransfer[] @relation("PositionTransferFrom")
   positionTransfersTo   PositionTransfer[] @relation("PositionTransferTo")
@@ -107,6 +108,33 @@ model Account {
 
   @@unique([userId, name])
   @@index([userId, accountType])
+}
+
+/// Investment bullion lot on a PRECIOUS_METAL account (not equity Holding).
+model MetalPosition {
+  id             Int      @id @default(autoincrement())
+  accountId      Int
+  /// GOLD | SILVER | PLATINUM | PALLADIUM
+  metal          String
+  /// BULLION_BAR | INVESTMENT_COIN
+  form           String
+  quantity       Decimal
+  /// Gross mass per unit in grams.
+  unitMassGrams  Decimal
+  /// Fine purity fraction e.g. 0.9999.
+  purity         Decimal
+  purchasedAt    DateTime
+  /// Acquisition cost per unit (major units) in costCurrency.
+  unitCost       Decimal
+  /// PLN | EUR | USD
+  costCurrency   String
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  account        Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([accountId, metal])
 }
 
 /// Polish retail treasury bond lot on a TREASURY_BONDS account (not equity Holding).
@@ -284,7 +312,7 @@ model Instrument {
   country        String?
   /// Quote currency from provider (e.g. USD).
   currency       String    @default("USD")
-  /// STOCK | ETF | INDEX
+  /// STOCK | ETF | INDEX | COMMODITY
   assetClass     String
   /// twelve_data
   provider       String    @default("twelve_data")
