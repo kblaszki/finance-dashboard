@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { applyAssetTrade } from "./assetTrades";
 import { utcDateFromYmd } from "./fx";
+import { upsertInstrumentClosesBatch } from "./instrumentValuations";
 import { INSTRUMENT_PROVIDER_TWELVE_DATA } from "./instruments";
 import { quantizeMajorToMinor } from "./money";
 import { DEMO_ACCOUNT_NAMES } from "./seedDemoPortfolio";
@@ -159,23 +160,16 @@ export async function seedDemoTaxExtras(
       },
       update: { name: "Demo Bitcoin", assetClass: "CRYPTO" },
     });
-    await db.instrumentValuation.createMany({
-      data: [
-        {
-          instrumentId: instrument.id,
-          asOfDate: utcDateFromYmd("2026-01-15"),
-          close: new Prisma.Decimal(42000),
-          source: "manual",
-        },
-        {
-          instrumentId: instrument.id,
-          asOfDate: utcDateFromYmd("2026-08-15"),
-          close: new Prisma.Decimal(58000),
-          source: "manual",
-        },
+    // SQLite Prisma createMany has no skipDuplicates — upsert closes instead.
+    await upsertInstrumentClosesBatch(
+      db,
+      instrument.id,
+      [
+        { asOfYmd: "2026-01-15", close: 42000 },
+        { asOfYmd: "2026-08-15", close: 58000 },
       ],
-      skipDuplicates: true,
-    });
+      "manual",
+    );
 
     const buyQty = new Prisma.Decimal("0.02");
     const sellQty = new Prisma.Decimal("0.01");
