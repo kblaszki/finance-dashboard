@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { fetchAccounts } from "../api/accountsApi";
 import {
   createWrapperEvent,
   deleteWrapperEvent,
@@ -16,6 +15,7 @@ import {
 import { TaxWrapperEventsCard } from "../components/tax/TaxWrapperEventsCard";
 import { StatusBlock } from "../components/ui/StatusBlock";
 import { useAsyncData } from "../hooks/useAsyncData";
+import { useCurrency } from "../state/currency";
 import { formatMoney } from "../utils/format";
 
 function currentWarsawYear(): number {
@@ -56,8 +56,7 @@ export function TaxOverviewPage() {
   );
   const { data, error, loading, reload } = useAsyncData(load);
 
-  const loadAccounts = useCallback(() => fetchAccounts(), []);
-  const { data: accounts, error: accountsError } = useAsyncData(loadAccounts);
+  const { accounts, accountsError } = useCurrency();
   const wrapperAccounts = useMemo(
     () =>
       (accounts ?? []).filter((a) =>

@@ -3,6 +3,7 @@ import type { PrismaClient } from "@prisma/client";
 import type { AuthedRequest } from "../auth";
 import {
   applyAssetTrade,
+  assetTradePayload,
   parseAssetTradeInput,
   reverseAssetTrade,
 } from "../domain/assetTrades";
@@ -26,41 +27,6 @@ export type AssetTradesDeps = {
   requireAuth: (req: AuthedRequest, res: any, next: any) => void;
   uid: (req: AuthedRequest) => number;
 };
-
-function assetTradePayload(trade: {
-  id: number;
-  accountId: number;
-  instrumentId: number;
-  side: string;
-  quantity: { toString(): string } | number;
-  unitPrice: { toString(): string } | number;
-  commission: { toString(): string } | number;
-  currency: string;
-  occurredAt: Date;
-  settlementDate: Date | null;
-  notes: string | null;
-  createdAt: Date;
-  instrument?: { symbol: string; name: string };
-}) {
-  return {
-    id: trade.id,
-    accountId: trade.accountId,
-    instrumentId: trade.instrumentId,
-    side: trade.side,
-    quantity: Number(trade.quantity),
-    unitPrice: Number(trade.unitPrice),
-    commission: Number(trade.commission),
-    currency: trade.currency,
-    occurredAt: trade.occurredAt.toISOString(),
-    settlementDate: trade.settlementDate
-      ? trade.settlementDate.toISOString()
-      : null,
-    notes: trade.notes,
-    createdAt: trade.createdAt.toISOString(),
-    instrumentSymbol: trade.instrument?.symbol ?? null,
-    instrumentName: trade.instrument?.name ?? null,
-  };
-}
 
 export function createAssetTradesRouter(deps: AssetTradesDeps): Router {
   const router = Router();

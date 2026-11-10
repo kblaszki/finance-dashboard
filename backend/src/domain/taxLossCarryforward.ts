@@ -209,3 +209,28 @@ export function assertLumpSumTaxYearForOrigin(
   if (lumpSumTaxYear == null) return;
   parseOptionalLumpSumTaxYear(lumpSumTaxYear, originYear);
 }
+
+/** JSON serializer for TaxLossCarryforward rows. */
+export function carryforwardPayload(row: {
+  id: number;
+  userId: number;
+  originYear: number;
+  originalAmountPln: { toString(): string } | number;
+  remainingAmountPln: { toString(): string } | number;
+  lumpSumTaxYear: number | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}) {
+  return {
+    id: row.id,
+    userId: row.userId,
+    originYear: row.originYear,
+    originalAmountPln: Number(row.originalAmountPln),
+    remainingAmountPln: Number(row.remainingAmountPln),
+    lumpSumTaxYear: row.lumpSumTaxYear,
+    notes: row.notes,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}

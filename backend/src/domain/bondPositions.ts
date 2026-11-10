@@ -9,6 +9,7 @@ import {
   valueBondPosition,
 } from "./bondValuation";
 import {
+  decimalToNumber,
   parseMoneyDecimal,
   parseQuantityDecimal,
 } from "./money";
@@ -226,17 +227,55 @@ export function valuationForPosition(
   });
 }
 
-/** Gross bond value per account (major units), valued asOf. */
-export async function bondGrossByAccountIds(
+/** Public JSON shape for a bond position + as-of valuation. */
+export function bondPositionPayload(
+  position: BondPosition,
+  asOf: Date = new Date(),
+) {
+  const valuation = valuationForPosition(position, asOf);
+  return {
+    id: position.id,
+    accountId: position.accountId,
+    seriesCode: position.seriesCode,
+    issuer: position.issuer,
+    quantity: decimalToNumber(position.quantity),
+    unitNominal: decimalToNumber(position.unitNominal),
+    unitPurchasePrice: decimalToNumber(position.unitPurchasePrice),
+    purchasedAt: position.purchasedAt.toISOString(),
+    rateKind: position.rateKind,
+    currentAnnualRatePct: decimalToNumber(position.currentAnnualRatePct),
+    couponFrequency: position.couponFrequency,
+    periodStart: position.periodStart.toISOString(),
+    maturityDate: position.maturityDate.toISOString(),
+    earlyExitFeePerUnit: decimalToNumber(position.earlyExitFeePerUnit),
+    notes: position.notes,
+    createdAt: position.createdAt.toISOString(),
+    updatedAt: position.updatedAt.toISOString(),
+    valuation,
+  };
+}
+
+/** Load all bond positions for the given accounts (one query). */
+export async function loadBondPositionsForAccounts(
   db: Db,
   accountIds: number[],
-  asOf: Date = new Date(),
-): Promise<Map<number, number>> {
-  const out = new Map<number, number>();
-  if (accountIds.length === 0) return out;
-  const positions = await db.bondPosition.findMany({
+): Promise<BondPosition[]> {
+  if (accountIds.length === 0) return [];
+  return db.bondPosition.findMany({
     where: { accountId: { in: accountIds } },
   });
+}
+
+/**
+ * Gross bond value per account (major units) from an already-loaded position list.
+ * Use with {@link loadBondPositionsForAccounts} when valuing many as-of dates.
+ */
+export function bondGrossFromPositions(
+  positions: BondPosition[],
+  asOf: Date = new Date(),
+): Map<number, number> {
+  const out = new Map<number, number>();
+  if (positions.length === 0) return out;
   const byAccount = new Map<number, BondPosition[]>();
   for (const position of positions) {
     const list = byAccount.get(position.accountId) ?? [];
@@ -248,6 +287,16 @@ export async function bondGrossByAccountIds(
     out.set(accountId, sumBondGross(valuations));
   }
   return out;
+}
+
+/** Gross bond value per account (major units), valued asOf. */
+export async function bondGrossByAccountIds(
+  db: Db,
+  accountIds: number[],
+  asOf: Date = new Date(),
+): Promise<Map<number, number>> {
+  const positions = await loadBondPositionsForAccounts(db, accountIds);
+  return bondGrossFromPositions(positions, asOf);
 }
 
 /** Add bond gross into equity holdings map (same keys / major units). */

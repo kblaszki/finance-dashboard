@@ -281,13 +281,36 @@ test("GET tax overview aggregates PIT-38 with placeholders", async () => {
   assert.equal(res.body.pit38.sellCount, 1);
   assert.ok(typeof res.body.pit38.taxDuePln === "number");
   assert.ok(res.body.pit38Form);
+  assert.equal(typeof res.body.pit38Form.taxYear, "number");
+  assert.equal(typeof res.body.pit38Form.layoutYear, "number");
   assert.ok(Array.isArray(res.body.pit38Form.rows));
+  assert.ok(res.body.pit38Form.rows.length > 0);
   assert.ok(typeof res.body.pit38Form.totalTaxDuePln === "number");
+  assert.ok(Array.isArray(res.body.pit38Form.notes));
+  for (const row of res.body.pit38Form.rows as Array<{
+    part: string;
+    poz: number | null;
+    label: string;
+    amountPln: number;
+  }>) {
+    assert.ok(["C", "D", "E", "summary"].includes(row.part), row.part);
+    assert.equal(typeof row.label, "string");
+    assert.equal(typeof row.amountPln, "number");
+    if (row.poz != null) assert.equal(typeof row.poz, "number");
+  }
   assert.ok(
     res.body.pit38Form.rows.some(
       (r: { poz: number | null }) => r.poz === 35,
     ),
   );
+  assert.ok(
+    res.body.pit38Form.rows.some(
+      (r: { part: string }) => r.part === "summary",
+    ),
+  );
+  assert.equal(res.body.belka, undefined);
+  assert.ok(res.body.derivativesNotice);
+  assert.equal(typeof res.body.derivativesNotice.show, "boolean");
   assert.ok(res.body.pitZg);
   assert.equal(res.body.pitZg.basePln, 0);
   assert.ok(Array.isArray(res.body.placeholders));

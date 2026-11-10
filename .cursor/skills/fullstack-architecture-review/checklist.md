@@ -5,7 +5,7 @@ Use with [SKILL.md](SKILL.md). Map each item to a section in [docs/explanation/f
 ## 1. Clear boundaries
 
 - Are HTTP routes thin and domain logic extracted (`backend/src/routes/*`, domain modules in `backend/src/*.ts`)?
-- Does `routeSupport.ts` stay limited to serialization and tenancy helpers (financial rules in domain modules such as `accountValuation.ts`)?
+- Does `routeSupport.ts` stay limited to serialization and tenancy helpers (financial rules in domain modules such as `portfolioValuation.ts` / `accountBalanceHistory.ts`)?
 - Does the frontend avoid embedding transport details outside `frontend/src/api/client.ts`?
 - Is it obvious where a new feature belongs?
 
@@ -73,7 +73,7 @@ See [testing.md](../../../docs/reference/testing.md) for the full pyramid, cover
 - schema / migrate integration tests (`backend/test/schema.integration.test.ts`, `migrateDeploy.test.ts`)
 - HTTP tests for auth and health (`backend/test/auth.http.test.ts`)
 - frontend API/client/hook tests (`apiModules.test.ts`, `client.test.ts`, `useAsyncData.test.tsx`, `apiContracts.test.ts`)
-- CI: `backend-test`, `frontend-checks`, and **`coverage`** jobs in `.github/workflows/ci.yml`
+- CI: `backend-test` and `frontend-checks` in `.github/workflows/ci.yml` (each runs `test:coverage` in-package; no separate coverage job)
 - cross-user IDOR checks for user-owned resources when those resources exist
 - note gaps explicitly (E2E, component coverage) without treating E2E as blockers for hobby scale
 
@@ -106,7 +106,7 @@ Inspect these even if the general checklist passes:
 | Area | Why |
 |------|-----|
 | Financial write flows | multi-step updates, derived balances, valuations |
-| `accountValuation.ts` | cash replay, recalc after transaction/lot changes |
+| `portfolioValuation.ts` / `accountBalanceHistory.ts` | cash replay, recalc after transaction/lot changes |
 | Stats/currency endpoints | frontend display currency vs backend conversion semantics |
 | Holdings/lots/transactions | ledger chains, delete/update edge cases, brokerage cash sync |
 | Instruments/valuations | global catalog vs user-owned data boundaries |

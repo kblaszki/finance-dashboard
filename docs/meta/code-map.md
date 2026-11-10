@@ -28,7 +28,7 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | CSV import presets routes | `backend/src/routes/csvImportPresetsRoutes.ts` |
 | Category description rules routes | `backend/src/routes/categoryDescriptionRulesRoutes.ts` |
 | Transfers routes | `backend/src/routes/transfersRoutes.ts` |
-| Statistics routes | `backend/src/routes/statisticsRoutes.ts` |
+| Statistics routes | `backend/src/routes/statisticsRoutes.ts` (+ `statisticsNetWorthRoutes.ts`, `statisticsSupport.ts`) |
 | Account type allow-list | `backend/src/domain/accountTypes.ts` |
 | Categories domain | `backend/src/domain/categories.ts` |
 | Tags domain | `backend/src/domain/tags.ts` |
@@ -43,11 +43,11 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | FX / NBP rates | `backend/src/domain/fx.ts`, `fxRates.ts`, `nbpClient.ts` |
 | FX sync CLI | `backend/src/scripts/syncFxRates.ts` |
 | Markets catalog / allowlist / watchlist / history chart | `backend/src/domain/{instruments,instrumentValuations,marketData,marketHistory,marketHistoryIo,marketUniverse,twelveDataClient,oanorGpwClient,stooqClient,yahooFinanceClient,yahooHistory,yahooGapSyncScheduler,watchlist,seedDemoMarkets}.ts`; routes `marketsRoutes.ts`; CLIs catalog/universe/quotes/history/yahoo/gaps/export/import; UI `MarketsPage`, `InstrumentDetailPage`; data `backend/data/market-universe/`, `backend/data/market-history/demo-eod.ndjson` |
-| Holdings / asset trades / MTM | `backend/src/domain/{holdings,lots,assetTrades,portfolioValuation,seedDemoAssetTrades}.ts`; routes `assetTradesRoutes.ts`; UI `BrokerageHoldingsPanel` on `AccountDetailPage`; clients `holdingsApi.ts` / `assetTradesApi.ts`. Spike notes: [holdings-market-architecture.md](../explanation/holdings-market-architecture.md) |
+| Holdings / asset trades / MTM | `backend/src/domain/{holdings,lots,assetTrades,portfolioValuation,seedDemoAssetTrades}.ts` (`assetTradePayload` in domain); routes `assetTradesRoutes.ts`; UI `BrokerageHoldingsPanel` on `AccountDetailPage`; clients `holdingsApi.ts` / `assetTradesApi.ts`. Spike notes: [holdings-market-architecture.md](../explanation/holdings-market-architecture.md) |
 | Corporate actions (splits) | Domain `corporateActions.ts`; routes `corporateActionsRoutes.ts`; UI on `BrokerageHoldingsPanel`; client `corporateActionsApi.ts`. How-to: [corporate-actions.md](../how-to/corporate-actions.md) |
 | Position transfers (brokerage) | Domain `positionTransfers.ts`; routes `positionTransfersRoutes.ts`; UI on `BrokerageHoldingsPanel`; client `positionTransfersApi.ts`. How-to: [position-transfers.md](../how-to/position-transfers.md) |
 | Treasury bonds (retail SP) | `backend/src/domain/{bondValuation,bondPositions}.ts`; routes `bondPositionsRoutes.ts`; UI `TreasuryBondsPanel` on `AccountDetailPage`; client `bondPositionsApi.ts`. How-to: [treasury-bonds.md](../how-to/treasury-bonds.md) |
-| Polish tax (PIT-38 + PIT/ZG + crypto/rental) | Specs: [tax-pl.md](../explanation/tax-pl.md); domain `taxRuleset.ts` / `taxCalendar.ts` / `taxFx.ts` / `pit38.ts` / `pit38FormFields.ts` / `taxLossCarryforward.ts` / `pitZg.ts` / `cryptoPit.ts` / `rental.ts` / `taxWrapperEvents.ts` / `preSellSimulator.ts` / `taxSnapshot.ts` / `taxOverview.ts`; seed `seedDemoTaxExtras.ts`; routes `taxRoutes.ts` (request-scoped FX mid cache); UI `TaxLayout` + `TaxOverviewPage` `/tax/:year/overview` + `TaxPit38Page` `/tax/:year` + BROKERAGE-only SELL estimate on `BrokerageHoldingsPanel`; client `taxApi.ts`. How-to: [tax-year-workflow.md](../how-to/tax-year-workflow.md) |
+| Polish tax (PIT-38 + PIT/ZG + crypto/rental) | Specs: [tax-pl.md](../explanation/tax-pl.md); domain `taxRuleset.ts` / `taxCalendar.ts` / `taxFx.ts` / `pit38.ts` / `pit38FormFields.ts` / `taxLossCarryforward.ts` / `pitZg.ts` / `cryptoPit.ts` / `rental.ts` / `taxWrapperEvents.ts` / `preSellSimulator.ts` / `taxSnapshot.ts` / `taxOverview.ts`; seed `seedDemoTaxExtras.ts`; routes `taxRoutes.ts` (composes `taxRegisterRoutes` + reports; `taxSupport.ts`); UI `TaxLayout` + `TaxOverviewPage` `/tax/:year/overview` + `TaxPit38Page` `/tax/:year` + BROKERAGE-only SELL estimate on `BrokerageHoldingsPanel`; client `taxApi.ts`. How-to: [tax-year-workflow.md](../how-to/tax-year-workflow.md) |
 | Router mount | `backend/src/routes/mountRouters.ts` |
 | HTTP helpers / errors | `backend/src/routes/httpSupport.ts`, `backend/src/lib/errors.ts` |
 | Route uid helper | `backend/src/routes/routeSupport.ts` |
@@ -57,7 +57,7 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | Create user CLI | `backend/src/scripts/createUser.ts` |
 | DB backup CLI | `backend/src/scripts/backupDb.ts` |
 | SQLite path helper | `backend/src/dbPath.ts` |
-| HTTP / schema tests | `backend/test/httpHarness.ts`, `auth.http.test.ts`, `accounts.http.test.ts` (+ `ledgerImport` / `categories` / `transfers` / `statistics` / `markets` / `assetTrades` / `appConfig` HTTP suites), `schema.integration.test.ts`, `migrateDeploy.test.ts` |
+| HTTP / schema tests | `backend/test/httpHarness.ts`, `auth.http.test.ts`, `accounts.http.test.ts` (+ `ledgerImport` / `categories` / `transfers` / `statistics` / `markets` / `assetTrades` / `corporateActions` / `positionTransfers` / `bondPositions` / `taxPit38` / `appConfig` HTTP suites), `schema.integration.test.ts`, `migrateDeploy.test.ts` |
 | Test Prisma helper | `backend/test/prismaTestClient.ts`, `setupTestEnv.ts` |
 | SPA routes | `frontend/src/App.tsx` |
 | Auth state | `frontend/src/state/auth.tsx` |
@@ -66,6 +66,7 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | Accounts API client | `frontend/src/api/accountsApi.ts` |
 | Holdings / asset trades clients | `frontend/src/api/holdingsApi.ts`, `frontend/src/api/assetTradesApi.ts`, `frontend/src/api/corporateActionsApi.ts`, `frontend/src/api/positionTransfersApi.ts` |
 | Treasury bonds client | `frontend/src/api/bondPositionsApi.ts` |
+| Tax API client | `frontend/src/api/taxApi.ts` |
 | Categories API client | `frontend/src/api/categoriesApi.ts` |
 | Description rules API client | `frontend/src/api/categoryDescriptionRulesApi.ts` |
 | Tags API client | `frontend/src/api/tagsApi.ts` |
@@ -75,7 +76,7 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | Shell / gates | `frontend/src/components/AppShell.tsx`, `AuthSwapShell.tsx`, `ProtectedRoute.tsx`, `ErrorBoundary.tsx` |
 | Shared UI | `frontend/src/components/ui/{PageHeader,KpiCard,ChartCard,StatusBlock,CurrencySelect}.tsx` |
 | Dashboard UI | `frontend/src/pages/DashboardPage.tsx`, `frontend/src/components/dashboard/`, `frontend/src/utils/dashboardIdeas.ts` |
-| Pages | `frontend/src/pages/{Landing,Login,Register,Dashboard,Accounts,AccountDetail,Categories,Tags,Transfers,Statistics,Markets,Settings}Page.tsx` |
+| Pages | `frontend/src/pages/{Landing,Login,Register,Dashboard,Accounts,AccountDetail,Categories,Tags,Transfers,Statistics,Markets,Settings}Page.tsx`; tax: `TaxOverviewPage`, `TaxPit38Page`, `TaxCalendarPage` + `TaxLayout` |
 | Statistics UI | `frontend/src/components/statistics/`, `frontend/src/utils/statisticsPeriod.ts`, `statisticsRollup.ts` |
 | Cash ledger import hook | `frontend/src/hooks/useCashLedgerImport.ts` (AccountDetail CSV flow) |
 | Transfers import hook | `frontend/src/hooks/useTransferImport.ts`; `components/transfers/{TransferTable,TransferCreateRow,TransferImportPanel,TransferFilterBar}.tsx` |

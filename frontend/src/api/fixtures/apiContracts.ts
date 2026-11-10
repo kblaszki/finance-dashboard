@@ -22,7 +22,8 @@ import type {
   TransferImportPreview,
 } from "../transfersApi";
 import type { WatchlistItem } from "../watchlistApi";
-import type { TaxOverview } from "../taxApi";
+import type { BondPositionsListResponse } from "../bondPositionsApi";
+import type { Pit38Report, TaxOverview } from "../taxApi";
 
 export const authUserFixture: AuthUser = {
   id: 1,
@@ -248,6 +249,95 @@ export const accountBalanceHistoryFixture: AccountBalanceHistory = {
   ],
 };
 
+export const pit38ReportFixture: Pit38Report = {
+  taxYear: 2025,
+  rulesetVersion: "pl-tax-2025.13",
+  disclaimer: "Informational helper only.",
+  mode: "live",
+  stale: false,
+  frozenAt: null,
+  totals: {
+    proceedsPln: 1000,
+    costBasisPln: 800,
+    sellCommissionPln: 5,
+    realizedPnlPln: 195,
+    taxableGainPln: 195,
+    carryforwardAppliedPln: 0,
+    taxDuePln: 37.05,
+  },
+  sells: [
+    {
+      tradeId: 9,
+      accountId: 1,
+      accountName: "Broker",
+      accountType: "BROKERAGE",
+      instrumentId: 2,
+      symbol: "AAA",
+      name: "Aaa",
+      occurredAt: "2025-06-01T12:00:00.000Z",
+      settlementDate: null,
+      warsawTradeDate: "2025-06-01",
+      quantity: 10,
+      unitPrice: 120,
+      commission: 3,
+      currency: "PLN",
+      proceeds: 1200,
+      costBasis: 1000,
+      sellCommission: 3,
+      realizedPnl: 195,
+      proceedsPln: 1200,
+      costBasisPln: 1000,
+      sellCommissionPln: 3,
+      realizedPnlPln: 195,
+      lotCloseCount: 1,
+      fxAsOfYmd: null,
+      fxMid: null,
+    },
+  ],
+  exclusions: [],
+  ratesUsed: [],
+  carryforwardApplications: [],
+  derivativesNotice: { show: false, instruments: [] },
+};
+
+export const bondPositionsListFixture: BondPositionsListResponse = {
+  positions: [
+    {
+      id: 1,
+      accountId: 4,
+      seriesCode: "COI0328",
+      issuer: "SKARB_PANSTWA",
+      quantity: 10,
+      unitNominal: 100,
+      unitPurchasePrice: 100,
+      purchasedAt: "2025-01-01T00:00:00.000Z",
+      rateKind: "FIXED",
+      currentAnnualRatePct: 6.5,
+      couponFrequency: "ANNUAL",
+      periodStart: "2025-01-01T00:00:00.000Z",
+      maturityDate: "2030-01-01T00:00:00.000Z",
+      earlyExitFeePerUnit: 1,
+      notes: null,
+      createdAt: "2025-01-01T00:00:00.000Z",
+      updatedAt: "2025-01-01T00:00:00.000Z",
+      valuation: {
+        nominalValue: 1000,
+        accruedInterest: 65,
+        grossValue: 1065,
+        earlyExitFee: 10,
+        costBasis: 1000,
+        capitalGainsTaxEstimate: 10.45,
+        liquidationNet: 1044.55,
+      },
+    },
+  ],
+  totals: {
+    nominalValue: 1000,
+    grossValue: 1065,
+    liquidationNet: 1044.55,
+  },
+};
+
 export const taxOverviewFixture: TaxOverview = {
   taxYear: 2025,
   rulesetVersion: "pl-tax-2025.13",
@@ -289,6 +379,30 @@ export const taxOverviewFixture: TaxOverview = {
     layoutYear: 2025,
     layoutWarning: null,
     rows: [
+      {
+        part: "C",
+        poz: 22,
+        label: "Przychód bez PIT-8C / zagranica (wiersz 2)",
+        amountPln: 100,
+      },
+      {
+        part: "C",
+        poz: 23,
+        label: "Koszty bez PIT-8C / zagranica (wiersz 2)",
+        amountPln: 0,
+      },
+      {
+        part: "D",
+        poz: 35,
+        label: "Podatek należny (papiery)",
+        amountPln: 19,
+      },
+      {
+        part: "E",
+        poz: 45,
+        label: "Podatek należny (krypto)",
+        amountPln: 5.7,
+      },
       {
         part: "summary",
         poz: null,
@@ -701,6 +815,57 @@ function assertBalanceHistoryShape(value: AccountBalanceHistory): void {
   }
 }
 
+const PIT38_FORM_PARTS = new Set(["C", "D", "E", "summary"]);
+
+function assertPit38FormShape(
+  form: TaxOverview["pit38Form"],
+  prefix = "taxOverview.pit38Form",
+): void {
+  for (const key of [
+    "taxYear",
+    "layoutYear",
+    "layoutWarning",
+    "rows",
+    "totalTaxDuePln",
+    "notes",
+  ] as const) {
+    if (!(key in form)) throw new Error(`${prefix}.${key}`);
+  }
+  if (typeof form.taxYear !== "number") throw new Error(`${prefix}.taxYear`);
+  if (typeof form.layoutYear !== "number") {
+    throw new Error(`${prefix}.layoutYear`);
+  }
+  if (form.layoutWarning != null && typeof form.layoutWarning !== "string") {
+    throw new Error(`${prefix}.layoutWarning`);
+  }
+  if (typeof form.totalTaxDuePln !== "number") {
+    throw new Error(`${prefix}.totalTaxDuePln`);
+  }
+  if (!Array.isArray(form.notes)) throw new Error(`${prefix}.notes`);
+  if (!Array.isArray(form.rows) || form.rows.length === 0) {
+    throw new Error(`${prefix}.rows`);
+  }
+  for (const [i, row] of form.rows.entries()) {
+    if (!PIT38_FORM_PARTS.has(row.part)) {
+      throw new Error(`${prefix}.rows[${i}].part`);
+    }
+    if (row.poz != null && typeof row.poz !== "number") {
+      throw new Error(`${prefix}.rows[${i}].poz`);
+    }
+    if (typeof row.label !== "string" || row.label.length === 0) {
+      throw new Error(`${prefix}.rows[${i}].label`);
+    }
+    if (typeof row.amountPln !== "number") {
+      throw new Error(`${prefix}.rows[${i}].amountPln`);
+    }
+    if (row.note != null && typeof row.note !== "string") {
+      throw new Error(`${prefix}.rows[${i}].note`);
+    }
+  }
+  const hasSummary = form.rows.some((r) => r.part === "summary");
+  if (!hasSummary) throw new Error(`${prefix}.rows missing summary`);
+}
+
 function assertTaxOverviewShape(value: TaxOverview): void {
   for (const key of [
     "taxYear",
@@ -715,6 +880,7 @@ function assertTaxOverviewShape(value: TaxOverview): void {
     "rental",
     "wrappers",
     "placeholders",
+    "derivativesNotice",
     "pit38Form",
   ] as const) {
     if (!(key in value)) throw new Error(`taxOverview.${key}`);
@@ -725,12 +891,7 @@ function assertTaxOverviewShape(value: TaxOverview): void {
   if (typeof value.pit38.taxableGainPln !== "number") {
     throw new Error("taxOverview.pit38.taxableGainPln");
   }
-  if (!Array.isArray(value.pit38Form.rows)) {
-    throw new Error("taxOverview.pit38Form.rows");
-  }
-  if (typeof value.pit38Form.totalTaxDuePln !== "number") {
-    throw new Error("taxOverview.pit38Form.totalTaxDuePln");
-  }
+  assertPit38FormShape(value.pit38Form);
   if (!Array.isArray(value.pitZg.byCountry)) {
     throw new Error("taxOverview.pitZg.byCountry");
   }
@@ -745,6 +906,83 @@ function assertTaxOverviewShape(value: TaxOverview): void {
   }
   if (!Array.isArray(value.placeholders)) {
     throw new Error("taxOverview.placeholders");
+  }
+  if (typeof value.derivativesNotice?.show !== "boolean") {
+    throw new Error("taxOverview.derivativesNotice.show");
+  }
+  if (!Array.isArray(value.derivativesNotice.instruments)) {
+    throw new Error("taxOverview.derivativesNotice.instruments");
+  }
+  if ("belka" in value) {
+    throw new Error("taxOverview must not include belka");
+  }
+}
+
+function assertPit38ReportShape(value: Pit38Report): void {
+  for (const key of [
+    "taxYear",
+    "rulesetVersion",
+    "disclaimer",
+    "mode",
+    "stale",
+    "frozenAt",
+    "totals",
+    "sells",
+    "exclusions",
+    "ratesUsed",
+    "carryforwardApplications",
+  ] as const) {
+    if (!(key in value)) throw new Error(`pit38Report.${key}`);
+  }
+  if (value.mode !== "live" && value.mode !== "frozen") {
+    throw new Error("pit38Report.mode");
+  }
+  for (const totalKey of [
+    "proceedsPln",
+    "costBasisPln",
+    "sellCommissionPln",
+    "realizedPnlPln",
+    "taxableGainPln",
+    "carryforwardAppliedPln",
+    "taxDuePln",
+  ] as const) {
+    if (typeof value.totals[totalKey] !== "number") {
+      throw new Error(`pit38Report.totals.${totalKey}`);
+    }
+  }
+  if (!Array.isArray(value.sells)) throw new Error("pit38Report.sells");
+  for (const [i, sell] of value.sells.entries()) {
+    if (typeof sell.tradeId !== "number") {
+      throw new Error(`pit38Report.sells[${i}].tradeId`);
+    }
+    if (typeof sell.realizedPnlPln !== "number") {
+      throw new Error(`pit38Report.sells[${i}].realizedPnlPln`);
+    }
+  }
+  if ("belka" in value) throw new Error("pit38Report must not include belka");
+}
+
+function assertBondPositionsListShape(value: BondPositionsListResponse): void {
+  if (!Array.isArray(value.positions)) {
+    throw new Error("bondPositions.positions");
+  }
+  if (typeof value.totals.grossValue !== "number") {
+    throw new Error("bondPositions.totals.grossValue");
+  }
+  for (const [i, pos] of value.positions.entries()) {
+    if (typeof pos.seriesCode !== "string") {
+      throw new Error(`bondPositions.positions[${i}].seriesCode`);
+    }
+    if (typeof pos.valuation.capitalGainsTaxEstimate !== "number") {
+      throw new Error(
+        `bondPositions.positions[${i}].valuation.capitalGainsTaxEstimate`,
+      );
+    }
+    if ("belkaEstimate" in pos.valuation) {
+      throw new Error(
+        `bondPositions.positions[${i}].valuation must not include belkaEstimate`,
+      );
+    }
   }
 }
 
@@ -768,4 +1006,6 @@ export function validateApiContractFixtures(): void {
   assertNetWorthShape(netWorthFixture);
   assertBalanceHistoryShape(accountBalanceHistoryFixture);
   assertTaxOverviewShape(taxOverviewFixture);
+  assertPit38ReportShape(pit38ReportFixture);
+  assertBondPositionsListShape(bondPositionsListFixture);
 }

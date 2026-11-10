@@ -19,6 +19,8 @@ import {
 import { loadValuationsForAsOfReplay } from "../domain/instrumentValuations";
 import {
   bondGrossByAccountIds,
+  bondGrossFromPositions,
+  loadBondPositionsForAccounts,
   mergeHoldingsWithBondGross,
 } from "../domain/bondPositions";
 import {
@@ -237,12 +239,13 @@ export function createAccountsRouter(deps: AccountsDeps): Router {
           windowStart,
           end,
         );
+        const bondPositions = await loadBondPositionsForAccounts(prisma, [id]);
         const holdingsValueByMonth = new Map<string, number>();
         for (const monthKey of months) {
           const { end: exclusive } = parseMonthParam(monthKey);
           const byAccount = mergeHoldingsWithBondGross(
             holdingsValuesAsOf([id], assetTrades, valuations, exclusive),
-            await bondGrossByAccountIds(prisma, [id], exclusive),
+            bondGrossFromPositions(bondPositions, exclusive),
           );
           holdingsValueByMonth.set(monthKey, byAccount.get(id) ?? 0);
         }

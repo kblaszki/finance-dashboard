@@ -16,12 +16,15 @@ import {
   instrumentHistoryFixture,
   netWorthFixture,
   periodSummaryFixture,
+  bondPositionsListFixture,
+  pit38ReportFixture,
   taxOverviewFixture,
   transferImportPreviewFixture,
   validateApiContractFixtures,
   watchlistItemFixture,
 } from "./fixtures/apiContracts";
-import type { TaxOverview } from "./taxApi";
+import type { BondPositionsListResponse } from "./bondPositionsApi";
+import type { Pit38Report, TaxOverview } from "./taxApi";
 import type { Account, AccountBalanceHistory } from "./accountsApi";
 import type { AppConfig } from "./appConfigApi";
 import type { AssetTrade } from "./assetTradesApi";
@@ -143,5 +146,15 @@ describe("API contract fixtures", () => {
     expect(overview.pit38.sellCount).toBe(1);
     expect(overview.cryptoPit.basePln).toBe(30);
     expect(overview.placeholders).toEqual([]);
+  });
+
+  it("pit38 report and bond list fixtures match types", () => {
+    const report: Pit38Report = pit38ReportFixture;
+    const bonds: BondPositionsListResponse = bondPositionsListFixture;
+    expect(report.mode).toBe("live");
+    expect(report.totals.taxDuePln).toBe(37.05);
+    expect(bonds.positions[0]?.seriesCode).toBe("COI0328");
+    expect(bonds.positions[0]?.valuation.capitalGainsTaxEstimate).toBe(10.45);
+    expect(bonds.totals.grossValue).toBe(1065);
   });
 });

@@ -1,14 +1,13 @@
 import { Router } from "express";
-import type { BondPosition, PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import type { AuthedRequest } from "../auth";
 import {
   assertTreasuryBondsAccount,
+  bondPositionPayload,
   parseBondPositionCreate,
   parseBondPositionPatch,
-  valuationForPosition,
 } from "../domain/bondPositions";
 import { sumBondGross } from "../domain/bondValuation";
-import { decimalToNumber } from "../domain/money";
 import { findOwnedAccount } from "../domain/ownedAccount";
 import { badRequest } from "../lib/errors";
 import { handleRouteError, notFound, parseIdParam } from "./httpSupport";
@@ -18,30 +17,6 @@ export type BondPositionsDeps = {
   requireAuth: (req: AuthedRequest, res: any, next: any) => void;
   uid: (req: AuthedRequest) => number;
 };
-
-function bondPositionPayload(position: BondPosition, asOf: Date = new Date()) {
-  const valuation = valuationForPosition(position, asOf);
-  return {
-    id: position.id,
-    accountId: position.accountId,
-    seriesCode: position.seriesCode,
-    issuer: position.issuer,
-    quantity: decimalToNumber(position.quantity),
-    unitNominal: decimalToNumber(position.unitNominal),
-    unitPurchasePrice: decimalToNumber(position.unitPurchasePrice),
-    purchasedAt: position.purchasedAt.toISOString(),
-    rateKind: position.rateKind,
-    currentAnnualRatePct: decimalToNumber(position.currentAnnualRatePct),
-    couponFrequency: position.couponFrequency,
-    periodStart: position.periodStart.toISOString(),
-    maturityDate: position.maturityDate.toISOString(),
-    earlyExitFeePerUnit: decimalToNumber(position.earlyExitFeePerUnit),
-    notes: position.notes,
-    createdAt: position.createdAt.toISOString(),
-    updatedAt: position.updatedAt.toISOString(),
-    valuation,
-  };
-}
 
 export function createBondPositionsRouter(deps: BondPositionsDeps): Router {
   const router = Router();

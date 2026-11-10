@@ -247,7 +247,8 @@ export type TaxOverview = {
     note: string;
   };
   placeholders: TaxOverviewPlaceholder[];
-  derivativesNotice?: DerivativesNotice;
+  /** Always present on overview (may be `{ show: false, instruments: [] }`). */
+  derivativesNotice: DerivativesNotice;
   pit38Form: Pit38Form;
 };
 

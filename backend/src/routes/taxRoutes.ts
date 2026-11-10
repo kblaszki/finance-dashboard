@@ -1,32 +1,10 @@
 import { Router } from "express";
-import type { PrismaClient } from "@prisma/client";
 import type { AuthedRequest } from "../auth";
-import { createCachedGetMid } from "../domain/fx";
-import { getMidOnOrBefore } from "../domain/fxRates";
 import { pit38Csv } from "../domain/pit38";
-import {
-  parsePreSellBody,
-  simulatePreSell,
-} from "../domain/preSellSimulator";
-import {
-  assertLumpSumTaxYearForOrigin,
-  parseCarryforwardCreate,
-  parseCarryforwardPatch,
-} from "../domain/taxLossCarryforward";
-import {
-  listTaxChecklist,
-  parseChecklistDoneBody,
-  setTaxChecklistItem,
-} from "../domain/taxChecklist";
 import { cryptoPitCsv } from "../domain/cryptoPit";
 import { buildRentalSection, rentalCsv } from "../domain/rental";
 import { pitZgCsv } from "../domain/pitZg";
 import { buildTaxOverview } from "../domain/taxOverview";
-import {
-  createWrapperEvent,
-  deleteWrapperEvent,
-  listWrapperEvents,
-} from "../domain/taxWrapperEvents";
 import {
   freezeCryptoPitSnapshot,
   freezePit38Snapshot,
@@ -35,290 +13,28 @@ import {
   resolvePit38Report,
   resolvePitZgSection,
 } from "../domain/taxSnapshot";
-import { badRequest, conflict } from "../lib/errors";
-import { handleRouteError, notFound, parseIdParam } from "./httpSupport";
+import { handleRouteError } from "./httpSupport";
+import { createTaxRegisterRouter } from "./taxRegisterRoutes";
+import {
+  makeRequestGetMid,
+  parseMode,
+  parseTaxYear,
+  type TaxDeps,
+} from "./taxSupport";
 
-function isUniqueConstraintError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: string }).code === "P2002"
-  );
-}
+export type { TaxDeps } from "./taxSupport";
 
-function carryforwardPayload(row: {
-  id: number;
-  userId: number;
-  originYear: number;
-  originalAmountPln: { toString(): string } | number;
-  remainingAmountPln: { toString(): string } | number;
-  lumpSumTaxYear: number | null;
-  notes: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}) {
-  return {
-    id: row.id,
-    userId: row.userId,
-    originYear: row.originYear,
-    originalAmountPln: Number(row.originalAmountPln),
-    remainingAmountPln: Number(row.remainingAmountPln),
-    lumpSumTaxYear: row.lumpSumTaxYear,
-    notes: row.notes,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  };
-}
-
-export type TaxDeps = {
-  prisma: PrismaClient;
-  requireAuth: (req: AuthedRequest, res: any, next: any) => void;
-  uid: (req: AuthedRequest) => number;
-};
-
-function parseTaxYear(raw: string): number {
-  const year = Number(raw);
-  if (!Number.isInteger(year) || year < 2000 || year > 2100) {
-    throw badRequest("year must be a calendar year between 2000 and 2100");
-  }
-  return year;
-}
-
-function parseMode(raw: unknown): "live" | "frozen" {
-  if (raw === undefined || raw === null || raw === "" || raw === "live") {
-    return "live";
-  }
-  if (raw === "frozen") return "frozen";
-  throw badRequest("mode must be live or frozen");
-}
-
-export function createTaxRouter(deps: TaxDeps): Router {
+/** Year reports: overview, PIT-38, PIT/ZG, crypto, rental (+ freeze/CSV). */
+export function createTaxReportsRouter(deps: TaxDeps): Router {
   const router = Router();
   const { prisma, requireAuth, uid } = deps;
-
-  const makeRequestGetMid = () =>
-    createCachedGetMid((currency: "EUR" | "USD", asOf: Date) =>
-      getMidOnOrBefore(prisma, currency, asOf),
-    );
-
-  router.get(
-    "/api/tax/loss-carryforwards",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const rows = await prisma.taxLossCarryforward.findMany({
-          where: { userId: uid(req) },
-          orderBy: [{ originYear: "asc" }, { id: "asc" }],
-        });
-        res.json(rows.map(carryforwardPayload));
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to list loss carryforwards");
-      }
-    },
-  );
-
-  router.post(
-    "/api/tax/loss-carryforwards",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const input = parseCarryforwardCreate(req.body ?? {});
-        const row = await prisma.taxLossCarryforward.create({
-          data: {
-            userId: uid(req),
-            originYear: input.originYear,
-            originalAmountPln: input.originalAmountPln,
-            remainingAmountPln: input.remainingAmountPln,
-            lumpSumTaxYear: input.lumpSumTaxYear,
-            notes: input.notes,
-          },
-        });
-        res.status(201).json(carryforwardPayload(row));
-      } catch (e: unknown) {
-        if (isUniqueConstraintError(e)) {
-          handleRouteError(
-            res,
-            conflict("A carryforward for this originYear already exists"),
-            "Create carryforward failed",
-          );
-          return;
-        }
-        handleRouteError(res, e, "Failed to create loss carryforward");
-      }
-    },
-  );
-
-  router.patch(
-    "/api/tax/loss-carryforwards/:id",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const id = parseIdParam(req.params.id);
-        const existing = await prisma.taxLossCarryforward.findFirst({
-          where: { id, userId: uid(req) },
-        });
-        if (!existing) throw notFound("Loss carryforward not found");
-        const patch = parseCarryforwardPatch(req.body ?? {});
-        const original =
-          patch.originalAmountPln ?? existing.originalAmountPln;
-        const remaining =
-          patch.remainingAmountPln ?? existing.remainingAmountPln;
-        if (
-          Number(remaining) > Number(original)
-        ) {
-          throw badRequest("remainingAmountPln cannot exceed originalAmountPln");
-        }
-        if (patch.lumpSumTaxYear !== undefined) {
-          assertLumpSumTaxYearForOrigin(
-            patch.lumpSumTaxYear,
-            existing.originYear,
-          );
-        }
-        const row = await prisma.taxLossCarryforward.update({
-          where: { id },
-          data: {
-            ...(patch.originalAmountPln !== undefined
-              ? { originalAmountPln: patch.originalAmountPln }
-              : {}),
-            ...(patch.remainingAmountPln !== undefined
-              ? { remainingAmountPln: patch.remainingAmountPln }
-              : {}),
-            ...(patch.lumpSumTaxYear !== undefined
-              ? { lumpSumTaxYear: patch.lumpSumTaxYear }
-              : {}),
-            ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
-          },
-        });
-        res.json(carryforwardPayload(row));
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to update loss carryforward");
-      }
-    },
-  );
-
-  router.delete(
-    "/api/tax/loss-carryforwards/:id",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const id = parseIdParam(req.params.id);
-        const existing = await prisma.taxLossCarryforward.findFirst({
-          where: { id, userId: uid(req) },
-        });
-        if (!existing) throw notFound("Loss carryforward not found");
-        await prisma.taxLossCarryforward.delete({ where: { id } });
-        res.status(204).send();
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to delete loss carryforward");
-      }
-    },
-  );
-
-  router.post(
-    "/api/tax/pre-sell-simulator",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const getMid = makeRequestGetMid();
-        const body = parsePreSellBody(req.body ?? {});
-        const result = await simulatePreSell({
-          db: prisma,
-          userId: uid(req),
-          body,
-          getMid,
-        });
-        res.json(result);
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to simulate pre-sell");
-      }
-    },
-  );
-
-  router.get(
-    "/api/tax/:year/checklist",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const taxYear = parseTaxYear(String(req.params.year));
-        const items = await listTaxChecklist(prisma, uid(req), taxYear);
-        res.json({ taxYear, items });
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to load tax checklist");
-      }
-    },
-  );
-
-  router.patch(
-    "/api/tax/:year/checklist/:itemKey",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const taxYear = parseTaxYear(String(req.params.year));
-        const itemKey = String(req.params.itemKey ?? "");
-        const done = parseChecklistDoneBody(
-          (req.body ?? {}) as Record<string, unknown>,
-        );
-        const item = await setTaxChecklistItem({
-          db: prisma,
-          userId: uid(req),
-          taxYear,
-          itemKey,
-          done,
-        });
-        res.json(item);
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to update tax checklist item");
-      }
-    },
-  );
-
-  router.get(
-    "/api/tax/wrapper-events",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const rows = await listWrapperEvents(prisma, uid(req));
-        res.json(rows);
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to list wrapper events");
-      }
-    },
-  );
-
-  router.post(
-    "/api/tax/wrapper-events",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const row = await createWrapperEvent(prisma, uid(req), req.body);
-        res.status(201).json(row);
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to create wrapper event");
-      }
-    },
-  );
-
-  router.delete(
-    "/api/tax/wrapper-events/:id",
-    requireAuth,
-    async (req: AuthedRequest, res) => {
-      try {
-        const id = parseIdParam(req.params.id);
-        await deleteWrapperEvent(prisma, uid(req), id);
-        res.status(204).send();
-      } catch (e: unknown) {
-        handleRouteError(res, e, "Failed to delete wrapper event");
-      }
-    },
-  );
 
   router.get(
     "/api/tax/:year/overview",
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const overview = await buildTaxOverview({
@@ -340,7 +56,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const report = await resolvePit38Report({
@@ -362,7 +78,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const { report } = await freezePit38Snapshot({
           db: prisma,
@@ -382,7 +98,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const report = await resolvePit38Report({
@@ -410,7 +126,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolvePitZgSection({
@@ -432,7 +148,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const { section } = await freezePitZgSnapshot({
           db: prisma,
@@ -452,7 +168,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolvePitZgSection({
@@ -480,7 +196,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const section = await buildRentalSection({
           db: prisma,
@@ -500,7 +216,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const section = await buildRentalSection({
           db: prisma,
@@ -526,7 +242,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolveCryptoPitSection({
@@ -548,7 +264,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const { section } = await freezeCryptoPitSnapshot({
           db: prisma,
@@ -568,7 +284,7 @@ export function createTaxRouter(deps: TaxDeps): Router {
     requireAuth,
     async (req: AuthedRequest, res) => {
       try {
-        const getMid = makeRequestGetMid();
+        const getMid = makeRequestGetMid(prisma);
         const taxYear = parseTaxYear(String(req.params.year));
         const mode = parseMode(req.query.mode);
         const section = await resolveCryptoPitSection({
@@ -591,5 +307,13 @@ export function createTaxRouter(deps: TaxDeps): Router {
     },
   );
 
+  return router;
+}
+
+/** Composes register + reports routers; same public `/api/tax/*` surface. */
+export function createTaxRouter(deps: TaxDeps): Router {
+  const router = Router();
+  router.use(createTaxRegisterRouter(deps));
+  router.use(createTaxReportsRouter(deps));
   return router;
 }

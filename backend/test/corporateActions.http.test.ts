@@ -6,6 +6,7 @@ import type { PrismaClient } from "@prisma/client";
 import { utcDateFromYmd } from "../src/domain/fx";
 import {
   createUserAndToken as createUserAndTokenHarness,
+  registerAndLogin as registerAndLoginHarness,
   resetHttpSuite,
   startHttpSuite,
   stopHttpSuite,
@@ -84,6 +85,34 @@ async function seedOpenLot(userId: number) {
   });
   return { account, instrument, holding, lot, buy };
 }
+
+test("corporate actions IDOR returns 404 for foreign account", async () => {
+  const owner = await createUserAndTokenHarness(suite);
+  const foreignToken = await registerAndLoginHarness(
+    suite,
+    "ca-foreign@test.local",
+    "caforeign",
+    "testpass123",
+  );
+  const { account, instrument } = await seedOpenLot(owner.userId);
+
+  const list = await request(app)
+    .get(`/api/accounts/${account.id}/corporate-actions`)
+    .set("Authorization", `Bearer ${foreignToken}`);
+  assert.equal(list.status, 404);
+
+  const create = await request(app)
+    .post(`/api/accounts/${account.id}/corporate-actions`)
+    .set("Authorization", `Bearer ${foreignToken}`)
+    .send({
+      kind: "SPLIT",
+      instrumentId: instrument.id,
+      ratioNum: 2,
+      ratioDen: 1,
+      effectiveAt: "2025-06-01T12:00:00.000Z",
+    });
+  assert.equal(create.status, 404);
+});
 
 test("SPLIT scales open lots without creating a SELL trade", async () => {
   const { token, userId } = await createUserAndTokenHarness(suite);

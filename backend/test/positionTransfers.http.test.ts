@@ -6,6 +6,7 @@ import type { PrismaClient } from "@prisma/client";
 import { utcDateFromYmd } from "../src/domain/fx";
 import {
   createUserAndToken as createUserAndTokenHarness,
+  registerAndLogin as registerAndLoginHarness,
   resetHttpSuite,
   startHttpSuite,
   stopHttpSuite,
@@ -94,6 +95,32 @@ async function seedTwoBrokerages(userId: number) {
   });
   return { from, to, instrument, holding, buy };
 }
+
+test("position transfers IDOR returns 404 for foreign account", async () => {
+  const owner = await createUserAndTokenHarness(suite);
+  const foreignToken = await registerAndLoginHarness(
+    suite,
+    "xfer-foreign@test.local",
+    "xferforeign",
+    "testpass123",
+  );
+  const { from, to, instrument } = await seedTwoBrokerages(owner.userId);
+
+  const list = await request(app)
+    .get(`/api/accounts/${from.id}/position-transfers`)
+    .set("Authorization", `Bearer ${foreignToken}`);
+  assert.equal(list.status, 404);
+
+  const create = await request(app)
+    .post(`/api/accounts/${from.id}/position-transfers`)
+    .set("Authorization", `Bearer ${foreignToken}`)
+    .send({
+      toAccountId: to.id,
+      instrumentId: instrument.id,
+      quantity: 1,
+    });
+  assert.equal(create.status, 404);
+});
 
 test("position transfer moves FIFO lots without creating a SELL", async () => {
   const { token, userId } = await createUserAndTokenHarness(suite);

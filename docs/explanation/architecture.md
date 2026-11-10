@@ -50,11 +50,15 @@ sequenceDiagram
 | CSV import presets | `backend/src/routes/csvImportPresetsRoutes.ts` | Account-scoped column-map presets |
 | Description rules | `backend/src/routes/categoryDescriptionRulesRoutes.ts` | Import description → category rules |
 | Transfers routes | `backend/src/routes/transfersRoutes.ts` | Internal transfers CRUD + CSV import (month list capped at 2000; preview/commit in `domain/transfersImportService.ts` with commit-time re-dedup) |
-| Statistics routes | `backend/src/routes/statisticsRoutes.ts` | Category/tag breakdown, period summary, cashflow, FX net worth + history, rolling 12m (period loads soft-capped) |
+| Statistics routes | `backend/src/routes/statisticsRoutes.ts` (+ `statisticsNetWorthRoutes.ts`, `statisticsSupport.ts`) | Category/tag breakdown, period summary, cashflow, FX net worth + history, rolling 12m (period loads soft-capped) |
 | Errors | `routes/httpSupport.ts`, `lib/errors.ts` | Typed HTTP errors (incl. 409 conflict) |
 | Markets routes | `backend/src/routes/marketsRoutes.ts` | Allowlist/catalog search, POST allowlist, watchlist CRUD (soft quote on add) |
 | App config | `backend/src/routes/appConfigRoutes.ts` | Global `marketLiveApi` flag (instance-wide; any authenticated user may patch — private single-tenant deploy) |
 | Asset trades / holdings | `backend/src/routes/assetTradesRoutes.ts` | Holdings MTM list; BUY/SELL + reverse on owned `BROKERAGE`/`IKE`/`IKZE` |
+| Corporate actions | `backend/src/routes/corporateActionsRoutes.ts` | Stock splits + merger/spinoff audit on owned brokerage |
+| Position transfers | `backend/src/routes/positionTransfersRoutes.ts` | Non-taxable FIFO lot moves between owned `BROKERAGE` accounts |
+| Treasury bonds | `backend/src/routes/bondPositionsRoutes.ts` | Polish retail SP lots on `TREASURY_BONDS` + valuation |
+| Tax | `backend/src/routes/taxRoutes.ts` (composes `taxRegisterRoutes.ts`; `taxSupport.ts`) | PIT-38 / overview / checklist / PIT-ZG / crypto / rental / carryforward / wrappers |
 | Scripts | `backend/src/scripts/` | `createUser` (empty user), `backupDb`, `syncFxRates` (NBP EUR/USD), `syncMarketCatalog` (Twelve Data), `syncMarketQuotes` / `syncYahooHistory` / `syncYahooGaps` (Yahoo) |
 | Seed | `backend/prisma/seed.ts`, `domain/seedDemo{Portfolio,FxRates,Markets,AssetTrades}.ts` | Demo user + wipe/rebuild sample portfolio, FX, markets, asset trades |
 | FX | `domain/fx.ts`, `fxRates.ts`, `nbpClient.ts` | NBP mids in `FxRateDaily`; `convertMajor` via PLN pivot |
@@ -81,7 +85,7 @@ Money and FX conversion live in `domain/fx*.ts` / `nbpClient.ts` — not in rout
 ## Frontend shell
 
 - Guests: Landing; Login/Register inside `AuthSwapShell` (50/50 form + visual; sides swap by route).
-- Authed: AppShell sidebar + topbar with Dashboard, Accounts, Categories, Tags, Transfers, Statistics, Markets, Settings; account detail `/accounts/:id` for cash ledger; instrument detail `/markets/:instrumentId`; global currency in topbar (`CurrencyProvider`); default post-login path `/dashboard` (`/home` redirects).
+- Authed: AppShell sidebar + topbar with Dashboard, Accounts, Categories, Tags, Transfers, Statistics, Markets, Tax, Settings; account detail `/accounts/:id` for cash ledger / holdings / bonds; instrument detail `/markets/:instrumentId`; tax hub `/tax/:year/overview`; global currency in topbar (`CurrencyProvider`); default post-login path `/dashboard` (`/home` redirects).
 
 ## Related
 

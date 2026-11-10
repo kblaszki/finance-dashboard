@@ -11,7 +11,7 @@ related_docs:
 
 Hub: [docs/README.md](../README.md).
 
-Practical habits for this monorepo. Examples match the **shipped** surface (auth, accounts, categories, tags, cash ledger, transfers, CSV import, statistics, NBP FX, Markets/watchlist + Yahoo valuations, brokerage holdings + FIFO asset trades, app-config `marketLiveApi`). Unshipped product intent stays in [mvp/](../../mvp/).
+Practical habits for this monorepo. Examples match the **shipped** surface (auth, accounts, categories, tags, cash ledger, transfers, CSV import, statistics, NBP FX, Markets/watchlist + Yahoo valuations, brokerage holdings + FIFO asset trades, corporate actions, position transfers, treasury bonds, Polish tax hub / PIT-38, app-config `marketLiveApi`). Unshipped product intent stays in [mvp/](../../mvp/).
 
 ## 1. Clear boundaries
 
@@ -19,7 +19,7 @@ Practical habits for this monorepo. Examples match the **shipped** surface (auth
 - Route handlers coordinate work; business rules live in `backend/src/domain/*`.
 - Make it obvious where new logic belongs before adding code.
 
-Wire-up: `backend/src/app.ts` → `routes/mountRouters.ts`. HTTP: `backend/src/routes/*` (auth, accounts, categories, tags, cashTransactions, cashImport, csvImportPresets, categoryDescriptionRules, transfers, statistics, markets, appConfig, assetTrades). Shared helpers: `httpSupport.ts`, `routeSupport.ts`, `lib/errors.ts`. Money, FX, ledger, import, stats, holdings/MTM, and market valuation rules stay in domain modules — not in handlers or the SPA.
+Wire-up: `backend/src/app.ts` → `routes/mountRouters.ts`. HTTP: `backend/src/routes/*` (auth, accounts, categories, tags, cashTransactions, cashImport, csvImportPresets, categoryDescriptionRules, transfers, statistics + `statisticsNetWorthRoutes`, markets, appConfig, assetTrades, corporateActions, positionTransfers, bondPositions, tax = `taxRegisterRoutes` + reports). Shared helpers: `httpSupport.ts`, `routeSupport.ts`, `lib/errors.ts`. Money, FX, ledger, import, stats, holdings/MTM, bonds, tax, and market valuation rules stay in domain modules — not in handlers or the SPA.
 
 ## 2. Boring request flow
 
@@ -68,7 +68,7 @@ Use `httpSupport.ts` / `lib/errors.ts` (`HttpError`, `handleRouteError`, `badReq
 ## 9. Pragmatic structure evolution
 
 - Extract modules by domain pressure, not premature abstraction.
-- Split fat routers (e.g. cash import vs cash CRUD) when a file becomes a merge hotspot.
+- Split fat routers when a file becomes a merge hotspot (cash import vs cash CRUD; tax register vs reports; statistics cashflow vs net-worth history).
 - Feature folders on the frontend only when a domain cluster stabilizes (import panels are a candidate).
 
 ## 10. Tests and verification
