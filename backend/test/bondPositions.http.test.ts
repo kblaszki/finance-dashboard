@@ -144,6 +144,43 @@ test("bond positions CRUD + equity holdingsValue uses gross", async () => {
   assert.equal(empty.body.totals.grossValue, 0);
 });
 
+test("DELETE account returns 409 while bond positions exist, then 204 after delete", async () => {
+  const { token } = await createUserAndToken();
+  const created = await request(app)
+    .post("/api/accounts")
+    .set("Authorization", `Bearer ${token}`)
+    .send({
+      name: "Bonds Del",
+      accountType: "TREASURY_BONDS",
+      currency: "PLN",
+      openingBalance: 0,
+    });
+  assert.equal(created.status, 201);
+  const accountId = created.body.id as number;
+
+  const post = await request(app)
+    .post(`/api/accounts/${accountId}/bond-positions`)
+    .set("Authorization", `Bearer ${token}`)
+    .send(sampleBody({ quantity: 2, currentAnnualRatePct: 0 }));
+  assert.equal(post.status, 201);
+
+  const blocked = await request(app)
+    .delete(`/api/accounts/${accountId}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(blocked.status, 409);
+  assert.match(String(blocked.body.error), /bond positions/i);
+
+  const delPos = await request(app)
+    .delete(`/api/accounts/${accountId}/bond-positions/${post.body.id}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(delPos.status, 204);
+
+  const delAccount = await request(app)
+    .delete(`/api/accounts/${accountId}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(delAccount.status, 204);
+});
+
 test("bond positions IDOR returns 404 for foreign account", async () => {
   const a = await createUserAndToken();
   const bToken = await registerAndLoginHarness(

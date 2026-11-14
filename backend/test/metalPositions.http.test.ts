@@ -156,6 +156,43 @@ test("metal positions CRUD + equity holdingsValue uses Yahoo MTM", async () => {
   assert.equal(del.status, 204);
 });
 
+test("DELETE account returns 409 while metal positions exist, then 204 after delete", async () => {
+  const { token } = await createUserAndToken();
+  const created = await request(app)
+    .post("/api/accounts")
+    .set("Authorization", `Bearer ${token}`)
+    .send({
+      name: "Vault Del",
+      accountType: "PRECIOUS_METAL",
+      currency: "PLN",
+      openingBalance: 0,
+    });
+  assert.equal(created.status, 201);
+  const accountId = created.body.id as number;
+
+  const post = await request(app)
+    .post(`/api/accounts/${accountId}/metal-positions`)
+    .set("Authorization", `Bearer ${token}`)
+    .send(sampleBody());
+  assert.equal(post.status, 201);
+
+  const blocked = await request(app)
+    .delete(`/api/accounts/${accountId}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(blocked.status, 409);
+  assert.match(String(blocked.body.error), /metal positions/i);
+
+  const delPos = await request(app)
+    .delete(`/api/accounts/${accountId}/metal-positions/${post.body.id}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(delPos.status, 204);
+
+  const delAccount = await request(app)
+    .delete(`/api/accounts/${accountId}`)
+    .set("Authorization", `Bearer ${token}`);
+  assert.equal(delAccount.status, 204);
+});
+
 test("metal positions IDOR returns 404 for foreign account", async () => {
   const owner = await createUserAndToken();
   const strangerToken = await registerAndLoginHarness(

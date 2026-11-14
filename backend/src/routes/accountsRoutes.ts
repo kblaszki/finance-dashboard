@@ -413,6 +413,22 @@ export function createAccountsRouter(deps: AccountsDeps): Router {
             "Cannot delete account while it has asset trades; reverse or delete trades first",
           );
         }
+        const metalCount = await tx.metalPosition.count({
+          where: { accountId: id },
+        });
+        if (metalCount > 0) {
+          throw conflict(
+            "Cannot delete account while it has metal positions; delete metal positions first",
+          );
+        }
+        const bondCount = await tx.bondPosition.count({
+          where: { accountId: id },
+        });
+        if (bondCount > 0) {
+          throw conflict(
+            "Cannot delete account while it has bond positions; delete bond positions first",
+          );
+        }
         await tx.account.delete({ where: { id } });
       });
       res.status(204).send();

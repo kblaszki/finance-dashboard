@@ -79,7 +79,7 @@ User-scoped. Cross-user access returns `404`. Create accepts allow-listed `accou
 | GET | `/api/accounts/:id` | Bearer | One owned account (same equity fields as list) |
 | GET | `/api/accounts/:id/balance-history` | Bearer | End-of-month **cash** (opening + ledger incl. `TRANSFER_*`/`ASSET_*`), **holdings MTM** (open qty × collapsed close as-of month-end) **plus bond gross** when present, and **totalEquity** (= cash + holdingsValue). Months ending before `openingCashAsOf ?? oldest ledger occurredAt ?? createdAt` have cash `0` (holdings may still be non-zero). Query: optional `month` (YYYY-MM, default current UTC month), `months` (`6`/`12`/`24`, default `12`). Response: `{ accountId, currency, monthCount, series: [{ month, balance, cashBalance, holdingsValue, totalEquity }] }` (`balance` aliases `cashBalance`). Soft-capped at `BALANCE_HISTORY_TX_CAP` ledger rows → `400`. |
 | PATCH | `/api/accounts/:id` | Bearer | Body: optional `name`, `currency` (`PLN`\|`EUR`\|`USD`), `description` (no balance or `accountType` edits). Changing `currency` returns `409` when the account has any cash transaction; the same code is allowed. Invalid currency is `400`. |
-| DELETE | `/api/accounts/:id` | Bearer | 204; `409` when the account appears in any `CashTransfer` (delete transfers first) or has any `AssetTrade` (reverse/delete trades first) |
+| DELETE | `/api/accounts/:id` | Bearer | 204; `409` when the account appears in any `CashTransfer` (delete transfers first), has any `AssetTrade` (reverse/delete trades first), has any `MetalPosition` (delete metal positions first), or has any `BondPosition` (delete bond positions first) |
 
 Duplicate name for the same user → `400`. Unknown `accountType` → `400`.
 
