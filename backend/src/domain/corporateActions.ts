@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from "@prisma/client";
+import { Prisma, type CorporateAction, type PrismaClient } from "@prisma/client";
 import { badRequest } from "../lib/errors";
 import { assertAssetTradeAccountType, syncHoldingQuantity } from "./holdings";
 import { findOwnedAccount } from "./ownedAccount";

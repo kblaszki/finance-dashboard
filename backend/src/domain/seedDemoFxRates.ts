@@ -91,7 +91,9 @@ export async function seedDemoFxRates(
       const synced = await syncFxRates(db, {
         fromYmd: range.fromYmd,
         toYmd: range.toYmd,
-        fetchImpl: options.fetchImpl,
+        ...(options.fetchImpl != null
+          ? { fetchImpl: options.fetchImpl }
+          : {}),
       });
       return {
         source: "nbp",

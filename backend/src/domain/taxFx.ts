@@ -81,7 +81,7 @@ export async function costSlicesToPln(input: {
       currency: input.currency,
       fxWarsawYmd: warsawYmd(slice.openedAt),
       getMid: input.getMid,
-      ratesUsed: input.ratesUsed,
+      ...(input.ratesUsed != null ? { ratesUsed: input.ratesUsed } : {}),
     });
     total = total.add(conv.pln);
   }
