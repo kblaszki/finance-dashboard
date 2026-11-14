@@ -42,6 +42,7 @@ export type MetalPositionsListResponse = {
     costBasis: number;
     unrealizedPnl: number;
     priceMissing: boolean;
+    fxMissing: boolean;
   };
 };
 

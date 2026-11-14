@@ -27,7 +27,7 @@ related_code:
 
 1. Open `/accounts/:id` for a `PRECIOUS_METAL` account.
 2. Use **Precious metals** — table of lots with fine mass, USD/oz, gross, cost, unrealized P&L; **Add position** form (bar or investment coin).
-3. Account equity and net-worth bucket **metal** use gross MTM when a price exists. Missing Yahoo close shows a banner and contributes 0 to equity.
+3. Account equity and net-worth bucket **metal** use gross MTM when a price exists. Missing Yahoo close or missing NBP FX mid each show a banner and contribute 0 to equity.
 4. Prices are COMEX/NYMEX futures USD per troy ounce (not dealer spot); short disclaimer on the panel.
 
 ## API sketch

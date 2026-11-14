@@ -165,5 +165,6 @@ describe("API contract fixtures", () => {
     expect(metals.positions[0]?.metal).toBe("GOLD");
     expect(metals.positions[0]?.yahooSymbol).toBe("GC=F");
     expect(metals.totals.priceMissing).toBe(false);
+    expect(metals.totals.fxMissing).toBe(false);
   });
 });

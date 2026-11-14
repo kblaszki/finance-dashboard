@@ -157,7 +157,7 @@ Nested under an owned account. Cross-user or unknown account → `404`. `amount`
 | POST | `/api/accounts/:accountId/bond-positions` | Bearer | Create bond lot. Body: `seriesCode`, `quantity`, `unitPurchasePrice`, `purchasedAt`, `rateKind`, `currentAnnualRatePct`, `couponFrequency`, `periodStart`, `maturityDate`; optional `issuer` (default `SKARB_PANSTWA`), `unitNominal` (default 100), `earlyExitFeePerUnit` (default 1), `notes`. Account must be `TREASURY_BONDS` and `PLN`. 201 |
 | PATCH | `/api/accounts/:accountId/bond-positions/:id` | Bearer | Update rate/qty/dates/fee/notes/series fields. 404 if missing. |
 | DELETE | `/api/accounts/:accountId/bond-positions/:id` | Bearer | Delete lot. 204 |
-| GET | `/api/accounts/:accountId/metal-positions` | Bearer | List investment bullion lots + `valuation` (fine mass, Yahoo USD/oz, gross/cost/uP&L in account ccy, `priceMissing`) and `totals`. `PRECIOUS_METAL` only; else 400. 404 if not owned. |
+| GET | `/api/accounts/:accountId/metal-positions` | Bearer | List investment bullion lots + `valuation` (fine mass, Yahoo USD/oz, gross/cost/uP&L in account ccy, `priceMissing`, `fxMissing`) and `totals` (includes `priceMissing` / `fxMissing`). `PRECIOUS_METAL` only; else 400. 404 if not owned. |
 | POST | `/api/accounts/:accountId/metal-positions` | Bearer | Create lot. Body: `metal` (`GOLD`\|`SILVER`\|`PLATINUM`\|`PALLADIUM`), `form` (`BULLION_BAR`\|`INVESTMENT_COIN`), `quantity`, `unitMassGrams`, `purity` (0–1], `purchasedAt`, `unitCost`, `costCurrency` (`PLN`\|`EUR`\|`USD`); optional `notes`. 201 |
 | PATCH | `/api/accounts/:accountId/metal-positions/:id` | Bearer | Update lot fields. 404 if missing. |
 | DELETE | `/api/accounts/:accountId/metal-positions/:id` | Bearer | Delete lot. 204 |

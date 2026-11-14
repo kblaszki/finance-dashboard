@@ -7,7 +7,7 @@ import {
   type AssetTradeSide,
   type CreateAssetTradeInput,
 } from "../../api/assetTradesApi";
-import { fetchAccounts, type Account } from "../../api/accountsApi";
+import type { Account } from "../../api/accountsApi";
 import {
   createCorporateAction,
   fetchCorporateActions,
@@ -27,6 +27,7 @@ import {
   type PreSellSimulatorResult,
 } from "../../api/taxApi";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { useCurrency } from "../../state/currency";
 import { formatMoney } from "../../utils/format";
 import { StatusBlock } from "../ui/StatusBlock";
 import {
@@ -122,8 +123,7 @@ export function BrokerageHoldingsPanel(props: Props) {
     reload: reloadXfers,
   } = useAsyncData(loadXfers);
 
-  const loadAccounts = useCallback(() => fetchAccounts(), []);
-  const { data: accountsData } = useAsyncData(loadAccounts);
+  const { accounts: accountsData } = useCurrency();
 
   function reloadPanel() {
     reloadHoldings();

@@ -133,6 +133,12 @@ export function PreciousMetalsPanel(props: Props) {
               wait for Yahoo EOD.
             </p>
           ) : null}
+          {totals?.fxMissing ? (
+            <p className="error-banner">
+              NBP FX mid missing for one or more metals — sync FX rates
+              (`fx:sync`) so USD/oz closes convert to account currency.
+            </p>
+          ) : null}
           {totals ? (
             <p className="muted">
               Totals · fine {totals.fineMassGrams.toFixed(3)} g · gross{" "}

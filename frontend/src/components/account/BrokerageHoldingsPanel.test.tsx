@@ -1,6 +1,17 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CurrencyProvider } from "../../state/currency";
 import { BrokerageHoldingsPanel } from "./BrokerageHoldingsPanel";
+
+function renderPanel(
+  props: React.ComponentProps<typeof BrokerageHoldingsPanel>,
+) {
+  return render(
+    <CurrencyProvider>
+      <BrokerageHoldingsPanel {...props} />
+    </CurrencyProvider>,
+  );
+}
 
 vi.mock("../../api/holdingsApi", () => ({
   fetchAccountHoldings: vi.fn(),
@@ -103,14 +114,12 @@ describe("BrokerageHoldingsPanel", () => {
       () => new Promise(() => undefined),
     );
 
-    render(
-      <BrokerageHoldingsPanel
-        accountId={1}
-        currency="USD"
-        accountType="BROKERAGE"
-        onChanged={vi.fn()}
-      />,
-    );
+    renderPanel({
+      accountId: 1,
+      currency: "USD",
+      accountType: "BROKERAGE",
+      onChanged: vi.fn(),
+    });
 
     expect(screen.getByText(/Loading holdings/i)).toBeTruthy();
     expect(screen.queryByText(/No open holdings/i)).toBeNull();
@@ -136,14 +145,12 @@ describe("BrokerageHoldingsPanel", () => {
       instrumentName: "Apple",
     });
 
-    render(
-      <BrokerageHoldingsPanel
-        accountId={1}
-        currency="USD"
-        accountType="BROKERAGE"
-        onChanged={onChanged}
-      />,
-    );
+    renderPanel({
+      accountId: 1,
+      currency: "USD",
+      accountType: "BROKERAGE",
+      onChanged,
+    });
 
     await waitFor(() => {
       expect(screen.getByText(/Mark-to-market/)).toBeTruthy();

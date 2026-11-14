@@ -376,6 +376,7 @@ export const metalPositionsListFixture: MetalPositionsListResponse = {
     costBasis: 8000,
     unrealizedPnl: -0.8,
     priceMissing: false,
+    fxMissing: false,
   },
 };
 
@@ -1036,6 +1037,9 @@ function assertMetalPositionsListShape(value: MetalPositionsListResponse): void 
   }
   if (typeof value.totals.priceMissing !== "boolean") {
     throw new Error("metalPositions.totals.priceMissing");
+  }
+  if (typeof value.totals.fxMissing !== "boolean") {
+    throw new Error("metalPositions.totals.fxMissing");
   }
   for (const [i, pos] of value.positions.entries()) {
     if (typeof pos.metal !== "string") {
