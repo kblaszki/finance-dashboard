@@ -58,6 +58,7 @@ sequenceDiagram
 | Corporate actions | `backend/src/routes/corporateActionsRoutes.ts` | Stock splits + merger/spinoff audit on owned brokerage |
 | Position transfers | `backend/src/routes/positionTransfersRoutes.ts` | Non-taxable FIFO lot moves between owned `BROKERAGE` accounts |
 | Treasury bonds | `backend/src/routes/bondPositionsRoutes.ts` | Polish retail SP lots on `TREASURY_BONDS` + valuation |
+| Precious metals | `backend/src/routes/metalPositionsRoutes.ts` | Bullion lots on `PRECIOUS_METAL` + Yahoo futures MTM |
 | Tax | `backend/src/routes/taxRoutes.ts` (composes `taxRegisterRoutes.ts`; `taxSupport.ts`) | PIT-38 / overview / checklist / PIT-ZG / crypto / rental / carryforward / wrappers |
 | Scripts | `backend/src/scripts/` | `createUser` (empty user), `backupDb`, `syncFxRates` (NBP EUR/USD), `syncMarketCatalog` (Twelve Data), `syncMarketQuotes` / `syncYahooHistory` / `syncYahooGaps` (Yahoo) |
 | Seed | `backend/prisma/seed.ts`, `domain/seedDemo{Portfolio,FxRates,Markets,AssetTrades}.ts` | Demo user + wipe/rebuild sample portfolio, FX, markets, asset trades |
@@ -85,7 +86,7 @@ Money and FX conversion live in `domain/fx*.ts` / `nbpClient.ts` — not in rout
 ## Frontend shell
 
 - Guests: Landing; Login/Register inside `AuthSwapShell` (50/50 form + visual; sides swap by route).
-- Authed: AppShell sidebar + topbar with Dashboard, Accounts, Categories, Tags, Transfers, Statistics, Markets, Tax, Settings; account detail `/accounts/:id` for cash ledger / holdings / bonds; instrument detail `/markets/:instrumentId`; tax hub `/tax/:year/overview`; global currency in topbar (`CurrencyProvider`); default post-login path `/dashboard` (`/home` redirects).
+- Authed: AppShell sidebar + topbar with Dashboard, Accounts, Categories, Tags, Transfers, Statistics, Markets, Tax, Settings; account detail `/accounts/:id` for cash ledger / holdings / bonds / precious metals; instrument detail `/markets/:instrumentId`; tax hub `/tax/:year/overview`; global currency in topbar (`CurrencyProvider`); default post-login path `/dashboard` (`/home` redirects).
 
 ## Related
 

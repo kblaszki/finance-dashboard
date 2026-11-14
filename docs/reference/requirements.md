@@ -11,7 +11,7 @@ related_docs:
 
 Hub: [docs/README.md](../README.md).
 
-**Shipped in code** = auth + multi-type accounts + category tree + tags + cash ledger (optional `categoryId`, CSV export/import) + internal cash transfers + statistics (category breakdown, period KPIs, cashflow history, FX-aware net worth + history, rolling 12m averages) + NBP FX rate store/CLI below. Remaining backlog: [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) and `mvp/features/*`. Checklist: **28 done / 0 in_progress / 45 planned** (as of 2026-10-29; matches master table in CHECKLIST).
+**Shipped in code** = auth + multi-type accounts + category tree + tags + cash ledger (optional `categoryId`, CSV export/import) + internal cash transfers + statistics (category breakdown, period KPIs, cashflow history, FX-aware net worth + history, rolling 12m averages) + NBP FX + Markets/watchlist + brokerage holdings/FIFO + treasury bonds + precious-metal bullion MTM + Polish tax hub below. Remaining backlog: [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) and `mvp/features/*`. Checklist: **50 done / 0 in_progress / 24 planned / 1 backlog** (as of 2026-11-14; matches master table in CHECKLIST).
 
 ## Shipped
 
@@ -19,11 +19,13 @@ Hub: [docs/README.md](../README.md).
 |----|------------|-------------|
 | MVP-001 | Login and register with JWT | [api.md](api.md) auth routes; [account-settings.md](../how-to/account-settings.md) |
 | MVP-002 | Profile, email, password settings | `/settings`; auth PATCH routes |
+| MVP-004 | JWT in HttpOnly cookie | Login cookie + `POST /api/auth/logout` |
 | MVP-050 | Health endpoint | `GET /api/health` |
 | MVP-051 | Private deploy tooling | `create-user`, `db:backup`, [private-deploy.md](../how-to/private-deploy.md) |
 | MVP-052 | Production auth rate limits | `app.ts` (login, register, password, email share one limiter) |
 | FR-006 | Extended account types | `Account` model; allow-list in `domain/accountTypes.ts` includes `CREDIT_CARD`, `IKE`, `IKZE`, `TREASURY_BONDS`; `/api/accounts`; `/accounts` UI type select — type-specific fields still planned for some types |
 | MVP-026 | Polish retail treasury bond positions | `BondPosition` on `TREASURY_BONDS` + PLN; bond-positions CRUD; gross in equity/NW; capital gains tax estimate on card; [treasury-bonds.md](../how-to/treasury-bonds.md) |
+| FR-032 | Precious metal bullion positions + Yahoo MTM | `MetalPosition` on `PRECIOUS_METAL`; metal-positions CRUD; Yahoo futures `GC=F`/`SI=F`/`PL=F`/`PA=F`; gross in equity/NW; [precious-metals.md](../how-to/precious-metals.md) |
 | MVP-011 | Cash ledger INCOME/EXPENSE | `CashTransaction`; `domain/cashLedger.ts`; `/api/accounts/:id/transactions`; `/accounts/:id` |
 | MVP-013 | Cash ledger CSV export | `GET /api/accounts/:id/transactions/export`; `domain/cashLedgerCsv.ts`; Download CSV on `/accounts/:id` |
 | MVP-014 | Cash ledger CSV import | `POST /api/accounts/:id/transactions/import`; `domain/cashLedgerCsvImport.ts`; Upload CSV on `/accounts/:id` |
@@ -55,7 +57,6 @@ Hub: [docs/README.md](../README.md).
 | FR-023 | Tax report sell rows | Rich `sells[]` + CSV (settlement, PLN proceeds/cost, FX as-of, lot closes) on `/tax/:year` |
 | FR-042 | Tax loss carryforward | `TaxLossCarryforward` CRUD `/api/tax/loss-carryforwards`; applied in PIT-38 totals |
 | FR-050 | Pre-sell tax simulator | `POST /api/tax/pre-sell-simulator`; Estimate tax on `BrokerageHoldingsPanel` |
-| FR-027 | Withheld-at-source capital gains tax summary (backlog) | Interest / PL dividends / domestic funds — not in tax report yet |
 | FR-040 | Stock splits (lean) | `CorporateAction`; `POST/GET …/corporate-actions`; scale open lots; merger/spinoff audit-only |
 | FR-041 | Position transfers | `PositionTransfer`; `POST/GET …/position-transfers`; FIFO cost preserve; BROKERAGE-only |
 | FR-046 | Tax overview hub | `GET /api/tax/:year/overview`; `/tax/:year/overview` cards for PIT-38/PIT-ZG/crypto/rental/wrappers |
@@ -72,6 +73,7 @@ Hub: [docs/README.md](../README.md).
 | Area | Where to look |
 |------|----------------|
 | Password reset (MVP-003) | [mvp/features/auth/password-reset-api.md](../../mvp/features/auth/password-reset-api.md) |
+| FR-027 Withheld-at-source capital gains tax summary (backlog) | Interest / PL dividends / domestic funds — outside PIT-38 self-file report |
 | Later Polish tax phases | [tax-pl.md](../explanation/tax-pl.md) — Phase 5 full property (FR-030/044); [mvp/features/tax/](../../mvp/features/tax/) |
 | Portfolio page (FR-008), budgets, cross-currency trades, … | [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) |
 

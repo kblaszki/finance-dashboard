@@ -1,6 +1,6 @@
 # MVP feature checklist
 
-Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + category tree + cash ledger + ledger CSV export/import + internal cash transfers + statistics + FX-aware dashboard net worth/history** baseline (JWT auth, settings, health, private-deploy CLIs, prod auth rate limits, account CRUD, nested categories, INCOME/EXPENSE cash txs with optional `categoryId`, per-account cash ledger CSV export/import, `CashTransfer` / `/transfers`, month category breakdown, period KPIs, cashflow history chart, NBP-converted net-worth buckets + history, rolling 12m cashflow averages). Feature specs under `mvp/features/**` remain the backlog; do not treat `planned` rows as shipped code.
+Last review: 2026-11-14 — counts recomputed from master table (**50 done / 24 planned / 1 backlog**). Baseline includes auth, accounts, cash ledger/transfers/CSV import, statistics + FX net worth, Markets/watchlist, brokerage FIFO, treasury bonds, precious metals (FR-032), Polish tax hub. Feature specs under `mvp/features/**` remain the backlog; do not treat `planned` rows as shipped code.
 
 ## Legend
 
@@ -13,9 +13,9 @@ Last review: 2026-10-29 — statuses aligned to **auth + multi-type accounts + c
 
 ## Counts
 
-| done | stub | planned | in_progress | total |
-|------|------|---------|-------------|-------|
-| 35 | 0 | 39 | 0 | 74 |
+| done | stub | planned | in_progress | backlog | total |
+|------|------|---------|-------------|--------|-------|
+| 50 | 0 | 24 | 0 | 1 | 75 |
 
 ## Master table
 
