@@ -6,6 +6,7 @@ import {
   assertPreciousMetalAccount,
   loadMetalSpotPrices,
   metalPositionPayload,
+  metalPositionsListPayload,
   parseMetalPositionCreate,
   parseMetalPositionPatch,
 } from "../domain/metalPositions";
@@ -44,32 +45,7 @@ export function createMetalPositionsRouter(deps: MetalPositionsDeps): Router {
             metalPositionPayload(p, account.currency, prices, getMid, asOf),
           ),
         );
-        const round2 = (n: number) => Math.round(n * 100) / 100;
-        const totals = {
-          fineMassGrams: round2(
-            rows.reduce((s, r) => s + r.valuation.fineMassGrams, 0),
-          ),
-          grossValue: round2(
-            rows.reduce(
-              (s, r) => s + (r.valuation.grossValueAccountCcy ?? 0),
-              0,
-            ),
-          ),
-          costBasis: round2(
-            rows.reduce(
-              (s, r) => s + (r.valuation.costBasisAccountCcy ?? 0),
-              0,
-            ),
-          ),
-          unrealizedPnl: round2(
-            rows.reduce(
-              (s, r) => s + (r.valuation.unrealizedPnlAccountCcy ?? 0),
-              0,
-            ),
-          ),
-          priceMissing: rows.some((r) => r.valuation.priceMissing),
-        };
-        res.json({ positions: rows, totals });
+        res.json(metalPositionsListPayload(rows));
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to list metal positions");
       }

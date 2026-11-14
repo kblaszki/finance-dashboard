@@ -203,4 +203,33 @@ test("bond positions IDOR returns 404 for foreign account", async () => {
     .get(`/api/accounts/${account.id}/bond-positions`)
     .set("Authorization", `Bearer ${bToken}`);
   assert.equal(res.status, 404);
+
+  const owned = await prisma.bondPosition.create({
+    data: {
+      accountId: account.id,
+      seriesCode: "COI0328",
+      issuer: "SKARB_PANSTWA",
+      quantity: 1,
+      unitNominal: 100,
+      unitPurchasePrice: 100,
+      purchasedAt: new Date("2025-01-01T00:00:00.000Z"),
+      rateKind: "FIXED",
+      currentAnnualRatePct: 0,
+      couponFrequency: "ANNUAL",
+      periodStart: new Date("2025-01-01T00:00:00.000Z"),
+      maturityDate: new Date("2028-03-01T00:00:00.000Z"),
+      earlyExitFeePerUnit: 1,
+    },
+  });
+
+  const patch = await request(app)
+    .patch(`/api/accounts/${account.id}/bond-positions/${owned.id}`)
+    .set("Authorization", `Bearer ${bToken}`)
+    .send({ quantity: 2 });
+  assert.equal(patch.status, 404);
+
+  const del = await request(app)
+    .delete(`/api/accounts/${account.id}/bond-positions/${owned.id}`)
+    .set("Authorization", `Bearer ${bToken}`);
+  assert.equal(del.status, 404);
 });

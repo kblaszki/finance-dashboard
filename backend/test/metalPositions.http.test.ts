@@ -222,4 +222,29 @@ test("metal positions IDOR returns 404 for foreign account", async () => {
     .set("Authorization", `Bearer ${strangerToken}`)
     .send(sampleBody());
   assert.equal(post.status, 404);
+
+  const owned = await prisma.metalPosition.create({
+    data: {
+      accountId: account.id,
+      metal: "GOLD",
+      form: "BULLION_BAR",
+      quantity: 1,
+      unitMassGrams: TROY_OUNCE_GRAMS,
+      purity: 0.9999,
+      purchasedAt: new Date("2025-06-01T00:00:00.000Z"),
+      unitCost: 7000,
+      costCurrency: "PLN",
+    },
+  });
+
+  const patch = await request(app)
+    .patch(`/api/accounts/${account.id}/metal-positions/${owned.id}`)
+    .set("Authorization", `Bearer ${strangerToken}`)
+    .send({ quantity: 2 });
+  assert.equal(patch.status, 404);
+
+  const del = await request(app)
+    .delete(`/api/accounts/${account.id}/metal-positions/${owned.id}`)
+    .set("Authorization", `Bearer ${strangerToken}`);
+  assert.equal(del.status, 404);
 });

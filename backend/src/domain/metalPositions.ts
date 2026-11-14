@@ -387,6 +387,36 @@ export async function metalPositionPayload(
   };
 }
 
+export type MetalPositionRow = Awaited<ReturnType<typeof metalPositionPayload>>;
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/** List response totals for metal positions (major units). */
+export function metalPositionsListTotals(rows: MetalPositionRow[]) {
+  return {
+    fineMassGrams: round2(
+      rows.reduce((s, r) => s + r.valuation.fineMassGrams, 0),
+    ),
+    grossValue: round2(
+      rows.reduce((s, r) => s + (r.valuation.grossValueAccountCcy ?? 0), 0),
+    ),
+    costBasis: round2(
+      rows.reduce((s, r) => s + (r.valuation.costBasisAccountCcy ?? 0), 0),
+    ),
+    unrealizedPnl: round2(
+      rows.reduce((s, r) => s + (r.valuation.unrealizedPnlAccountCcy ?? 0), 0),
+    ),
+    priceMissing: rows.some((r) => r.valuation.priceMissing),
+    fxMissing: rows.some((r) => r.valuation.fxMissing),
+  };
+}
+
+export function metalPositionsListPayload(rows: MetalPositionRow[]) {
+  return { positions: rows, totals: metalPositionsListTotals(rows) };
+}
+
 export async function loadMetalPositionsForAccounts(
   db: Db,
   accountIds: number[],

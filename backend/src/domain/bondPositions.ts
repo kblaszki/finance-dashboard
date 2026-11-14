@@ -118,9 +118,7 @@ export function parseBondPositionCreate(
         });
   const periodStart = parseRequiredDate(body.periodStart, "periodStart");
   const maturityDate = parseRequiredDate(body.maturityDate, "maturityDate");
-  if (maturityDate.getTime() < periodStart.getTime()) {
-    throw badRequest("maturityDate must be on or after periodStart");
-  }
+  assertBondDates(periodStart, maturityDate);
   const issuerRaw = body.issuer === undefined || body.issuer === null || body.issuer === ""
     ? DEFAULT_BOND_ISSUER
     : String(body.issuer).trim().toUpperCase();
@@ -227,6 +225,13 @@ export function valuationForPosition(
   });
 }
 
+/** Cross-field date invariant for create and patch. */
+export function assertBondDates(periodStart: Date, maturityDate: Date): void {
+  if (maturityDate.getTime() < periodStart.getTime()) {
+    throw badRequest("maturityDate must be on or after periodStart");
+  }
+}
+
 /** Public JSON shape for a bond position + as-of valuation. */
 export function bondPositionPayload(
   position: BondPosition,
@@ -253,6 +258,28 @@ export function bondPositionPayload(
     updatedAt: position.updatedAt.toISOString(),
     valuation,
   };
+}
+
+export type BondPositionRow = ReturnType<typeof bondPositionPayload>;
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/** List response totals for bond positions (major units). */
+export function bondPositionsListTotals(rows: BondPositionRow[]) {
+  const valuations = rows.map((r) => r.valuation);
+  return {
+    nominalValue: round2(valuations.reduce((s, v) => s + v.nominalValue, 0)),
+    grossValue: sumBondGross(valuations),
+    liquidationNet: round2(
+      valuations.reduce((s, v) => s + v.liquidationNet, 0),
+    ),
+  };
+}
+
+export function bondPositionsListPayload(rows: BondPositionRow[]) {
+  return { positions: rows, totals: bondPositionsListTotals(rows) };
 }
 
 /** Load all bond positions for the given accounts (one query). */

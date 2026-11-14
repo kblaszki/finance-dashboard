@@ -2,14 +2,14 @@ import { Router } from "express";
 import type { PrismaClient } from "@prisma/client";
 import type { AuthedRequest } from "../auth";
 import {
+  assertBondDates,
   assertTreasuryBondsAccount,
   bondPositionPayload,
+  bondPositionsListPayload,
   parseBondPositionCreate,
   parseBondPositionPatch,
 } from "../domain/bondPositions";
-import { sumBondGross } from "../domain/bondValuation";
 import { findOwnedAccount } from "../domain/ownedAccount";
-import { badRequest } from "../lib/errors";
 import { handleRouteError, notFound, parseIdParam } from "./httpSupport";
 
 export type BondPositionsDeps = {
@@ -36,20 +36,7 @@ export function createBondPositionsRouter(deps: BondPositionsDeps): Router {
         });
         const asOf = new Date();
         const rows = positions.map((p) => bondPositionPayload(p, asOf));
-        const valuations = rows.map((r) => r.valuation);
-        const round2 = (n: number) => Math.round(n * 100) / 100;
-        res.json({
-          positions: rows,
-          totals: {
-            nominalValue: round2(
-              valuations.reduce((s, v) => s + v.nominalValue, 0),
-            ),
-            grossValue: sumBondGross(valuations),
-            liquidationNet: round2(
-              valuations.reduce((s, v) => s + v.liquidationNet, 0),
-            ),
-          },
-        });
+        res.json(bondPositionsListPayload(rows));
       } catch (e: unknown) {
         handleRouteError(res, e, "Failed to list bond positions");
       }
@@ -106,9 +93,7 @@ export function createBondPositionsRouter(deps: BondPositionsDeps): Router {
         const patch = parseBondPositionPatch(req.body ?? {});
         const periodStart = patch.periodStart ?? existing.periodStart;
         const maturityDate = patch.maturityDate ?? existing.maturityDate;
-        if (maturityDate.getTime() < periodStart.getTime()) {
-          throw badRequest("maturityDate must be on or after periodStart");
-        }
+        assertBondDates(periodStart, maturityDate);
         const position = await prisma.bondPosition.update({
           where: { id },
           data: {
