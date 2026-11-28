@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VWCE.DE — Instrument Detail | Finance Dashboard</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="dashboard.html">
+          <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg></span>
+          <span>Finance<span class="brand__sub">Personal Wealth</span></span>
+        </a>
+        <div class="sidebar__section-label">Workspace</div>
+        <nav class="sidebar__nav">
+          <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+          <a class="nav-item" href="cashflow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg><span>Cashflow</span></a>
+          <a class="nav-item is-active" aria-current="page" href="accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M16 12h5"/></svg><span>Wealth</span><span class="nav-item__pill">7</span></a>
+          <a class="nav-item" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></svg><span>Organize</span></a>
+          <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></a>
+        </nav>
+        <div class="sidebar__quick">
+          <div class="sidebar__section-label" style="margin-top:0;">Shortcuts</div>
+          <nav class="sidebar__nav">
+            <a class="nav-item" href="transfers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Internal Transfers</span></a>
+            <a class="nav-item" href="shared-pools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Shared Pools</span><span class="nav-item__pill">2</span></a>
+          </nav>
+        </div>
+        <div class="sidebar__footer">
+          <div class="user-chip"><span class="user-chip__avatar">KB</span><div><div class="user-chip__name">Kasia B.</div><div class="user-chip__meta">demo@finance.local</div></div></div>
+          <div class="sidebar__meta-links"><a href="index.html">All 18 screens</a><a class="muted" href="landing.html">Sign out</a></div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <nav class="breadcrumb"><a href="markets.html">Markets</a><span>/</span><span class="breadcrumb__current">VWCE.DE</span></nav>
+          </div>
+          <div class="topbar__right">
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+            <a class="btn btn--secondary btn--sm" href="markets.html">← Back to watchlist</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <div class="cluster" style="margin-bottom:6px;">
+                <span class="badge badge--accent">ETF</span>
+                <span class="badge">XETRA · EUR</span>
+                <span class="badge badge--positive">In Watchlist</span>
+              </div>
+              <h1>VWCE.DE · Vanguard FTSE All-World</h1>
+              <p class="page-header__sub">Accumulating UCITS ETF · End-of-day close history synced via Yahoo Finance</p>
+            </div>
+            <div style="text-align:right;">
+              <div class="money" style="font-size: 2rem; font-weight: 700;">EUR 125.30</div>
+              <span class="badge badge--positive">+16.4% (12M) · as of 27 Nov 2026</span>
+            </div>
+          </div>
+
+          <section class="card stack">
+            <div class="between">
+              <div class="pill-bar" data-pill-group>
+                <button class="pill" type="button">3M</button>
+                <button class="pill" type="button">6M</button>
+                <button class="pill is-active" type="button">12M</button>
+              </div>
+              <div class="pager"><button type="button">‹</button><span>Year 2026</span><button type="button">›</button></div>
+            </div>
+            <div class="chart-box" style="min-height: 260px;">
+              <svg viewBox="0 0 760 250" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="instGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01"/>
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="45" x2="760" y2="45" stroke="var(--border-subtle)"/>
+                <line x1="0" y1="115" x2="760" y2="115" stroke="var(--border-subtle)"/>
+                <line x1="0" y1="185" x2="760" y2="185" stroke="var(--border-subtle)"/>
+                <path d="M0 198 C65 186, 120 175, 180 158 C240 140, 290 162, 355 128 C420 94, 490 108, 560 72 C625 40, 690 48, 760 24 L760 250 L0 250 Z" fill="url(#instGrad)"/>
+                <path d="M0 198 C65 186, 120 175, 180 158 C240 140, 290 162, 355 128 C420 94, 490 108, 560 72 C625 40, 690 48, 760 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="760" cy="24" r="5" fill="var(--accent)"/>
+              </svg>
+            </div>
+            <div class="grid-4">
+              <div class="kpi-card"><div class="kpi-card__label"><span>Period Low</span></div><div class="kpi-card__value">104.80</div></div>
+              <div class="kpi-card"><div class="kpi-card__label"><span>Period High</span></div><div class="kpi-card__value">126.95</div></div>
+              <div class="kpi-card"><div class="kpi-card__label"><span>Trading Days</span></div><div class="kpi-card__value">252</div></div>
+              <div class="kpi-card"><div class="kpi-card__label"><span>Period Return</span></div><div class="kpi-card__value text-positive">+16.4%</div></div>
+            </div>
+          </section>
+
+          <section class="card stack">
+            <h3 class="card__title">Your Holdings of VWCE.DE</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Account</th><th>Wrapper</th><th class="num">Units</th><th class="num">Avg Cost</th><th class="num">Market Value</th><th class="num">Unrealized P&amp;L</th></tr></thead>
+                <tbody>
+                  <tr><td><a href="account-detail.html">XTB Brokerage PLN</a></td><td><span class="badge badge--accent">Taxable PIT-38</span></td><td class="num">165.00</td><td class="num">462.10 PLN</td><td class="num"><strong>88,506.00 PLN</strong></td><td class="num text-positive">+12,259.50 PLN</td></tr>
+                  <tr><td><a href="account-detail.html">BOŚ IKE Retirement</a></td><td><span class="badge badge--positive">IKE Exempt</span></td><td class="num">101.50</td><td class="num">448.00 PLN</td><td class="num"><strong>54,450.00 PLN</strong></td><td class="num text-positive">+8,978.00 PLN</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

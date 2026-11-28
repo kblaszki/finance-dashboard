@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Finance Dashboard — Private Wealth, Cashflow &amp; Polish Tax Workspace</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <header class="guest-header">
+      <a class="brand" href="landing.html">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg>
+        </span>
+        <span>Finance<span class="brand__sub">Private Ledger</span></span>
+      </a>
+      <nav class="guest-nav" aria-label="Primary">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#workflow">How it works</a>
+        <a href="index.html">All 18 screens</a>
+      </nav>
+      <div class="cluster">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <a class="btn btn--ghost" href="login.html">Sign in</a>
+        <a class="btn btn--primary" href="register.html">Create account</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="landing-hero">
+        <span class="badge badge--accent">Self-hosted · NBP FX · Polish PIT-38 ready</span>
+        <h1>Every bank account, investment lot, and shared bill in one calm ledger.</h1>
+        <p class="landing-hero__lede">
+          Track multi-currency cashflow, brokerage FIFO holdings, Polish Treasury Bonds, precious metals, PIT-38 tax years, and shared flat or trip expenses — privately on your own database, with zero bank scraping or third-party cloud lock-in.
+        </p>
+        <div class="cluster" style="justify-content: center;">
+          <a class="btn btn--primary btn--lg" href="register.html">Start your private workspace</a>
+          <a class="btn btn--secondary btn--lg" href="dashboard.html">Explore live prototype</a>
+        </div>
+
+        <div class="landing-stage">
+          <div class="between" style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--bg-hero-border);">
+            <div class="cluster">
+              <span class="badge badge--hero">Net Worth · PLN</span>
+              <span class="badge badge--hero">EUR 4.28 · USD 3.96 (NBP mid)</span>
+            </div>
+            <span class="badge badge--positive">+PLN 29,140 (+6.4% 1Y)</span>
+          </div>
+          <div class="wealth-hero">
+            <div>
+              <p style="margin:0; font-size:.82rem; color: var(--ink-inverse-muted);">Total consolidated equity</p>
+              <div class="wealth-hero__value">PLN 482,910.40</div>
+              <p style="margin:0; font-size:.84rem; color: var(--ink-inverse-muted);">6 accounts across PLN, EUR &amp; USD · 0 missing FX rates</p>
+              <div class="wealth-buckets">
+                <div class="wealth-bucket"><span><i class="dot" style="background:var(--chart-1)"></i>Cash</span><strong>118,420</strong></div>
+                <div class="wealth-bucket"><span><i class="dot" style="background:var(--chart-2)"></i>Brokerage &amp; IKE</span><strong>189,340</strong></div>
+                <div class="wealth-bucket"><span><i class="dot" style="background:var(--chart-4)"></i>Treasury Bonds</span><strong>112,800</strong></div>
+                <div class="wealth-bucket"><span><i class="dot" style="background:var(--chart-3)"></i>Precious Metals</span><strong>44,950</strong></div>
+                <div class="wealth-bucket"><span><i class="dot" style="background:var(--chart-6)"></i>Crypto</span><strong>21,600</strong></div>
+                <div class="wealth-bucket"><span><i class="dot" style="background:var(--chart-5)"></i>Credit Card</span><strong>−4,200</strong></div>
+              </div>
+            </div>
+            <div class="card--compact" style="background: var(--bg-hero-surface); border: 1px solid var(--bg-hero-border); display:flex; flex-direction:column; justify-content:space-between;">
+              <div class="between" style="margin-bottom: 10px;">
+                <span style="font-size:.82rem; color: var(--ink-inverse-muted);">Net worth trajectory · 12 months</span>
+                <span class="mono" style="font-size:.76rem; color: #93c5fd;">Nov 2025 → Nov 2026</span>
+              </div>
+              <svg viewBox="0 0 460 150" preserveAspectRatio="none" style="width:100%; height:150px;">
+                <defs>
+                  <linearGradient id="heroFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 122 C45 118, 70 105, 115 98 C160 91, 195 104, 235 80 C280 56, 325 62, 370 42 C410 24, 435 28, 460 16 L460 150 L0 150 Z" fill="url(#heroFill)"/>
+                <path d="M0 122 C45 118, 70 105, 115 98 C160 91, 195 104, 235 80 C280 56, 325 62, 370 42 C410 24, 435 28, 460 16" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="460" cy="16" r="5" fill="#93c5fd"/>
+              </svg>
+              <div class="between" style="margin-top: 8px; font-size:.75rem; color: var(--ink-inverse-muted);">
+                <span>Cashflow savings rate: <strong style="color:#6ee7b7;">34.2%</strong></span>
+                <span>Shared pools: <strong style="color:#fff;">Anna owes PLN 1,300</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="capabilities" class="landing-section">
+        <div class="page-header" style="margin-bottom: 24px;">
+          <div>
+            <p class="page-header__eyebrow">Everything included</p>
+            <h1>Built for real Polish &amp; multi-currency households</h1>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card stack-sm">
+            <span class="badge badge--accent">Cashflow &amp; CSV</span>
+            <h3>Smart ledger &amp; transfers</h3>
+            <p class="muted" style="margin:0;">Multi-currency accounts, flexible bank CSV column mapping with reusable presets, description auto-suggest rules, and atomic internal transfers.</p>
+          </div>
+          <div class="card stack-sm">
+            <span class="badge badge--violet">Investments</span>
+            <h3>FIFO brokerage, bonds &amp; bullion</h3>
+            <p class="muted" style="margin:0;">Track stocks, ETFs, IKE/IKZE wrappers, stock splits, position transfers, Polish retail SP bonds (EDO/COI/TOS), and gold/silver grams via live MTM.</p>
+          </div>
+          <div class="card stack-sm">
+            <span class="badge badge--positive">Tax &amp; Shared</span>
+            <h3>PIT-38 hub &amp; shared cost pools</h3>
+            <p class="muted" style="margin:0;">NBP T-1 FIFO tax reporting, loss carryforwards, pre-sell estimator, filing checklist — plus shared flat/trip pools for partners without a login.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow" class="landing-section" style="padding-top: 12px;">
+        <div class="card between" style="padding: 28px 32px;">
+          <div>
+            <p class="page-header__eyebrow">Zero cloud lock-in</p>
+            <h2 style="margin-bottom: 6px;">Ready to inspect the full 18-screen redesign?</h2>
+            <p class="muted" style="margin:0;">Jump straight into the interactive prototype or browse the design system index.</p>
+          </div>
+          <div class="cluster">
+            <a class="btn btn--secondary" href="index.html">Design System Hub</a>
+            <a class="btn btn--primary" href="dashboard.html">Open Dashboard →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

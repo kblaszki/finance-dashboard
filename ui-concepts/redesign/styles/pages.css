@@ -1,0 +1,404 @@
+/* ==========================================================================
+   Page-Specific Compositions — Hub, Landing, Wealth, Tax, Organize, Shared
+   ========================================================================== */
+
+/* Design System Hub */
+.hub-hero {
+  position: relative;
+  padding: 48px 40px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-hero-dark);
+  color: var(--ink-inverse);
+  overflow: hidden;
+  box-shadow: var(--shadow-hero);
+}
+
+.hub-hero::after {
+  content: "";
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.36) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hub-hero h1 {
+  color: #ffffff;
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  font-weight: 800;
+  margin-bottom: 12px;
+  max-width: 18ch;
+}
+
+.hub-hero p {
+  color: var(--ink-inverse-muted);
+  max-width: 60ch;
+  font-size: 1rem;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+}
+
+.swatch {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.swatch__color {
+  height: 56px;
+}
+
+.swatch__info {
+  padding: 10px 12px;
+  font-size: 0.76rem;
+}
+
+.swatch__info strong {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.sitemap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+.sitemap-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+  color: var(--ink-primary);
+}
+
+.sitemap-card__route {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sitemap-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.sitemap-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+}
+
+/* Landing Page */
+.landing-hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(44px, 7vw, 84px) 24px 48px;
+  text-align: center;
+}
+
+.landing-hero h1 {
+  font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  max-width: 16ch;
+  margin: 14px auto 18px;
+}
+
+.landing-hero__lede {
+  max-width: 58ch;
+  margin: 0 auto 28px;
+  font-size: 1.08rem;
+  color: var(--ink-secondary);
+}
+
+.landing-stage {
+  max-width: 1080px;
+  margin: 44px auto 0;
+  padding: 24px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-hero-dark);
+  color: var(--ink-inverse);
+  box-shadow: var(--shadow-hero);
+  text-align: left;
+}
+
+.landing-section {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 56px 24px;
+}
+
+/* Wealth Hero & Allocation */
+.wealth-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+.wealth-hero__value {
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: #ffffff;
+  margin: 10px 0 12px;
+}
+
+.wealth-buckets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.wealth-bucket {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hero-surface);
+  border: 1px solid var(--bg-hero-border);
+}
+
+.wealth-bucket span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ink-inverse-muted);
+}
+
+.wealth-bucket strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+}
+
+/* Donut Allocation */
+.donut-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.donut-ring {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--chart-1) 0 34%,
+    var(--chart-2) 34% 62%,
+    var(--chart-4) 62% 81%,
+    var(--chart-3) 81% 92%,
+    var(--chart-6) 92% 100%
+  );
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.donut-ring__hole {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Account Cards */
+.account-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--t-fast) ease, border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+.account-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-primary);
+}
+
+.account-card__bal {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.account-card__split {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* Category Tree */
+.cat-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.cat-tree li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.88rem;
+}
+
+.cat-tree li:last-child {
+  border-bottom: 0;
+}
+
+.cat-tree li[data-depth="1"] {
+  padding-left: 36px;
+  background: color-mix(in srgb, var(--bg-subtle) 40%, transparent);
+}
+
+.cat-tree li[data-depth="2"] {
+  padding-left: 58px;
+}
+
+/* Shared Pool Settlement Callout */
+.settlement-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--positive-soft) 100%);
+  border: 1px solid var(--positive-border);
+}
+
+.settlement-banner__headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+/* Tax Checklist */
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  transition: border-color var(--t-fast) ease;
+}
+
+.checklist-item.is-done {
+  background: color-mix(in srgb, var(--positive-soft) 45%, var(--bg-surface));
+  border-color: var(--positive-border);
+}
+
+.checklist-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--positive);
+  cursor: pointer;
+}
+
+/* Appearance Choice Cards (Settings) */
+.theme-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.theme-option {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-surface);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--t-fast) ease;
+}
+
+.theme-option.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.theme-preview {
+  height: 64px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.theme-preview--light {
+  background: #f5f7fb;
+  border: 1px solid #d6deea;
+}
+
+.theme-preview--dark {
+  background: #090f1d;
+  border: 1px solid #293856;
+}
+
+@media (max-width: 960px) {
+  .wealth-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .wealth-buckets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hub-hero {
+    padding: 32px 22px;
+  }
+
+  .wealth-buckets,
+  .theme-choice {
+    grid-template-columns: 1fr;
+  }
+}

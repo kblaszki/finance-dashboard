@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in — Finance Dashboard</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <main class="auth-split">
+      <section class="auth-visual">
+        <div style="max-width: 460px; margin: 0 auto;" class="stack-lg">
+          <span class="badge badge--hero">Private Single-Tenant Instance</span>
+          <h2 style="color:#fff; font-size: clamp(1.75rem, 3vw, 2.35rem); margin:0;">Your financial truth, without noisy feeds or ads.</h2>
+          <p style="color: var(--ink-inverse-muted); margin:0;">
+            HttpOnly cookie session, local SQLite ledger, exact NBP mid conversion, and instant PIT-38 calculation from your own FIFO lots.
+          </p>
+          <div class="card--compact" style="background: var(--bg-hero-surface); border: 1px solid var(--bg-hero-border);">
+            <div class="between" style="margin-bottom: 12px;">
+              <span style="font-size:.8rem; color: var(--ink-inverse-muted);">November 2026 Snapshot</span>
+              <span class="badge badge--positive">Synced NBP FX</span>
+            </div>
+            <div class="money" style="font-size: 1.75rem; font-weight: 600; color:#fff; margin-bottom: 12px;">PLN 482,910.40</div>
+            <div class="grid-2" style="gap: 10px;">
+              <div class="wealth-bucket"><span>Monthly savings</span><strong style="color:#6ee7b7;">+PLN 5,420</strong></div>
+              <div class="wealth-bucket"><span>PIT-38 2026 est.</span><strong>PLN 1,842</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-pane">
+        <div class="between">
+          <a class="brand" href="landing.html">
+            <span class="brand__mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg>
+            </span>
+            <span>Finance</span>
+          </a>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+        </div>
+
+        <div class="auth-pane__body">
+          <p class="page-header__eyebrow">Welcome back</p>
+          <h1 style="font-size: 1.9rem; margin-bottom: 8px;">Sign in to your workspace</h1>
+          <p class="muted" style="margin-bottom: 24px;">Enter your username or email to open your dashboard.</p>
+
+          <form class="stack" action="dashboard.html">
+            <div class="field">
+              <label for="login-id">Username or email</label>
+              <input id="login-id" class="input" type="text" value="demo" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="login-pw">Password</label>
+              <input id="login-pw" class="input" type="password" value="••••••••••" placeholder="Enter your password">
+            </div>
+            <button class="btn btn--primary btn--lg btn--block" type="submit">Sign in</button>
+          </form>
+
+          <p class="muted" style="margin-top: 22px; font-size: .88rem; text-align:center;">
+            New to this instance? <a href="register.html" style="font-weight: 600;">Create an account</a>
+          </p>
+        </div>
+
+        <div class="between muted" style="font-size: .78rem;">
+          <span>Session protected by HttpOnly cookie</span>
+          <a href="index.html">All 18 screens</a>
+        </div>
+      </section>
+    </main>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

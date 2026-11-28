@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account Detail — XTB Brokerage | Finance Dashboard</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="dashboard.html">
+          <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg></span>
+          <span>Finance<span class="brand__sub">Personal Wealth</span></span>
+        </a>
+        <div class="sidebar__section-label">Workspace</div>
+        <nav class="sidebar__nav">
+          <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+          <a class="nav-item" href="cashflow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg><span>Cashflow</span></a>
+          <a class="nav-item is-active" aria-current="page" href="accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M16 12h5"/></svg><span>Wealth</span><span class="nav-item__pill">7</span></a>
+          <a class="nav-item" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></svg><span>Organize</span></a>
+          <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></a>
+        </nav>
+        <div class="sidebar__quick">
+          <div class="sidebar__section-label" style="margin-top:0;">Shortcuts</div>
+          <nav class="sidebar__nav">
+            <a class="nav-item" href="transfers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Internal Transfers</span></a>
+            <a class="nav-item" href="shared-pools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Shared Pools</span><span class="nav-item__pill">2</span></a>
+          </nav>
+        </div>
+        <div class="sidebar__footer">
+          <div class="user-chip"><span class="user-chip__avatar">KB</span><div><div class="user-chip__name">Kasia B.</div><div class="user-chip__meta">demo@finance.local</div></div></div>
+          <div class="sidebar__meta-links"><a href="index.html">All 18 screens</a><a class="muted" href="landing.html">Sign out</a></div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="accounts.html">Accounts</a><span>/</span><span class="breadcrumb__current">XTB Brokerage PLN</span>
+            </nav>
+          </div>
+          <div class="topbar__right">
+            <a class="btn btn--secondary btn--sm" href="transfers.html">Transfer out</a>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <div class="cluster" style="margin-bottom: 6px;">
+                <span class="badge badge--accent">BROKERAGE</span>
+                <span class="badge">PLN</span>
+                <span class="badge badge--positive">FIFO Cost Basis Active</span>
+              </div>
+              <h1>XTB Brokerage PLN</h1>
+              <p class="page-header__sub">Cash <strong>PLN 8,410.00</strong> · Holdings MTM <strong>PLN 126,480.40</strong> · Total Equity <strong>PLN 134,890.40</strong></p>
+            </div>
+            <div class="page-header__actions">
+              <button class="btn btn--secondary" type="button" data-toggle-target="csv-map-panel">Upload CSV / Map columns</button>
+              <button class="btn btn--secondary" type="button">Download CSV</button>
+              <a class="btn btn--primary" href="transfers.html">Transfer out</a>
+            </div>
+          </div>
+
+          <!-- CSV Column Map & Preset Drawer -->
+          <section id="csv-map-panel" class="card stack" hidden>
+            <div class="between">
+              <div><h3 class="card__title">Flexible CSV Import &amp; Presets</h3><p class="card__subtitle">Auto-matches saved account presets, deduplicates rows, and applies description category suggestions.</p></div>
+              <button class="btn btn--ghost btn--sm" type="button" data-toggle-target="csv-map-panel">Close</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Saved preset</label><select class="select"><option>XTB Cash Operations (matched)</option><option>mBank CSV v2</option><option>Custom mapping…</option></select></div>
+              <div class="field"><label>Date column</label><select class="select"><option>Time</option></select></div>
+              <div class="field"><label>Amount column</label><select class="select"><option>Amount</option></select></div>
+              <div class="field"><label>Description column</label><select class="select"><option>Comment</option></select></div>
+              <button class="btn btn--primary" type="button">Preview &amp; Suggest Categories</button>
+            </div>
+          </section>
+
+          <!-- Balance History Chart -->
+          <section class="card stack">
+            <div class="between">
+              <div><h3 class="card__title">Account Balance History</h3><p class="card__subtitle">Cash, mark-to-market holdings, and combined total equity</p></div>
+              <div class="chart-legend">
+                <span><i class="dot" style="background:var(--chart-1)"></i>Total Equity</span>
+                <span><i class="dot" style="background:var(--chart-2)"></i>Holdings MTM</span>
+                <span><i class="dot" style="background:var(--chart-3)"></i>Cash</span>
+              </div>
+            </div>
+            <div class="chart-box" style="min-height: 175px;">
+              <svg viewBox="0 0 720 170" preserveAspectRatio="none">
+                <line x1="0" y1="40" x2="720" y2="40" stroke="var(--border-subtle)"/>
+                <line x1="0" y1="95" x2="720" y2="95" stroke="var(--border-subtle)"/>
+                <line x1="0" y1="145" x2="720" y2="145" stroke="var(--border-subtle)"/>
+                <path d="M0 124 C90 116, 170 104, 260 90 C350 76, 440 82, 540 50 C620 26, 675 28, 720 18" fill="none" stroke="var(--chart-1)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M0 134 C90 128, 170 115, 260 100 C350 86, 440 94, 540 62 C620 38, 675 40, 720 30" fill="none" stroke="var(--chart-2)" stroke-width="2.4" stroke-dasharray="6 4"/>
+                <path d="M0 150 C140 148, 300 154, 460 142 C580 138, 660 146, 720 144" fill="none" stroke="var(--chart-3)" stroke-width="2"/>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Interactive Specialized Account Panel Preview (shows all 3 asset account modes) -->
+          <section class="card stack">
+            <div class="between">
+              <div>
+                <h3 class="card__title">Type-Specific Asset Panel</h3>
+                <p class="card__subtitle">Switch tabs to preview the visual skeleton for Brokerage, Polish Treasury Bonds, and Precious Metals accounts.</p>
+              </div>
+              <div class="hub-tabs">
+                <button class="is-active" type="button" data-tab-group="asset-mode" data-tab-target="brokerage">Brokerage / IKE</button>
+                <button type="button" data-tab-group="asset-mode" data-tab-target="bonds">Treasury Bonds</button>
+                <button type="button" data-tab-group="asset-mode" data-tab-target="metals">Precious Metals</button>
+              </div>
+            </div>
+
+            <!-- Panel 1: Brokerage Holdings, Trades, Pre-Sell Simulator, Corporate Actions, Position Transfers -->
+            <div data-tab-group="asset-mode" data-tab-panel="brokerage" class="is-active">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Instrument</th><th class="num">Qty</th><th class="num">Avg FIFO Cost</th><th class="num">Last EOD</th><th class="num">Market Value</th><th class="num">Unrealized P&amp;L</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><a href="instrument-detail.html"><strong>VWCE.DE</strong></a> <span class="muted">Vanguard FTSE All-World</span></td>
+                      <td class="num">165.00</td><td class="num">462.10</td><td class="num">536.40</td><td class="num"><strong>88,506.00 PLN</strong></td><td class="num text-positive">+12,259.50 (+16.1%)</td>
+                    </tr>
+                    <tr>
+                      <td><a href="instrument-detail.html"><strong>PKO.WA</strong></a> <span class="muted">PKO Bank Polski</span></td>
+                      <td class="num">620.00</td><td class="num">54.80</td><td class="num">61.25</td><td class="num"><strong>37,974.40 PLN</strong></td><td class="num text-positive">+3,999.00 (+11.8%)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="grid-2">
+                <div class="card card--compact card--subtle stack-sm">
+                  <div class="between"><strong>Record Asset Trade (BUY / SELL)</strong><span class="badge badge--accent">FIFO lots</span></div>
+                  <div class="form-grid">
+                    <div class="field"><label>Side</label><select class="select"><option>BUY</option><option>SELL</option></select></div>
+                    <div class="field"><label>Instrument</label><select class="select"><option>VWCE.DE</option><option>PKO.WA</option></select></div>
+                    <div class="field"><label>Quantity</label><input class="input num" value="20"></div>
+                    <div class="field"><label>Unit price</label><input class="input num" value="536.40"></div>
+                  </div>
+                  <div class="cluster">
+                    <button class="btn btn--primary btn--sm" type="button">Record trade</button>
+                    <button class="btn btn--secondary btn--sm" type="button" data-toggle-target="presell-box">Estimate PIT-38 tax</button>
+                  </div>
+                  <div id="presell-box" class="banner banner--info" hidden>
+                    <span><strong>Pre-sell estimate (20 VWCE.DE):</strong> FIFO cost PLN 8,940 · Proceeds PLN 10,728 · Realized gain +1,788 PLN · Est. 19% tax <strong>PLN 340.00</strong></span>
+                  </div>
+                </div>
+
+                <div class="card card--compact card--subtle stack-sm">
+                  <strong>Brokerage Actions &amp; Transfers</strong>
+                  <p class="muted" style="margin:0; font-size:.82rem;">Record stock splits (scales open FIFO lots), merger/spinoff audit notes, or transfer positions to another BROKERAGE account preserving original FIFO cost.</p>
+                  <div class="cluster">
+                    <button class="btn btn--secondary btn--sm" type="button">Record corporate action</button>
+                    <button class="btn btn--secondary btn--sm" type="button">Transfer position</button>
+                    <a class="btn btn--ghost btn--sm" href="tax-pit38.html">View PIT-38 closes →</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Polish Retail Treasury Bonds -->
+            <div data-tab-group="asset-mode" data-tab-panel="bonds">
+              <div class="grid-3">
+                <div class="kpi-card"><div class="kpi-card__label"><span>Principal invested</span></div><div class="kpi-card__value">PLN 100,000.00</div></div>
+                <div class="kpi-card"><div class="kpi-card__label"><span>Gross valuation</span><span class="badge badge--positive">+12.8%</span></div><div class="kpi-card__value">PLN 112,800.00</div></div>
+                <div class="kpi-card"><div class="kpi-card__label"><span>Net early liquidation</span></div><div class="kpi-card__value">PLN 109,568.00</div><div class="kpi-card__foot"><span>After early fee &amp; 19% Belka</span></div></div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Series</th><th>Type</th><th>Purchased</th><th class="num">Units (100 PLN)</th><th class="num">Current rate</th><th class="num">Gross value</th><th class="num">Est. net liquidation</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>EDO0534</strong></td><td><span class="badge badge--violet">10Y Indexed</span></td><td class="num muted">2024-05-12</td><td class="num">600</td><td class="num">6.80%</td><td class="num"><strong>69,420.00 PLN</strong></td><td class="num">67,030.20 PLN</td></tr>
+                    <tr><td><strong>COI0928</strong></td><td><span class="badge badge--violet">4Y Indexed</span></td><td class="num muted">2024-09-03</td><td class="num">400</td><td class="num">6.55%</td><td class="num"><strong>43,380.00 PLN</strong></td><td class="num">42,537.80 PLN</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel 3: Precious Metals Bullion -->
+            <div data-tab-group="asset-mode" data-tab-panel="metals">
+              <div class="banner banner--info">
+                <span><strong>Live Yahoo Futures MTM:</strong> Gold <code>GC=F</code> PLN 10,980/oz · Silver <code>SI=F</code> PLN 131/oz (converted via NBP USD mid).</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Lot description</th><th>Metal</th><th class="num">Fine weight</th><th class="num">Purchase cost</th><th class="num">Spot MTM</th><th class="num">Unrealized P&amp;L</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1 oz Krugerrand × 3</strong></td><td><span class="badge badge--warning">GOLD</span></td><td class="num">93.31 g (3.0 oz)</td><td class="num">27,900.00 PLN</td><td class="num"><strong>32,940.00 PLN</strong></td><td class="num text-positive">+5,040.00 (+18.1%)</td></tr>
+                    <tr><td><strong>1 oz Maple Leaf Silver × 40</strong></td><td><span class="badge">SILVER</span></td><td class="num">1,244.14 g (40 oz)</td><td class="num">4,400.00 PLN</td><td class="num"><strong>5,240.00 PLN</strong></td><td class="num text-positive">+840.00 (+19.1%)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cash Ledger -->
+          <section class="card stack">
+            <div class="between">
+              <div><h3 class="card__title">Cash Ledger</h3><p class="card__subtitle">Double-click any editable cell to update inline. Transfer legs are read-only.</p></div>
+              <div class="toolbar__group">
+                <div class="pager"><button type="button">‹</button><span>November 2026</span><button type="button">›</button></div>
+                <input class="input" style="width: 200px;" type="search" placeholder="Filter ledger…">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Category &amp; Tags</th><th class="num">Amount</th><th class="num">Actions</th></tr></thead>
+                <tbody>
+                  <tr class="row-create">
+                    <td><input class="input" type="date" value="2026-11-28" style="width:135px;"></td>
+                    <td><select class="select" style="width:120px;"><option>EXPENSE</option><option>INCOME</option></select></td>
+                    <td><input class="input" placeholder="Description (Enter to save)"></td>
+                    <td><select class="select"><option>Category…</option><option>Dividends</option><option>Fees</option></select></td>
+                    <td><input class="input num" placeholder="0.00" style="width:110px;"></td>
+                    <td class="num"><button class="btn btn--primary btn--sm" type="button">Add</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num muted">2026-11-26</td>
+                    <td><span class="badge badge--info">TRANSFER_IN</span></td>
+                    <td>Monthly ETF top-up <span class="muted">(from mBank)</span></td>
+                    <td><span class="badge badge--accent">Investing funding</span></td>
+                    <td class="num text-positive">+4,000.00 PLN</td>
+                    <td class="num"><a class="btn btn--ghost btn--sm" href="transfers.html">Open transfer</a></td>
+                  </tr>
+                  <tr>
+                    <td class="num muted">2026-11-20</td>
+                    <td><span class="badge badge--violet">ASSET_BUY</span></td>
+                    <td>BUY 7 × VWCE.DE @ 532.00</td>
+                    <td><span class="muted">Linked to trade</span></td>
+                    <td class="num text-negative">−3,724.00 PLN</td>
+                    <td class="num muted">Trade leg</td>
+                  </tr>
+                  <tr>
+                    <td class="num muted">2026-11-12</td>
+                    <td><span class="badge badge--positive">INCOME</span></td>
+                    <td><span class="cell-editable">PKO.WA dividend payout</span></td>
+                    <td><span class="badge badge--positive">Dividends</span> <span class="badge">PL</span></td>
+                    <td class="num text-positive">+640.00 PLN</td>
+                    <td class="num"><button class="btn btn--ghost btn--sm" type="button">Delete</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

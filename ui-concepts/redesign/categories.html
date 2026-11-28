@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categories &amp; Description Rules — Organize | Finance Dashboard</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="dashboard.html">
+          <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg></span>
+          <span>Finance<span class="brand__sub">Personal Wealth</span></span>
+        </a>
+        <div class="sidebar__section-label">Workspace</div>
+        <nav class="sidebar__nav">
+          <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+          <a class="nav-item" href="cashflow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg><span>Cashflow</span></a>
+          <a class="nav-item" href="accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M16 12h5"/></svg><span>Wealth</span><span class="nav-item__pill">7</span></a>
+          <a class="nav-item is-active" aria-current="page" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></svg><span>Organize</span></a>
+          <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></a>
+        </nav>
+        <div class="sidebar__quick">
+          <div class="sidebar__section-label" style="margin-top:0;">Shortcuts</div>
+          <nav class="sidebar__nav">
+            <a class="nav-item" href="transfers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Internal Transfers</span></a>
+            <a class="nav-item" href="shared-pools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Shared Pools</span><span class="nav-item__pill">2</span></a>
+          </nav>
+        </div>
+        <div class="sidebar__footer">
+          <div class="user-chip"><span class="user-chip__avatar">KB</span><div><div class="user-chip__name">Kasia B.</div><div class="user-chip__meta">demo@finance.local</div></div></div>
+          <div class="sidebar__meta-links"><a href="index.html">All 18 screens</a><a class="muted" href="landing.html">Sign out</a></div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <h1 class="topbar__title">Organize</h1>
+          </div>
+          <div class="topbar__right">
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <nav class="hub-tabs" aria-label="Organize hub">
+            <a class="is-active" href="categories.html">Categories</a>
+            <a href="tags.html">Tags</a>
+            <a href="shared-pools.html">Shared</a>
+          </nav>
+
+          <div class="page-header">
+            <div>
+              <p class="page-header__eyebrow">Taxonomy &amp; Automation</p>
+              <h1>Categories &amp; Description Rules</h1>
+              <p class="page-header__sub">Hierarchical categories for Income, Expenses, and Transfers — plus auto-suggest rules applied during CSV import.</p>
+            </div>
+            <div class="page-header__actions">
+              <button class="btn btn--secondary" type="button">Upload CSV (merge)</button>
+              <button class="btn btn--secondary" type="button">Download CSV</button>
+            </div>
+          </div>
+
+          <section class="grid-12">
+            <div class="stack span-7">
+              <div class="card stack-sm">
+                <div class="between"><h3 class="card__title">Expense Categories</h3><span class="badge badge--negative">EXPENSE</span></div>
+                <div class="form-grid" style="grid-template-columns: 1.2fr 1fr auto;">
+                  <input class="input" placeholder="New expense category…">
+                  <select class="select"><option>No parent (top-level)</option><option>Housing</option><option>Food</option></select>
+                  <button class="btn btn--primary btn--sm" type="button">Add</button>
+                </div>
+                <ul class="cat-tree">
+                  <li><div><strong>Housing</strong> <span class="badge badge--accent" style="margin-left:6px;">Used in Mokotów Flat pool</span></div><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  <li data-depth="1"><span class="cell-editable">↳ Rent</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  <li data-depth="1"><span class="cell-editable">↳ Utilities &amp; Internet</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  <li><strong>Food</strong><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  <li data-depth="1"><span class="cell-editable">↳ Groceries</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  <li data-depth="1"><span class="cell-editable">↳ Dining out</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  <li><strong>Transport</strong><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                </ul>
+              </div>
+
+              <div class="grid-2">
+                <div class="card stack-sm">
+                  <div class="between"><h3 class="card__title">Income</h3><span class="badge badge--positive">INCOME</span></div>
+                  <ul class="cat-tree">
+                    <li><span class="cell-editable">Salary</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                    <li><span class="cell-editable">Dividends</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                    <li><span class="cell-editable">Freelance</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  </ul>
+                </div>
+                <div class="card stack-sm">
+                  <div class="between"><h3 class="card__title">Transfers</h3><span class="badge badge--info">TRANSFER</span></div>
+                  <ul class="cat-tree">
+                    <li><span class="cell-editable">Investing funding</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                    <li><span class="cell-editable">FX exchange</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                    <li><span class="cell-editable">Card repayment</span><button class="btn btn--ghost btn--sm" type="button">Delete</button></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="card span-5 stack">
+              <div>
+                <span class="badge badge--violet" style="margin-bottom:8px;">CSV Import Assistant</span>
+                <h3 class="card__title">Description Auto-Suggest Rules</h3>
+                <p class="card__subtitle">When an imported bank row contains a phrase, suggest the mapped category automatically.</p>
+              </div>
+              <div class="stack-sm">
+                <div class="field"><label>Description contains</label><input class="input" placeholder="e.g. BIEDRONKA or LIDL"></div>
+                <div class="field"><label>Assign category</label><select class="select"><option>Food → Groceries</option><option>Housing → Utilities</option><option>Transport</option></select></div>
+                <button class="btn btn--primary btn--sm" type="button">Add rule</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Match text</th><th>Category</th><th class="num">Action</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="mono">LIDL</span></td><td><span class="badge">Groceries</span></td><td class="num"><button class="btn btn--ghost btn--sm" type="button">×</button></td></tr>
+                    <tr><td><span class="mono">ORANGE POLSKA</span></td><td><span class="badge">Utilities</span></td><td class="num"><button class="btn btn--ghost btn--sm" type="button">×</button></td></tr>
+                    <tr><td><span class="mono">ORLEN</span></td><td><span class="badge">Transport</span></td><td class="num"><button class="btn btn--ghost btn--sm" type="button">×</button></td></tr>
+                    <tr><td><span class="mono">WYNAGRODZENIE</span></td><td><span class="badge badge--positive">Salary</span></td><td class="num"><button class="btn btn--ghost btn--sm" type="button">×</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

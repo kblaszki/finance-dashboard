@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tax Overview 2026 — Wealth Hub | Finance Dashboard</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="dashboard.html">
+          <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg></span>
+          <span>Finance<span class="brand__sub">Personal Wealth</span></span>
+        </a>
+        <div class="sidebar__section-label">Workspace</div>
+        <nav class="sidebar__nav">
+          <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+          <a class="nav-item" href="cashflow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg><span>Cashflow</span></a>
+          <a class="nav-item is-active" aria-current="page" href="accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M16 12h5"/></svg><span>Wealth</span><span class="nav-item__pill">7</span></a>
+          <a class="nav-item" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></svg><span>Organize</span></a>
+          <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></a>
+        </nav>
+        <div class="sidebar__quick">
+          <div class="sidebar__section-label" style="margin-top:0;">Shortcuts</div>
+          <nav class="sidebar__nav">
+            <a class="nav-item" href="transfers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Internal Transfers</span></a>
+            <a class="nav-item" href="shared-pools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Shared Pools</span><span class="nav-item__pill">2</span></a>
+          </nav>
+        </div>
+        <div class="sidebar__footer">
+          <div class="user-chip"><span class="user-chip__avatar">KB</span><div><div class="user-chip__name">Kasia B.</div><div class="user-chip__meta">demo@finance.local</div></div></div>
+          <div class="sidebar__meta-links"><a href="index.html">All 18 screens</a><a class="muted" href="landing.html">Sign out</a></div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <h1 class="topbar__title">Wealth · Polish Tax Hub</h1>
+          </div>
+          <div class="topbar__right">
+            <div class="pager"><button type="button">‹</button><span>Tax Year 2026</span><button type="button">›</button></div>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="between">
+            <nav class="hub-tabs" aria-label="Wealth hub">
+              <a href="accounts.html">Accounts</a>
+              <a href="markets.html">Markets</a>
+              <a class="is-active" href="tax-overview.html">Tax</a>
+            </nav>
+            <nav class="hub-tabs" aria-label="Tax sub-navigation">
+              <a class="is-active" href="tax-overview.html">Overview</a>
+              <a href="tax-pit38.html">PIT-38 Sells</a>
+              <a href="tax-calendar.html">Filing Calendar</a>
+            </nav>
+          </div>
+
+          <div class="banner banner--warning">
+            <span><strong>Snapshot stale:</strong> 1 brokerage trade was added after the last PIT-38 snapshot (2026-10-31). Review live numbers and freeze again before filing.</span>
+            <div class="cluster">
+              <button class="btn btn--primary btn--sm" type="button">Freeze 2026 snapshot</button>
+              <button class="btn btn--secondary btn--sm" type="button">Export all CSVs</button>
+            </div>
+          </div>
+
+          <section class="card card--hero">
+            <div class="between">
+              <div>
+                <span class="badge badge--hero">PIT-38 Live Summary · Poland (19%)</span>
+                <div class="wealth-hero__value" style="margin-bottom:6px;">PLN 1,842.00</div>
+                <p style="margin:0; font-size:.86rem; color: var(--ink-inverse-muted);">Estimated capital gains tax due (do zapłaty) after applying PLN 1,200.00 prior-year loss carryforward. IKE/IKZE trades excluded automatically.</p>
+              </div>
+              <div class="cluster">
+                <a class="btn btn--primary" href="tax-pit38.html">Inspect FIFO sells →</a>
+                <a class="btn btn--secondary" href="tax-calendar.html" style="background:rgba(255,255,255,.1); color:#fff; border-color:rgba(255,255,255,.22);">Filing checklist</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="card stack">
+            <div class="between">
+              <div><h3 class="card__title">PIT-38 Form Fields (Section C / D)</h3><p class="card__subtitle">Calculated in PLN using NBP Table A mid rate from the last business day preceding settlement (T-1)</p></div>
+              <span class="badge badge--accent">Live calculation</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Form Line</th><th>Description</th><th class="num">Amount (PLN)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Przychód (Proceeds)</strong></td><td>Gross proceeds from 4 taxable brokerage disposals</td><td class="num">42,890.00</td></tr>
+                  <tr><td><strong>Koszty uzyskania (FIFO Cost)</strong></td><td>Matched FIFO acquisition cost + brokerage commissions</td><td class="num">31,995.00</td></tr>
+                  <tr><td><strong>Dochód (Taxable Income)</strong></td><td>Proceeds minus deductible FIFO cost basis</td><td class="num text-positive">10,895.00</td></tr>
+                  <tr><td><strong>Strata z lat ubiegłych</strong></td><td>Applied loss carryforward (from 2024, max 50% cap respected)</td><td class="num text-info">−1,200.00</td></tr>
+                  <tr><td><strong>Podstawa obliczenia podatku</strong></td><td>Rounded to full PLN per Ordynacja Podatkowa</td><td class="num">9,695.00</td></tr>
+                  <tr><td><strong>Podatek należny (19%)</strong></td><td>Final PIT-38 tax due (do zapłaty)</td><td class="num"><strong>1,842.00</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="grid-2">
+            <div class="card stack-sm">
+              <div class="between"><h3 class="card__title">PIT/ZG · Foreign Source Income</h3><span class="badge badge--info">2 countries</span></div>
+              <p class="muted" style="margin:0; font-size:.84rem;">Foreign dividends and disposals grouped by ISO <code>sourceCountry</code>.</p>
+              <div class="card--compact card--subtle between"><span><strong>US</strong> — United States (MSFT dividends)</span><strong class="money">PLN 610.00</strong></div>
+              <div class="card--compact card--subtle between"><span><strong>IE</strong> — Ireland (UCITS ETF)</span><strong class="money">PLN 0.00</strong></div>
+              <div class="cluster"><button class="btn btn--secondary btn--sm" type="button">Download PIT/ZG CSV</button></div>
+            </div>
+
+            <div class="card stack-sm">
+              <div class="between"><h3 class="card__title">Crypto PIT (Section E)</h3><span class="badge badge--violet">Separate pool</span></div>
+              <p class="muted" style="margin:0; font-size:.84rem;">Crypto proceeds &amp; costs are reported separately from stock PIT-38 (cannot offset stock losses).</p>
+              <div class="grid-2" style="gap:10px;">
+                <div class="card--compact card--subtle"><div class="muted" style="font-size:.76rem;">Crypto Proceeds</div><strong class="money">PLN 4,200.00</strong></div>
+                <div class="card--compact card--subtle"><div class="muted" style="font-size:.76rem;">Crypto Costs</div><strong class="money">PLN 6,500.00</strong></div>
+              </div>
+              <div class="between"><span class="muted" style="font-size:.8rem;">Unused cost carried forward to 2027: <strong>PLN 2,300.00</strong></span><button class="btn btn--secondary btn--sm" type="button">CSV</button></div>
+            </div>
+
+            <div class="card stack-sm">
+              <div class="between"><h3 class="card__title">Rental Income Helper</h3><span class="badge">Ryczałt 8.5%</span></div>
+              <p class="muted" style="margin:0; font-size:.84rem;">Tracks <code>REAL_ESTATE</code> account inflows against the PLN 100,000 ryczałt threshold.</p>
+              <div class="card--compact card--subtle between"><span>2026 Gross Rental Revenue</span><strong class="money">PLN 0.00</strong></div>
+            </div>
+
+            <div class="card stack-sm">
+              <div class="between"><h3 class="card__title">IKE / IKZE Wrappers</h3><span class="badge badge--positive">Tax-exempt</span></div>
+              <p class="muted" style="margin:0; font-size:.84rem;">Contributions &amp; events logged on tax-advantaged retirement wrappers.</p>
+              <div class="bar-row">
+                <div class="bar-row__meta"><span>2026 IKE Contribution Limit</span><strong class="money">19,300 / 26,019 PLN (74%)</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:74%; background: var(--positive);"></div></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="banner banner--info">
+            <span><strong>Derivatives &amp; CFD notice:</strong> Options, futures, and CFDs are not modeled in FIFO stock lots; reconcile any broker PIT-8C derivatives box manually before submitting Twój e-PIT.</span>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

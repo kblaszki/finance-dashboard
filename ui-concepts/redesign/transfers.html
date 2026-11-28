@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Internal Transfers — Finance Dashboard</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="dashboard.html">
+          <span class="brand__mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg></span>
+          <span>Finance<span class="brand__sub">Personal Wealth</span></span>
+        </a>
+        <div class="sidebar__section-label">Workspace</div>
+        <nav class="sidebar__nav">
+          <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+          <a class="nav-item" href="cashflow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg><span>Cashflow</span></a>
+          <a class="nav-item" href="accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M16 12h5"/></svg><span>Wealth</span><span class="nav-item__pill">7</span></a>
+          <a class="nav-item" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></svg><span>Organize</span></a>
+          <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>Settings</span></a>
+        </nav>
+        <div class="sidebar__quick">
+          <div class="sidebar__section-label" style="margin-top:0;">Shortcuts</div>
+          <nav class="sidebar__nav">
+            <a class="nav-item is-active" aria-current="page" href="transfers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Internal Transfers</span></a>
+            <a class="nav-item" href="shared-pools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Shared Pools</span><span class="nav-item__pill">2</span></a>
+          </nav>
+        </div>
+        <div class="sidebar__footer">
+          <div class="user-chip"><span class="user-chip__avatar">KB</span><div><div class="user-chip__name">Kasia B.</div><div class="user-chip__meta">demo@finance.local</div></div></div>
+          <div class="sidebar__meta-links"><a href="index.html">All 18 screens</a><a class="muted" href="landing.html">Sign out</a></div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <h1 class="topbar__title">Internal Transfers</h1>
+          </div>
+          <div class="topbar__right">
+            <div class="currency-switch"><button type="button" class="is-active" data-currency-btn="PLN">PLN</button><button type="button" data-currency-btn="EUR">EUR</button><button type="button" data-currency-btn="USD">USD</button></div>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="page-header">
+            <div>
+              <p class="page-header__eyebrow">Liquidity</p>
+              <h1>Internal Cash Transfers</h1>
+              <p class="page-header__sub">Move money between your own accounts with linked out/in legs. Cross-currency transfers preserve exact source and destination amounts.</p>
+            </div>
+            <div class="page-header__actions">
+              <button class="btn btn--secondary" type="button" data-toggle-target="transfer-csv-panel">Upload CSV</button>
+              <button class="btn btn--secondary" type="button">Download CSV</button>
+            </div>
+          </div>
+
+          <section id="transfer-csv-panel" class="card stack" hidden>
+            <div class="between">
+              <div>
+                <h3 class="card__title">Mapped CSV Transfer Import</h3>
+                <p class="card__subtitle">Preview validates account names, FX pairs, and optional TRANSFER categories before commit.</p>
+              </div>
+              <button class="btn btn--ghost btn--sm" type="button" data-toggle-target="transfer-csv-panel">Close</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>CSV File</label><input class="input" type="file"></div>
+              <div class="field"><label>Account match mode</label><select class="select"><option>Match by exact account name</option><option>Manual column map</option></select></div>
+              <button class="btn btn--primary" type="button">Preview rows</button>
+            </div>
+          </section>
+
+          <section class="toolbar">
+            <div class="toolbar__group">
+              <div class="pager"><button type="button">‹</button><span>November 2026</span><button type="button">›</button></div>
+              <button class="pill" type="button">All time</button>
+            </div>
+            <div class="toolbar__group">
+              <input class="input" style="width: 220px;" type="search" placeholder="Search description or account…">
+              <select class="select" style="width: 170px;"><option>All accounts</option><option>mBank Checking</option><option>XTB Brokerage</option><option>Revolut EUR</option></select>
+            </div>
+          </section>
+
+          <section class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>From account</th>
+                  <th>To account</th>
+                  <th class="num">Outflow</th>
+                  <th class="num">Inflow</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="num">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-create">
+                  <td><input class="input" type="date" value="2026-11-28" style="min-width:130px;"></td>
+                  <td><select class="select"><option>mBank Checking (PLN)</option><option>Revolut EUR (EUR)</option><option>XTB Brokerage (PLN)</option></select></td>
+                  <td><select class="select"><option>XTB Brokerage (PLN)</option><option>Revolut EUR (EUR)</option><option>PKO Bonds (PLN)</option></select></td>
+                  <td><input class="input num" type="text" placeholder="0.00" style="width:110px;"></td>
+                  <td><input class="input num" type="text" placeholder="Auto / FX" style="width:110px;"></td>
+                  <td><select class="select"><option>Investing funding</option><option>FX exchange</option><option>Card repayment</option></select></td>
+                  <td><input class="input" type="text" placeholder="Optional note…"></td>
+                  <td class="num"><button class="btn btn--primary btn--sm" type="button">Add</button></td>
+                </tr>
+                <tr>
+                  <td class="num muted">2026-11-26</td>
+                  <td><a href="account-detail.html">mBank Checking</a></td>
+                  <td><a href="account-detail.html">XTB Brokerage</a></td>
+                  <td class="num text-negative">−4,000.00 PLN</td>
+                  <td class="num text-positive">+4,000.00 PLN</td>
+                  <td><span class="badge badge--accent">Investing funding</span></td>
+                  <td><span class="cell-editable" title="Double-click to edit">Monthly ETF top-up</span></td>
+                  <td class="num"><button class="btn btn--ghost btn--sm" type="button">Delete</button></td>
+                </tr>
+                <tr>
+                  <td class="num muted">2026-11-18</td>
+                  <td><a href="account-detail.html">mBank Checking</a></td>
+                  <td><a href="account-detail.html">Revolut EUR</a></td>
+                  <td class="num text-negative">−2,145.00 PLN</td>
+                  <td class="num text-positive">+500.00 EUR</td>
+                  <td><span class="badge badge--info">FX exchange</span></td>
+                  <td><span class="cell-editable">Italy trip currency · 4.29</span></td>
+                  <td class="num"><button class="btn btn--ghost btn--sm" type="button">Delete</button></td>
+                </tr>
+                <tr>
+                  <td class="num muted">2026-11-10</td>
+                  <td><a href="account-detail.html">mBank Checking</a></td>
+                  <td><a href="account-detail.html">Credit Card</a></td>
+                  <td class="num text-negative">−1,850.00 PLN</td>
+                  <td class="num text-positive">+1,850.00 PLN</td>
+                  <td><span class="badge">Card repayment</span></td>
+                  <td><span class="cell-editable">Auto-pay October statement</span></td>
+                  <td class="num"><button class="btn btn--ghost btn--sm" type="button">Delete</button></td>
+                </tr>
+                <tr>
+                  <td class="num muted">2026-11-04</td>
+                  <td><a href="account-detail.html">mBank Checking</a></td>
+                  <td><a href="account-detail.html">PKO Bonds (EDO)</a></td>
+                  <td class="num text-negative">−3,000.00 PLN</td>
+                  <td class="num text-positive">+3,000.00 PLN</td>
+                  <td><span class="badge badge--violet">Savings</span></td>
+                  <td><span class="cell-editable">EDO1136 bond purchase</span></td>
+                  <td class="num"><button class="btn btn--ghost btn--sm" type="button">Delete</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+          <p class="muted" style="font-size:.82rem; margin:0;">Tip: Double-click Date, Outflow, Inflow (cross-currency), Category, or Description on any row to edit inline. Press Enter to save or Escape to cancel.</p>
+        </main>
+      </div>
+    </div>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

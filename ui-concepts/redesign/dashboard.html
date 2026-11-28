@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard — Finance Dashboard</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/pages.css">
+  </head>
+  <body>
+    <div class="sidebar-backdrop" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="dashboard.html">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15V9"/><path d="M12 15V5"/><path d="M17 15v-3"/></svg>
+          </span>
+          <span>Finance<span class="brand__sub">Personal Wealth</span></span>
+        </a>
+
+        <div class="sidebar__section-label">Workspace</div>
+        <nav class="sidebar__nav">
+          <a class="nav-item is-active" aria-current="page" href="dashboard.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="cashflow.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
+            <span>Cashflow</span>
+          </a>
+          <a class="nav-item" href="accounts.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="M16 12h5"/></svg>
+            <span>Wealth</span>
+            <span class="nav-item__pill">7</span>
+          </a>
+          <a class="nav-item" href="categories.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h14"/></svg>
+            <span>Organize</span>
+          </a>
+          <a class="nav-item" href="settings.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar__quick">
+          <div class="sidebar__section-label" style="margin-top:0;">Shortcuts</div>
+          <nav class="sidebar__nav">
+            <a class="nav-item" href="transfers.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span>Internal Transfers</span>
+            </a>
+            <a class="nav-item" href="shared-pools.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Shared Pools</span>
+              <span class="nav-item__pill">2</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar__footer">
+          <div class="user-chip">
+            <span class="user-chip__avatar">KB</span>
+            <div>
+              <div class="user-chip__name">Kasia B.</div>
+              <div class="user-chip__meta">demo@finance.local</div>
+            </div>
+          </div>
+          <div class="sidebar__meta-links">
+            <a href="index.html">All 18 screens</a>
+            <a class="muted" href="landing.html">Sign out</a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-label="Open menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <h1 class="topbar__title">Dashboard</h1>
+          </div>
+          <div class="topbar__right">
+            <div class="currency-switch" role="group" aria-label="Reporting currency">
+              <button type="button" class="is-active" data-currency-btn="PLN">PLN</button>
+              <button type="button" data-currency-btn="EUR">EUR</button>
+              <button type="button" data-currency-btn="USD">USD</button>
+            </div>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+            <a class="btn btn--primary btn--sm" href="account-detail.html">+ Record entry</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <section class="card card--hero">
+            <div class="wealth-hero">
+              <div>
+                <div class="cluster" style="margin-bottom: 10px;">
+                  <span class="badge badge--hero">Net Worth · PLN</span>
+                  <span class="badge badge--hero">NBP mid: EUR 4.281 · USD 3.964</span>
+                </div>
+                <div class="wealth-hero__value">PLN 482,910.40</div>
+                <div class="cluster">
+                  <span class="badge badge--positive">+PLN 29,140.20 (+6.4%)</span>
+                  <span style="font-size: .82rem; color: var(--ink-inverse-muted);">vs 12 months ago · as of 28 Nov 2026</span>
+                </div>
+                <div class="wealth-buckets">
+                  <a class="wealth-bucket" href="accounts.html"><span><i class="dot" style="background:var(--chart-1)"></i>Cash &amp; Savings</span><strong>118,420.00</strong></a>
+                  <a class="wealth-bucket" href="account-detail.html"><span><i class="dot" style="background:var(--chart-2)"></i>Brokerage &amp; IKE</span><strong>189,340.40</strong></a>
+                  <a class="wealth-bucket" href="account-detail.html"><span><i class="dot" style="background:var(--chart-4)"></i>Treasury Bonds</span><strong>112,800.00</strong></a>
+                  <a class="wealth-bucket" href="account-detail.html"><span><i class="dot" style="background:var(--chart-3)"></i>Precious Metals</span><strong>44,950.00</strong></a>
+                  <a class="wealth-bucket" href="accounts.html"><span><i class="dot" style="background:var(--chart-6)"></i>Crypto</span><strong>21,600.00</strong></a>
+                  <a class="wealth-bucket" href="accounts.html"><span><i class="dot" style="background:var(--chart-5)"></i>Liabilities</span><strong>−4,200.00</strong></a>
+                </div>
+              </div>
+
+              <div class="card--compact" style="background: var(--bg-hero-surface); border: 1px solid var(--bg-hero-border); display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="between" style="margin-bottom: 12px;">
+                  <div>
+                    <strong style="font-size:.92rem;">Net worth history</strong>
+                    <div style="font-size:.76rem; color: var(--ink-inverse-muted);">All accounts converted via NBP daily mid</div>
+                  </div>
+                  <div class="pill-bar" data-pill-group>
+                    <button class="pill" type="button" style="background:transparent; color:#cbd5e1; border-color: rgba(255,255,255,.2);">6M</button>
+                    <button class="pill is-active" type="button" style="background:#fff; color:#0f172a; border-color:#fff;">1Y</button>
+                    <button class="pill" type="button" style="background:transparent; color:#cbd5e1; border-color: rgba(255,255,255,.2);">2Y</button>
+                  </div>
+                </div>
+                <svg viewBox="0 0 520 175" preserveAspectRatio="none" style="width:100%; height:175px;">
+                  <defs>
+                    <linearGradient id="nwGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.45"/>
+                      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.02"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="44" x2="520" y2="44" stroke="rgba(255,255,255,.08)"/>
+                  <line x1="0" y1="92" x2="520" y2="92" stroke="rgba(255,255,255,.08)"/>
+                  <line x1="0" y1="140" x2="520" y2="140" stroke="rgba(255,255,255,.08)"/>
+                  <path d="M0 142 C48 135, 86 126, 130 118 C176 110, 212 122, 260 94 C312 64, 355 72, 412 46 C452 28, 488 30, 520 18 L520 175 L0 175 Z" fill="url(#nwGrad)"/>
+                  <path d="M0 142 C48 135, 86 126, 130 118 C176 110, 212 122, 260 94 C312 64, 355 72, 412 46 C452 28, 488 30, 520 18" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="520" cy="18" r="5" fill="#fff"/>
+                </svg>
+                <div class="between" style="font-size:.74rem; color: var(--ink-inverse-muted); margin-top: 6px;">
+                  <span>Dec 25</span><span>Mar 26</span><span>Jun 26</span><span>Sep 26</span><span>Nov 26</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="stack">
+            <div class="between">
+              <div>
+                <h2 style="margin:0; font-size: 1.08rem;">This month · November 2026</h2>
+                <p class="muted" style="margin:2px 0 0; font-size:.83rem;">Cashflow across all accounts normalized to PLN</p>
+              </div>
+              <div class="cluster">
+                <a class="btn btn--secondary btn--sm" href="cashflow.html">Open Cashflow →</a>
+                <a class="btn btn--ghost btn--sm" href="transfers.html">Move cash</a>
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="kpi-card">
+                <div class="kpi-card__label"><span>Income</span><span class="badge badge--positive">+4.2%</span></div>
+                <div class="kpi-card__value">PLN 15,850.00</div>
+                <div class="kpi-card__foot"><span>vs Oct 15,210.00</span><span class="text-positive">+640.00</span></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-card__label"><span>Expenses</span><span class="badge badge--positive">−3.1%</span></div>
+                <div class="kpi-card__value">PLN 10,430.00</div>
+                <div class="kpi-card__foot"><span>vs Oct 10,765.00</span><span class="text-positive">−335.00</span></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-card__label"><span>Net cashflow</span><span class="badge badge--positive">+21.9%</span></div>
+                <div class="kpi-card__value text-positive">+PLN 5,420.00</div>
+                <div class="kpi-card__foot"><span>12m avg +4,890.00</span><span>On track</span></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-card__label"><span>Savings rate</span><span class="badge badge--accent">34.2%</span></div>
+                <div class="kpi-card__value">34.2%</div>
+                <div class="kpi-card__foot"><span>Prior month 29.2%</span><span>+5.0 pp</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid-12">
+            <div class="card span-7">
+              <div class="card__head">
+                <div>
+                  <h3 class="card__title">Top expense categories</h3>
+                  <p class="card__subtitle">November 2026 · PLN accounts</p>
+                </div>
+                <a class="btn btn--ghost btn--sm" href="cashflow.html">Full breakdown</a>
+              </div>
+              <div class="bar-list">
+                <div class="bar-row">
+                  <div class="bar-row__meta"><strong>Housing &amp; Utilities</strong><span class="money">PLN 4,250.00 <span class="muted">(40.7%)</span></span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 82%; background: var(--chart-1);"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-row__meta"><strong>Food &amp; Groceries</strong><span class="money">PLN 2,340.00 <span class="muted">(22.4%)</span></span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 52%; background: var(--chart-2);"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-row__meta"><strong>Transport &amp; Fuel</strong><span class="money">PLN 1,190.00 <span class="muted">(11.4%)</span></span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 30%; background: var(--chart-3);"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-row__meta"><strong>Travel · Italy Trip 2026</strong><span class="money">PLN 1,080.00 <span class="muted">(10.4%)</span></span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 26%; background: var(--chart-6);"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-row__meta"><strong>Health &amp; Subscriptions</strong><span class="money">PLN 890.00 <span class="muted">(8.5%)</span></span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 20%; background: var(--chart-4);"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card span-5">
+              <div class="card__head">
+                <div>
+                  <h3 class="card__title">Asset allocation</h3>
+                  <p class="card__subtitle">Gross assets before liabilities</p>
+                </div>
+                <a class="btn btn--ghost btn--sm" href="accounts.html">All accounts</a>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut-ring">
+                  <div class="donut-ring__hole"><div><div style="font-size:.66rem; color:var(--ink-muted);">GROSS</div>487k</div></div>
+                </div>
+                <div class="stack-sm" style="flex:1; min-width: 170px; font-size:.84rem;">
+                  <div class="between"><span><i class="dot" style="background:var(--chart-2)"></i> Brokerage &amp; IKE</span><strong class="money">38.9%</strong></div>
+                  <div class="between"><span><i class="dot" style="background:var(--chart-1)"></i> Cash &amp; Savings</span><strong class="money">24.3%</strong></div>
+                  <div class="between"><span><i class="dot" style="background:var(--chart-4)"></i> Treasury Bonds</span><strong class="money">23.2%</strong></div>
+                  <div class="between"><span><i class="dot" style="background:var(--chart-3)"></i> Precious Metals</span><strong class="money">9.2%</strong></div>
+                  <div class="between"><span><i class="dot" style="background:var(--chart-6)"></i> Crypto</span><strong class="money">4.4%</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid-12">
+            <div class="card span-8">
+              <div class="card__head">
+                <div>
+                  <h3 class="card__title">Recent cash activity</h3>
+                  <p class="card__subtitle">Latest posted ledger entries across accounts</p>
+                </div>
+                <span class="badge badge--warning">2 uncategorized</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Description</th>
+                      <th>Account</th>
+                      <th>Category / Tag</th>
+                      <th class="num">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="num muted">2026-11-27</td>
+                      <td><strong>Lidl Warszawa Mokotów</strong></td>
+                      <td><a href="account-detail.html">mBank Checking</a></td>
+                      <td><span class="badge">Groceries</span></td>
+                      <td class="num text-negative">−284.40 PLN</td>
+                    </tr>
+                    <tr>
+                      <td class="num muted">2026-11-25</td>
+                      <td><strong>Employer Salary · Nov</strong></td>
+                      <td><a href="account-detail.html">mBank Checking</a></td>
+                      <td><span class="badge badge--positive">Salary</span></td>
+                      <td class="num text-positive">+14,200.00 PLN</td>
+                    </tr>
+                    <tr>
+                      <td class="num muted">2026-11-22</td>
+                      <td><strong>Rent · Mokotów Flat</strong></td>
+                      <td><a href="account-detail.html">mBank Checking</a></td>
+                      <td><span class="badge badge--accent">Housing / Rent</span></td>
+                      <td class="num text-negative">−3,600.00 PLN</td>
+                    </tr>
+                    <tr>
+                      <td class="num muted">2026-11-19</td>
+                      <td><strong>Booking.com · Bologna</strong></td>
+                      <td><a href="account-detail.html">Revolut EUR</a></td>
+                      <td><span class="badge badge--info">#Italy trip 2026</span></td>
+                      <td class="num text-negative">−252.00 EUR</td>
+                    </tr>
+                    <tr>
+                      <td class="num muted">2026-11-18</td>
+                      <td><strong>Card purchase · Empik</strong></td>
+                      <td><a href="account-detail.html">Credit Card</a></td>
+                      <td><span class="badge badge--warning">Uncategorized</span></td>
+                      <td class="num text-negative">−119.90 PLN</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="stack span-4">
+              <div class="card stack-sm">
+                <div class="between">
+                  <h3 class="card__title">Shared cost pools</h3>
+                  <a class="btn btn--ghost btn--sm" href="shared-pools.html">View all</a>
+                </div>
+                <a class="card--compact card--subtle between" href="shared-pool-detail.html" style="color:inherit; border:1px solid var(--border-subtle);">
+                  <div><strong>Mokotów Flat</strong><div class="muted" style="font-size:.76rem;">Equal · Housing rule</div></div>
+                  <span class="badge badge--positive">+1,300 PLN</span>
+                </a>
+                <a class="card--compact card--subtle between" href="shared-pool-detail.html" style="color:inherit; border:1px solid var(--border-subtle);">
+                  <div><strong>Italy Trip 2026</strong><div class="muted" style="font-size:.76rem;">60/40 · #Italy trip 2026</div></div>
+                  <span class="badge badge--positive">+4,800 PLN</span>
+                </a>
+              </div>
+
+              <div class="card stack-sm">
+                <div class="between">
+                  <h3 class="card__title">2026 Tax pulse</h3>
+                  <a class="btn btn--ghost btn--sm" href="tax-overview.html">Tax Hub</a>
+                </div>
+                <p class="muted" style="margin:0; font-size:.84rem;">4 FIFO closes recorded in 2026. PIT-38 snapshot not yet frozen.</p>
+                <div class="between" style="padding-top:6px;">
+                  <span class="muted" style="font-size:.82rem;">Estimated PIT-38</span>
+                  <strong class="money">PLN 1,842.00</strong>
+                </div>
+                <a class="btn btn--secondary btn--sm btn--block" href="tax-calendar.html">Open filing checklist (3/6)</a>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script src="scripts/prototype.js"></script>
+  </body>
+</html>

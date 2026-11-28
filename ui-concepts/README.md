@@ -6,6 +6,7 @@ Static HTML/CSS concept demos for information-architecture discussion. They do n
 
 | Topic | Status | Focus |
 |---|---|---|
+| [**Complete Redesign (Cobalt & Alabaster)**](redesign/) | **Available · 18 linked screens + tokens** | Unified modern visual skeleton for every shipped subpage (including Markets, Tax Hub, Bonds/Metals, Shared Cost Pools) with Light & Dark mode |
 | [Dashboard](dashboard/) | Available · 26 concepts | Home overview, priorities and visual-system studies |
 | [Landing](landing/) | Available · 5 concepts | Guest value proposition and product entry |
 | [Login](login/) | Available · 5 concepts | Returning-user authentication |
