@@ -12,4 +12,3 @@ alwaysApply: false
 - REST endpoints under `/api/...`; JSON responses; appropriate HTTP status codes on errors.
 - Secrets only in `.env` (do not commit); `dotenv` loads configuration at startup.
 - Endpoint catalog: [docs/reference/api.md](mdc:docs/reference/api.md) — add one table row when adding routes.
-- Tests: [docs/reference/testing.md](mdc:docs/reference/testing.md); how-to: [docs/how-to/run-tests-and-coverage.md](mdc:docs/how-to/run-tests-and-coverage.md).

@@ -129,7 +129,6 @@ Step progress:
 - [ ] Fix failures
 - [ ] Commit (if commits enabled)
 - [ ] Update matrix status
-- [ ] Architecture review (if trigger fired)
 ```
 
 ### Per-step implementation
@@ -140,33 +139,11 @@ Step progress:
 - New page: `App.tsx` → component → `docs/reference/frontend.md`.
 - Financial rules: when money/FX/valuation modules exist, centralize them in domain modules — not in route handlers.
 
-### Tests (required for logic changes)
+### Tests and verification
 
-| Change | Add |
-|--------|-----|
-| Domain module | `backend/src/<name>.test.ts` |
-| Route/workflow | Matching `backend/test/*.http.test.ts` and/or integration tests |
-| New API client module | `frontend/src/api/apiModules.test.ts` |
-| New JSON response shape | `apiContracts.test.ts` + fixtures |
+Follow [verification.mdc](../../../.cursor/rules/verification.mdc) from the repo root (`npm test`; `npm run test:coverage` when counted logic changed). Where to add tests: [docs/reference/testing.md](../../../docs/reference/testing.md).
 
-Prioritize money, balances, auth/tenancy, and write flows. See [docs/reference/testing.md](../../../docs/reference/testing.md).
-
-### Verification (run from repo root)
-
-| When | Command | Pass |
-|------|---------|------|
-| Every step | `npm test` | exit 0 (includes frontend lint) |
-| Logic in `backend/src/`, routes, `frontend/src/api/` | `npm run test:coverage` | thresholds in docs/reference/testing.md |
-| UI-only step (no counted paths) | `npm run test:coverage` | at least every 2–3 steps |
-
-**Never** claim green without command output. Fix failures before the next step or commit.
-
-Report after verification:
-
-```text
-npm test: pass|fail
-npm run test:coverage: pass|fail|skipped (reason)
-```
+Prioritize money, balances, auth/tenancy, and write flows. Fix failures before the next step or commit. Report `npm test` and `npm run test:coverage` as pass, fail, or skipped (reason).
 
 ### Commits
 
@@ -179,23 +156,6 @@ When commits are enabled, follow [commit-format.md](commit-format.md):
 
 Commit fix-ups for test/lint/coverage failures in separate commits or before the first commit of a failed step.
 
-### Architecture review cadence
-
-Read [.cursor/skills/fullstack-architecture-review/SKILL.md](../fullstack-architecture-review/SKILL.md) and apply its rubric:
-
-| Trigger | Action |
-|---------|--------|
-| After schema change or >3 new endpoints | Mini-review (steps 1–5 of review skill) |
-| Every 3–5 commits | Review recent changes for Critical/High issues |
-| Before declaring scope complete | Mandatory final review |
-
-Unlike the review skill's default, **this skill implements** findings that:
-
-- Are Critical or High **and**
-- Block correctness, tenancy, tests, or coverage **or** are explicitly in scope
-
-Address each in a dedicated commit. Medium/Low: fix if trivial; else note in final report.
-
 ---
 
 ## Phase 4: Completion
@@ -205,7 +165,11 @@ Done only when **all** are true:
 - Every matrix row: `done` or `out_of_scope` (with scope citation)
 - Latest `npm test` and `npm run test:coverage`: pass
 - `docs/reference/api.md`, `docs/reference/domain.md`, `docs/reference/frontend.md` match shipped code
-- Final architecture review completed; Critical/High in-scope items resolved
+- One architecture review completed (below); Critical/High in-scope items resolved
+
+### Architecture review
+
+Once, before declaring scope complete, read [fullstack-architecture-review](../fullstack-architecture-review/SKILL.md). Implement findings that are Critical or High **and** block correctness, tenancy, tests, or coverage, or are explicitly in scope. One commit per fix. Medium/Low: note in the final report unless the fix is trivial.
 
 ### Final report template
 

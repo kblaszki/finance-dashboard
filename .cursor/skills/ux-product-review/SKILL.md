@@ -47,10 +47,9 @@ If docs disagree with code, **trust the code** and record doc drift.
 ## Hard constraints
 
 - Every number on screen comes from real data via API. No mocked or decorative figures in authenticated pages.
-- Money, FX, valuation and aggregation logic stays in backend domain modules (golden-rule §1). New metrics that need aggregation → new/extended backend endpoint, not client-side math over paged lists.
-- Tenancy: any new query is scoped by authenticated `userId`.
+- Money, FX, valuation, aggregation, and `userId` tenancy: [golden-rule.mdc](../../rules/golden-rule.mdc). New metrics that need aggregation → new or extended backend endpoint, not client-side math over paged lists.
 - Reuse shared UI: `PageHeader`, `KpiCard`, `ChartCard`, `StatusBlock`, `SetupChecklist`, `SortableTh`, `MonthPager`, table recipe from `docs/reference/frontend.md`. Charts stay on Recharts with `--chart-*` colors.
-- Styling follows `css-ui-review` constraints: plain layered CSS, tokens only, breakpoints `40rem / 64rem / 80rem`, container queries for reusable cards.
+- Styling constraints: skill `css-ui-review` (plain layered CSS, tokens, breakpoints `40rem / 64rem / 80rem`).
 - No new dependencies (UI kits, chart libs, state libs) without asking the user first.
 - Do not remove a capability. Relocate, merge or demote it — and say where it went. Removing requires explicit user consent.
 - Changing or removing a route keeps old URLs working (`<Navigate replace />`) and updates nav, deep links (`?fromAccountId=`, `?ledgerType=`) and tests.
@@ -139,7 +138,7 @@ Then **stop and ask for approval** with `AskQuestion` (options: approve all / ap
 
 ### Step 8: Implement chunks
 
-Order, one commit per chunk (golden-rule §5), smaller commits inside a chunk are fine:
+Order, one commit per chunk (smaller commits inside a chunk are fine):
 
 | Chunk | Contents | Backend? |
 |-------|----------|----------|

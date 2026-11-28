@@ -2,7 +2,7 @@
 
 Token-aware index — open [docs/README.md](docs/README.md) for the Diátaxis compass; do not duplicate [README.md](README.md) here.
 
-**Code baseline:** JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CSV import (column map, presets, dedup, description suggest), statistics, NBP FX domain, Markets (curated allowlist + TD catalog add, watchlist, EOD history), brokerage holdings MTM + FIFO asset trades (demo seed includes BUY/SELL history), corporate actions (splits) + brokerage position transfers, Polish retail treasury bond positions on `TREASURY_BONDS` (gross in net worth; capital gains tax estimate on card), precious-metal bullion on `PRECIOUS_METAL` (Yahoo futures MTM; gross in net worth), PIT-38 versioned helper (`/tax/:year/overview` hub, `/tax/:year`, calendar checklist, freeze snapshot, CSV; acquisition-date FX for costs; IKE/IKZE excluded; derivatives notice informational), PIT/ZG lean (INCOME `sourceCountry` by country + CSV), crypto PIT lean (securities-style FIFO) on CRYPTO accounts, rental helper on REAL_ESTATE, IKE/IKZE wrapper events. Product backlog (may say “done” for future intent): [mvp/CHECKLIST.md](mvp/CHECKLIST.md) — do not treat checklist status as shipped code without checking the tree.
+Shipped capabilities: [docs/reference/requirements.md](docs/reference/requirements.md). Product backlog (may say “done” for future intent): [mvp/CHECKLIST.md](mvp/CHECKLIST.md) — do not treat checklist status as shipped code without checking the tree.
 
 ## MVP feature map
 
@@ -10,8 +10,6 @@ Token-aware index — open [docs/README.md](docs/README.md) for the Diátaxis co
 |-----|----------|
 | [mvp/CHECKLIST.md](mvp/CHECKLIST.md) | Product capability checklist (backlog) |
 | [mvp/README.md](mvp/README.md) | Conventions and domains |
-
-Shipped FR map: [docs/reference/requirements.md](docs/reference/requirements.md).
 
 ## Docs (on-demand)
 
@@ -75,23 +73,19 @@ Shipped FR map: [docs/reference/requirements.md](docs/reference/requirements.md)
 | [docs/explanation/holdings-market-architecture.md](docs/explanation/holdings-market-architecture.md) | Holdings / lots / MTM as-built (+ remaining gaps) |
 | [docs/explanation/fullstack-practices.md](docs/explanation/fullstack-practices.md) | Fullstack practices rubric |
 
-## Cursor rules
-
-- Always: `.cursor/rules/golden-rule.mdc`, `project-context.mdc`, `verification.mdc`
-- On file match: `backend.mdc`, `frontend.mdc`, `docs-maintenance.mdc`, `markdown.mdc`
-- Human setup: [README.md](README.md)
-
 ## Skills
+
+Project rules live in `.cursor/rules/`. Human setup: [README.md](README.md).
 
 | Skill | Use when |
 |-------|----------|
-| [.cursor/skills/docs-reader/SKILL.md](.cursor/skills/docs-reader/SKILL.md) | Daily AI doc reading — pick ≤3 files |
+| [.cursor/skills/docs-reader/SKILL.md](.cursor/skills/docs-reader/SKILL.md) | Unfamiliar domain, or “where does this live” — pick ≤3 files |
 | [.cursor/skills/docs-author/SKILL.md](.cursor/skills/docs-author/SKILL.md) | Add a new Diátaxis page |
 | [.cursor/skills/docs-audit/SKILL.md](.cursor/skills/docs-audit/SKILL.md) | Check docs vs code drift |
-| [.cursor/skills/docs-sync-during-work/SKILL.md](.cursor/skills/docs-sync-during-work/SKILL.md) | **Required** — update docs in the same chunk as significant code changes |
+| [.cursor/skills/docs-sync-during-work/SKILL.md](.cursor/skills/docs-sync-during-work/SKILL.md) | Significant API/schema/UI change — procedure; file map is `docs-maintenance.mdc` |
 | [.cursor/skills/fullstack-architecture-review/SKILL.md](.cursor/skills/fullstack-architecture-review/SKILL.md) | Periodic fullstack architecture audit |
-| [.cursor/skills/css-ui-review/SKILL.md](.cursor/skills/css-ui-review/SKILL.md) | Exhaustive CSS/UI review — every component, chart, viewport, theme — then fix + unify styles |
-| [.cursor/skills/ux-product-review/SKILL.md](.cursor/skills/ux-product-review/SKILL.md) | UX / product review — user needs vs pages, IA, section order, charts; asks preferences, then redesigns in chunks |
+| [.cursor/skills/css-ui-review/SKILL.md](.cursor/skills/css-ui-review/SKILL.md) | CSS/UI review — then fix + unify styles in chunks |
+| [.cursor/skills/ux-product-review/SKILL.md](.cursor/skills/ux-product-review/SKILL.md) | UX / product review — asks preferences, then redesigns in chunks |
 | [.cursor/skills/mvp-add-feature/SKILL.md](.cursor/skills/mvp-add-feature/SKILL.md) | Add a capability to `mvp/` + CHECKLIST |
 | [.cursor/skills/mvp-review/SKILL.md](.cursor/skills/mvp-review/SKILL.md) | Audit MVP checklist vs files vs code |
 | [.cursor/skills/mvp-scope-implementer/SKILL.md](.cursor/skills/mvp-scope-implementer/SKILL.md) | Implement from local `plans/<root>/` scope docs |

@@ -38,7 +38,7 @@ If docs disagree with code, **trust the code** and record doc drift as a finding
 - Do not change brand identity (palette, fonts) except to fix contrast failures.
 - TSX changes limited to `className`, wrapper elements needed for layout, ARIA needed for a11y, and moving inline `style={{…}}` to classes / custom properties. No logic changes.
 - Before renaming or removing a class, search tests: `rg -n "<class>" frontend/src -g '*.test.tsx'` and keep them green.
-- LF line endings; minimal, reviewable diffs per chunk.
+- Minimal, reviewable diffs per chunk.
 
 ## Workflow
 
@@ -47,7 +47,7 @@ Copy and track:
 ```text
 CSS review progress:
 - [ ] Step 1: Baseline (tokens, layers, lint, unused-class scan)
-- [ ] Step 2: Full inventory table (every route, component, CSS file)
+- [ ] Step 2: File list of every route, component, and CSS file (notes, not a chat essay)
 - [ ] Step 3: Static audit of every inventory row against checklist.md
 - [ ] Step 4: Visual audit — all viewports x both themes
 - [ ] Step 5: Findings report
@@ -70,23 +70,21 @@ rg -n 'z-index' frontend/src/styles
 
 Record: lint state, candidate dead classes (confirm manually — dynamic class names give false positives), inline styles, every media/container query and its breakpoint, raw `px` values, z-index values.
 
-### Step 2: Inventory (mandatory, exhaustive)
+### Step 2: Inventory (working notes, not a chat essay)
 
-Build one row per **page** (from `App.tsx` routes) and per **component** (`frontend/src/components/**/*.tsx`, excluding tests). List components with:
+List pages and components, then audit from that list. Do not paste the full table into chat before fixing.
 
 ```bash
 rg --files frontend/src/pages frontend/src/components -g '*.tsx' -g '!*.test.tsx'
 ```
 
-For each row collect: classes used (`rg -o 'className=\{?["`][^"`]*' <file>`), CSS file(s) defining them, sections/charts/tables/forms it renders.
+Keep one private note per file: kind (page/section/chart/table/form/control/shell), CSS file, and which viewports/themes you actually checked. Charts to include: `AccountBalanceChart`, `InstrumentHistoryChart`, `CashflowHistoryChart`, `WealthHero`, `AllocationCard`, `BreakdownPanel` (+ `chartColors.ts`, `ChartCard`).
 
-| Item | Kind (page/section/chart/table/form/control/shell) | CSS file(s) | Static | 360 | 768 | 1280 | 1920 | Dark | Notes |
-
-The review is **not complete** until every row has every column filled. Charts: `AccountBalanceChart`, `InstrumentHistoryChart`, `CashflowHistoryChart`, `WealthHero`, `AllocationCard`, `BreakdownPanel` (+ `chartColors.ts`, `ChartCard`).
+Fix from severity (Critical, then High) in chunks. Do not block fixes on a complete essay inventory.
 
 ### Step 3: Static audit
 
-Walk every inventory row through **all 10 sections** of [checklist.md](checklist.md). Note file:line evidence for each problem. Look for the same pattern implemented differently in two places — that is the main source of consistency findings.
+Walk the inventory against [checklist.md](checklist.md). Record file:line evidence for problems. Look for the same pattern implemented differently in two places — that is the main source of consistency findings.
 
 ### Step 4: Visual audit
 
@@ -126,7 +124,7 @@ Use the template in **Report format** below. Every finding maps to a checklist s
 
 ### Steps 6–8: Fix in chunks
 
-Implement in this order; each chunk = one commit (golden-rule §5):
+Implement in this order; one commit per chunk:
 
 | Chunk | Contents |
 |-------|----------|
@@ -167,7 +165,7 @@ Final message: what was fixed per chunk (commit hash + subject), before/after sc
 [3–6 sentences: overall state, worst viewport/theme, biggest consistency gaps, what will be fixed]
 
 ## Inventory coverage
-[Counts: pages N/N, components N/N, charts N/N, viewports x themes verified; link to full inventory table below]
+[Counts only: pages N/N, components N/N, charts N/N, viewports x themes verified. Do not paste the full inventory.]
 
 ## Scorecard
 | Area (checklist.md) | Status (Pass/Partial/Fail) | Notes |
@@ -191,9 +189,6 @@ Final message: what was fixed per chunk (commit hash + subject), before/after sc
 
 ## Structural proposals
 [Each: problem, proposed shared pattern, files touched, why it is more scalable/user-friendly]
-
-## Inventory
-[Full table from Step 2]
 ```
 
 ## Additional resources

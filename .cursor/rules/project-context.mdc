@@ -20,6 +20,6 @@ Behavioral rules (including commit-after-chunk): [golden-rule.mdc](mdc:.cursor/r
 
 ## Conventions
 
-- **LF only** — [line-endings.mdc](mdc:.cursor/rules/line-endings.mdc), `.editorconfig`, `.gitattributes`.
+- **LF only** — `.editorconfig` (`end_of_line = lf`) and `.gitattributes` (`eol=lf`).
 - Minimal diff (golden-rule). New routes in `backend/src/routes/*` (wire in `mountRouters.ts`); API clients in `frontend/src/api/`; UI in `frontend/src/components/` or `pages/`.
 - Schema changes: `cd backend && npx prisma migrate dev --name <description>` — see [README.md](mdc:README.md) for reset notes.

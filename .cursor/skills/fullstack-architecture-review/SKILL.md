@@ -13,97 +13,26 @@ disable-model-invocation: true
 
 Produce a **delegatable remediation plan**, not code changes, unless the user explicitly asks to implement fixes.
 
-## When to use
-
-Run manually when the user wants a periodic health check of the whole project:
-- architecture review
-- fullstack best-practices audit
-- remediation / improvement roadmap
-- "what should we fix now vs later?"
-
-Do **not** auto-invoke for normal feature work.
-
 ## Primary rubric
 
-Use [docs/explanation/fullstack-practices.md](../../../docs/explanation/fullstack-practices.md) as the main standard. Map every finding to one or more of its **13 sections**.
+Use [docs/explanation/fullstack-practices.md](../../../docs/explanation/fullstack-practices.md) as the standard. Map every finding to one of its **13 sections**. If docs disagree with code, **trust the code** and note doc drift.
 
-Treat these as supporting evidence, not substitutes for reading code:
-- [docs/explanation/architecture.md](../../../docs/explanation/architecture.md)
-- [docs/reference/domain.md](../../../docs/reference/domain.md)
-- [docs/reference/api.md](../../../docs/reference/api.md)
-- [docs/reference/frontend.md](../../../docs/reference/frontend.md)
-- [AGENTS.md](../../../AGENTS.md)
-
-If docs disagree with code, **trust the code** and note doc drift as a finding.
+Supporting evidence (do not treat as a substitute for code): [architecture.md](../../../docs/explanation/architecture.md), [domain.md](../../../docs/reference/domain.md), [api.md](../../../docs/reference/api.md), [frontend.md](../../../docs/reference/frontend.md).
 
 ## Review workflow
 
-Copy this checklist and track progress:
+Walk [checklist.md](checklist.md) (sections 1–13 and the hot-spot table). Do not restate that checklist in the report.
 
 ```text
 Review progress:
-- [ ] Step 1: Read rubric + current architecture docs
-- [ ] Step 2: Inspect backend transport, domain modules, auth, data flows
-- [ ] Step 3: Inspect frontend routes, API clients, state, UI/data coupling
-- [ ] Step 4: Inspect tests, CI, repo tooling, docs maintenance
-- [ ] Step 5: Synthesize findings by severity and practice area
-- [ ] Step 6: Write remediation plan (Now / Next / Later)
+- [ ] Step 1: Read fullstack-practices.md, testing.md, architecture.md, app.ts, routes/, App.tsx, api/, ci.yml, package.json files
+- [ ] Step 2: Walk checklist.md against the code
+- [ ] Step 3: Write the remediation plan (Now / Next / Later)
 ```
 
-### Step 1: Establish context
+Run `npm test` or `npm run test:coverage` from the repo root only when a finding depends on current test/CI posture. See [docs/reference/testing.md](../../../docs/reference/testing.md).
 
-Read, at minimum:
-- `docs/explanation/fullstack-practices.md`
-- `docs/reference/testing.md`
-- `docs/explanation/architecture.md`
-- `backend/src/app.ts`
-- `backend/src/routes/`
-- `frontend/src/App.tsx`
-- `frontend/src/api/`
-- `.github/workflows/ci.yml`
-- root `package.json`, `backend/package.json`, `frontend/package.json`
-
-For deeper checklist items, read [checklist.md](checklist.md).
-
-### Step 2: Backend review
-
-Focus on:
-- route boundaries vs domain logic (`backend/src/routes/*`, domain modules under `backend/src/` when present)
-- `routeSupport.ts` / `httpSupport.ts` for HTTP helpers; financial rules in dedicated domain modules when those features exist
-- auth and tenancy (`backend/src/auth.ts`, `userId` scoping for user-owned models)
-- financial correctness and atomicity when ledger/valuation modules exist
-- API contract consistency (serializers, validation, status codes via `httpSupport.ts`)
-- cross-cutting money/FX rules centralized once (when an FX or valuation module exists)
-- scalability risks (N+1 queries, synchronous heavy recompute, global/shared mutable data)
-
-Run targeted tests when useful:
-- `npm test` from repo root
-- `npm run test:coverage` when reviewing test/CI posture (see `docs/reference/testing.md`)
-
-### Step 3: Frontend review
-
-Focus on:
-- centralized API client (`frontend/src/api/client.ts`)
-- handwritten contracts vs backend responses (`frontend/src/api/*.ts`)
-- route/state boundaries (`frontend/src/App.tsx`, `frontend/src/state/`)
-- `useAsyncData` vs ad-hoc `useEffect` fetching; loading/error/empty UX
-- display semantics vs backend contract (especially currency/stats formatting)
-- frontend verification (`client.test.ts`, `apiModules.test.ts`, hook tests; gaps in component/E2E coverage)
-
-Run when useful:
-- `cd frontend && npm run build`
-- `cd frontend && npm run lint` (report failures; do not fix unless asked)
-- `npm run test:coverage` from repo root when assessing coverage gaps (see `docs/reference/testing.md`)
-
-### Step 4: Repo / docs / CI review
-
-Focus on:
-- whether CI matches [docs/reference/testing.md](../../../docs/reference/testing.md) (backend tests, frontend build/test/lint, coverage thresholds)
-- whether docs index matches reality (`AGENTS.md`, `docs/*`, practices doc vs `routes/*`)
-- whether change discipline is clear (where to add routes, clients, docs)
-- monorepo ergonomics (install/build/test from root vs split packages)
-
-### Step 5: Classify findings
+### Classify findings
 
 Use these severities:
 
@@ -121,7 +50,7 @@ Also tag each finding with:
 
 Avoid generic advice. Every finding must point to concrete repo evidence.
 
-### Step 6: Write the remediation plan
+### Remediation plan
 
 Deliver **one complete plan** the user can assign for implementation.
 
@@ -229,15 +158,4 @@ Before finishing, verify:
 - Do not duplicate long content from `docs/*`; link to the relevant doc instead
 - Keep the final plan actionable enough that another agent or developer can execute it without re-auditing the whole repo
 
-## Optional deep dives
-
-If the repo changed significantly since the last review, prioritize:
-1. financial write flows and derived state (including brokerage cash replay)
-2. auth/tenancy boundaries and shared global resources
-3. backend/frontend contract drift and serializers
-4. test/CI gaps (HTTP tenancy, frontend client/hooks, coverage thresholds, lint)
-5. route/module boundary growth in `backend/src/routes/`
-6. `handleRouteError` and validation consistency at HTTP boundaries
-7. market data sync (`marketData*.ts`, external provider, valuation recompute side effects)
-
-For detailed inspection prompts, see [checklist.md](checklist.md).
+Prioritize the hot-spot table in [checklist.md](checklist.md) when the repo changed since the last review.

@@ -30,4 +30,4 @@ Add **one** capability to the committed product map under [`mvp/`](../../../mvp/
 
 ## Commit
 
-If the user wants a commit: one docs commit for the new feature + checklist (e.g. `Add MVP feature FR-xxx to product map.`).
+One docs commit for the new feature + checklist (e.g. `Add MVP feature FR-xxx to product map.`), per golden-rule. Skip when the user said `no commits` or `plan only`, or the session is Ask/Plan mode.
