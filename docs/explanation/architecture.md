@@ -45,6 +45,7 @@ sequenceDiagram
 | Accounts routes | `backend/src/routes/accountsRoutes.ts` | Account CRUD (user-scoped; type allow-list) |
 | Categories routes | `backend/src/routes/categoriesRoutes.ts` | Nested category CRUD + CSV export/import |
 | Tags routes | `backend/src/routes/tagsRoutes.ts` | Flat tag CRUD |
+| Shared pools | `backend/src/routes/sharedPoolsRoutes.ts` | Shared cost pools: category/tag expense rules, off-ledger payments, equal or weighted settlement (`domain/sharedPools.ts`) |
 | Cash tx routes | `backend/src/routes/cashTransactionsRoutes.ts` | Ledger CRUD + CSV export (month list capped at 2000) |
 | Cash import routes | `backend/src/routes/cashImportRoutes.ts` | Thin HTTP; preview/persist in `domain/cashLedgerImportService.ts` |
 | CSV import presets | `backend/src/routes/csvImportPresetsRoutes.ts` | Account-scoped column-map presets |

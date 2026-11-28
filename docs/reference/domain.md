@@ -29,6 +29,8 @@ Hub: [docs/README.md](../README.md).
 | importBatches | ImportBatch[] | Cash CSV import audit rows (`onDelete: Cascade`) |
 | categoryDescriptionRules | CategoryDescriptionRule[] | Import description → category rules (`onDelete: Cascade`) |
 | watchlistItems | WatchlistItem[] | Markets favorites (`onDelete: Cascade`) |
+| sharedPeople | SharedPerson[] | People without an account (`onDelete: Cascade`) |
+| sharedPools | SharedPool[] | Shared cost pools (`onDelete: Cascade`) |
 
 ## Category
 
@@ -284,6 +286,45 @@ User-scoped flat label for cash ledger rows (many tags per `INCOME`/`EXPENSE` tr
 | createdAt | DateTime | Default now |
 
 Indexes: `[userId]`, unique `[userId, nameKey]`. Domain: `backend/src/domain/tags.ts`. Join: `CashTransactionTag`.
+
+## SharedPerson
+
+Name of someone without an account, reused across shared cost pools. Unique per user via `nameKey` (lowercase trim). Delete returns `409` while the person is a pool member or has a contribution. `onDelete: Cascade` from `User`.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User |
+| name | String | Display name (max 80) |
+| nameKey | String | Lowercase trim; unique with `userId` |
+| createdAt | DateTime | Default now |
+| updatedAt | DateTime | `@updatedAt` |
+
+## SharedPool
+
+Settlement for one shared cost (flat, trip). Not a monthly budget. Currency is `PLN`, `EUR`, or `USD`. `shareMode` is `EQUAL` or `WEIGHTS`. `ownerWeight` is the account owner's weight (used when `WEIGHTS`). Optional `startsOn` / `endsOn` are inclusive UTC days. The owner is not a row. Domain: `backend/src/domain/sharedPools.ts`.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| id | Int | PK |
+| userId | Int | FK → User (`onDelete: Cascade`) |
+| name | String | Max 80 |
+| currency | String | `PLN` \| `EUR` \| `USD` |
+| shareMode | String | `EQUAL` (default) or `WEIGHTS` |
+| ownerWeight | Int | Default 1; positive integer |
+| startsOn | DateTime? | Inclusive UTC start; null = open |
+| endsOn | DateTime? | Inclusive UTC end; null = open |
+| notes | String? | Max 500 |
+| createdAt | DateTime | Default now |
+| updatedAt | DateTime | `@updatedAt` |
+
+`SharedPoolMember` is `(poolId, personId)` with `weight` (default 1). Both FKs cascade.
+
+`SharedPoolRule` is `kind` `CATEGORY` or `TAG`, `refId` (the category or tag id), plus the matching nullable FK. Unique `(poolId, kind, refId)`. Category rules must point at an `EXPENSE` category; matching includes descendants. Deleting the category or tag cascades the rule.
+
+`SharedPoolTxOverride` is `(poolId, cashTransactionId)`. `excluded` drops the row. `amountMinor` is an optional partial amount in the transaction currency. Both FKs cascade.
+
+`SharedContribution` is an off-ledger payment: `personId` null means the owner, otherwise a pool member. `amount` is positive minor units in `currency` (`PLN` \| `EUR` \| `USD`). Does not change `Account.cashBalance`. Pool and person FKs cascade.
 
 ## CashTransactionTag
 

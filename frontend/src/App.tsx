@@ -12,6 +12,8 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { AccountsPage } from "./pages/AccountsPage";
 import { AccountDetailPage } from "./pages/AccountDetailPage";
 import { CategoriesPage } from "./pages/CategoriesPage";
+import { SharedPoolDetailPage } from "./pages/SharedPoolDetailPage";
+import { SharedPoolsPage } from "./pages/SharedPoolsPage";
 import { TagsPage } from "./pages/TagsPage";
 import { TransfersPage } from "./pages/TransfersPage";
 import { StatisticsPage } from "./pages/StatisticsPage";
@@ -77,6 +79,8 @@ function App() {
               element={<CategoriesPage />}
             />
             <Route path="/organize/tags" element={<TagsPage />} />
+            <Route path="/organize/shared" element={<SharedPoolsPage />} />
+            <Route path="/organize/shared/:id" element={<SharedPoolDetailPage />} />
           </Route>
           <Route
             path="/categories"

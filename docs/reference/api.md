@@ -112,6 +112,27 @@ User-scoped flat labels (`Tag`). Responses include `id`, `name`, `createdAt`. Na
 
 Unknown / other-user tag → `404`. Duplicate name → `400`.
 
+## Shared cost pools
+
+User-scoped settlement pools (`SharedPool`), separate from monthly budgets. JSON money is major units. Other-user ids → `404`. Manual contributions do not post ledger rows and do not change `cashBalance`. Detail `GET` includes rules, members, matched `EXPENSE` lines, contributions, and `summary` (`settlementReady`, per-person `paid` / `share` / `net`, `settlements`). When any included amount cannot be converted, `settlementReady` is false and those totals are null. See [shared-cost-pools.md](../how-to/shared-cost-pools.md).
+
+| Method | Path | Auth | Notes |
+|--------|------|------|-------|
+| GET | `/api/shared-people` | Bearer | Own people, name ascending |
+| POST | `/api/shared-people` | Bearer | Body `{ name }`. 201. Duplicate name → `400` |
+| PATCH | `/api/shared-people/:id` | Bearer | Body `{ name }` |
+| DELETE | `/api/shared-people/:id` | Bearer | 204. `409` if the person is in a pool or has a contribution |
+| GET | `/api/shared-pools` | Bearer | List with `total`, `yourNet`, `settlementReady` |
+| POST | `/api/shared-pools` | Bearer | Body: `name`, `currency`; optional `shareMode` (`EQUAL`\|`WEIGHTS`), `ownerWeight`, `startsOn`, `endsOn`, `notes`, `members` (`{ personId, weight? }`), `rules` (`{ kind: "CATEGORY", categoryId }` or `{ kind: "TAG", tagId }`). 201 detail |
+| GET | `/api/shared-pools/:id` | Bearer | Detail + summary |
+| PATCH | `/api/shared-pools/:id` | Bearer | Same fields as create; omitted `members` / `rules` are left as-is. Replacing `members` while a removed person still has payments → `409` |
+| DELETE | `/api/shared-pools/:id` | Bearer | 204 |
+| POST | `/api/shared-pools/:id/contributions` | Bearer | Body `{ personId: number\|null, amount, occurredAt, currency?, note? }`. `personId` null is the owner. 201 |
+| PATCH | `/api/shared-pools/:id/contributions/:contributionId` | Bearer | Same body as create |
+| DELETE | `/api/shared-pools/:id/contributions/:contributionId` | Bearer | 204 |
+| PUT | `/api/shared-pools/:id/transactions/:txId` | Bearer | Body `{ excluded?: boolean, amount?: number\|null }`. Transaction must be an owned `EXPENSE` that matches the pool. `amount` is in the account currency and cannot exceed the transaction |
+| DELETE | `/api/shared-pools/:id/transactions/:txId` | Bearer | 204. Removes the override |
+
 ## Category description rules
 
 User-scoped contains-rules for cash CSV import suggestions (`INCOME`/`EXPENSE` only). Pattern is normalized (trim, collapse whitespace, lowercase) and must be non-empty ≤ 120 characters. Category must be owned and match `ledgerType`. Duplicate `(ledgerType, patternKey)` → `400`.

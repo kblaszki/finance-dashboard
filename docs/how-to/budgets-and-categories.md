@@ -15,7 +15,7 @@ related_code:
 
 Hub: [docs/README.md](../README.md).
 
-This page covers the shipped category tree and optional cash tagging. Monthly budgets are still backlog.
+This page covers the shipped category tree and optional cash tagging. Monthly budgets are still backlog. Shared settlements (a flat or a trip, including payments by someone without an account) are [shared cost pools](shared-cost-pools.md), not budgets.
 
 ## Category tree
 

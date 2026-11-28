@@ -13,6 +13,7 @@ export function OrganizeLayout() {
             match: "/organize/categories",
           },
           { to: "/organize/tags", label: "Tags", match: "/organize/tags" },
+          { to: "/organize/shared", label: "Shared", match: "/organize/shared" },
         ]}
       />
       <Outlet />

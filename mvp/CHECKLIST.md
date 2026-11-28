@@ -1,6 +1,6 @@
 # MVP feature checklist
 
-Last review: 2026-11-14 — counts recomputed from master table (**50 done / 24 planned / 1 backlog**). Baseline includes auth, accounts, cash ledger/transfers/CSV import, statistics + FX net worth, Markets/watchlist, brokerage FIFO, treasury bonds, precious metals (FR-032), Polish tax hub. Feature specs under `mvp/features/**` remain the backlog; do not treat `planned` rows as shipped code.
+Last review: 2026-11-28 — counts recomputed from master table (**51 done / 24 planned / 1 backlog**). Baseline includes auth, accounts, cash ledger/transfers/CSV import, statistics + FX net worth, Markets/watchlist, brokerage FIFO, treasury bonds, precious metals (FR-032), shared cost pools (FR-051), Polish tax hub. Feature specs under `mvp/features/**` remain the backlog; do not treat `planned` rows as shipped code.
 
 ## Legend
 
@@ -15,7 +15,7 @@ Last review: 2026-11-14 — counts recomputed from master table (**50 done / 24 
 
 | done | stub | planned | in_progress | backlog | total |
 |------|------|---------|-------------|--------|-------|
-| 50 | 0 | 24 | 0 | 1 | 75 |
+| 51 | 0 | 24 | 0 | 1 | 76 |
 
 ## Master table
 
@@ -41,6 +41,7 @@ Last review: 2026-11-14 — counts recomputed from master table (**50 done / 24 
 | MVP-010 | Manual revalue and account detail | planned | [features/accounts/account-detail-revalue.md](features/accounts/account-detail-revalue.md) | /accounts/:id |
 | FR-011 | Internal cash transfers with FX suggestion | done | [features/cash-transfers/internal-cash-transfers.md](features/cash-transfers/internal-cash-transfers.md) | /transfers |
 | FR-018 | Transaction categories (splits deferred) | done | [features/cash-transfers/transaction-categories-splits.md](features/cash-transfers/transaction-categories-splits.md) | /accounts/:id ledger |
+| FR-051 | Shared cost pools | done | [features/budgets-categories/shared-cost-pools.md](features/budgets-categories/shared-cost-pools.md) | /organize/shared |
 | MVP-011 | Cash ledger transaction types | done | [features/cash-transfers/cash-ledger-types.md](features/cash-transfers/cash-ledger-types.md) | /accounts/:id cash ledger |
 | MVP-013 | Cash ledger CSV export | done | [features/cash-transfers/cash-ledger-csv-export.md](features/cash-transfers/cash-ledger-csv-export.md) | /accounts/:id Download CSV |
 | MVP-014 | Cash ledger CSV import | done | [features/cash-transfers/cash-ledger-csv-import.md](features/cash-transfers/cash-ledger-csv-import.md) | /accounts/:id Upload CSV |
@@ -165,6 +166,7 @@ Last review: 2026-11-14 — counts recomputed from master table (**50 done / 24 
 - **done** [MVP-016 Categories CSV export and merge import](features/budgets-categories/categories-csv-export-import.md)
 - **done** [MVP-017 Transfer category group (TRANSFER ledgerType)](features/budgets-categories/transfer-categories.md)
 - **done** [MVP-018 Cash transaction tags](features/budgets-categories/cash-transaction-tags.md)
+- **done** [FR-051 Shared cost pools](features/budgets-categories/shared-cost-pools.md)
 - **planned** [FR-017 Monthly budgets vs spend](features/budgets-categories/monthly-budgets.md)
 - **planned** [FR-034 Auto-categorization rules](features/budgets-categories/categorization-rules.md)
 

@@ -31,6 +31,8 @@ model User {
   taxWrapperEvents TaxWrapperEvent[]
   corporateActions CorporateAction[]
   positionTransfers PositionTransfer[]
+  sharedPeople SharedPerson[]
+  sharedPools SharedPool[]
 }
 
 model Category {
@@ -49,6 +51,7 @@ model Category {
   cashTransactions CashTransaction[]
   cashTransfers CashTransfer[]
   descriptionRules CategoryDescriptionRule[]
+  sharedPoolRules SharedPoolRule[]
 
   @@unique([userId, nameKey])
   @@index([userId])
@@ -253,6 +256,7 @@ model CashTransaction {
   transfer    CashTransfer? @relation(fields: [transferId], references: [id], onDelete: Cascade)
   assetTrade  AssetTrade? @relation(fields: [assetTradeId], references: [id], onDelete: Cascade)
   cashTransactionTags CashTransactionTag[]
+  sharedPoolTxOverrides SharedPoolTxOverride[]
 
   @@index([accountId, occurredAt])
   @@index([accountId, sourceCountry])
@@ -271,6 +275,7 @@ model Tag {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   cashTransactionTags CashTransactionTag[]
+  sharedPoolRules SharedPoolRule[]
 
   @@unique([userId, nameKey])
   @@index([userId])
@@ -575,6 +580,114 @@ model TaxWrapperEvent {
 
   @@index([userId, occurredAt])
   @@index([accountId])
+}
+
+/// Person without an account, reusable across shared cost pools.
+model SharedPerson {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  name      String
+  /// Lowercase trimmed name for uniqueness per user.
+  nameKey   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  memberships SharedPoolMember[]
+  contributions SharedContribution[]
+
+  @@unique([userId, nameKey])
+  @@index([userId])
+}
+
+/// Shared cost pool (rent, trip). Not a monthly spending limit.
+model SharedPool {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  name        String
+  /// PLN | EUR | USD
+  currency    String
+  /// EQUAL | WEIGHTS
+  shareMode   String    @default("EQUAL")
+  /// Owner share weight. Used when shareMode is WEIGHTS.
+  ownerWeight Int       @default(1)
+  /// Inclusive UTC start day. Null means no start bound.
+  startsOn    DateTime?
+  /// Inclusive UTC end day. Null means no end bound.
+  endsOn      DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  members     SharedPoolMember[]
+  rules       SharedPoolRule[]
+  overrides   SharedPoolTxOverride[]
+  contributions SharedContribution[]
+
+  @@index([userId])
+}
+
+model SharedPoolMember {
+  poolId   Int
+  personId Int
+  weight   Int          @default(1)
+  pool     SharedPool   @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  person   SharedPerson @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, personId])
+  @@index([personId])
+}
+
+/// Auto-include rule: EXPENSE rows in a category subtree or with a tag.
+model SharedPoolRule {
+  id         Int       @id @default(autoincrement())
+  poolId     Int
+  /// CATEGORY | TAG
+  kind       String
+  /// Category id or tag id. Always set; matches kind.
+  refId      Int
+  categoryId Int?
+  tagId      Int?
+  pool       SharedPool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  category   Category?  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  tag        Tag?       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([poolId, kind, refId])
+  @@index([categoryId])
+  @@index([tagId])
+}
+
+/// Exception for one ledger row: exclude it, or count only part of its amount.
+model SharedPoolTxOverride {
+  poolId            Int
+  cashTransactionId Int
+  excluded          Boolean         @default(false)
+  /// Partial amount in the transaction currency, minor units. Null = full amount.
+  amountMinor       Int?
+  pool              SharedPool      @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  cashTransaction   CashTransaction @relation(fields: [cashTransactionId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, cashTransactionId])
+  @@index([cashTransactionId])
+}
+
+/// Off-ledger payment. personId null is the account owner. Does not change cash balances.
+model SharedContribution {
+  id         Int          @id @default(autoincrement())
+  poolId     Int
+  personId   Int?
+  /// Minor units. Always positive. In `currency`.
+  amount     Int
+  /// PLN | EUR | USD
+  currency   String
+  occurredAt DateTime
+  note       String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  pool       SharedPool   @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  person     SharedPerson? @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([poolId, occurredAt])
+  @@index([personId])
 }
 
 /// Global key/value app settings (e.g. marketLiveApi).

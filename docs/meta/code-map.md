@@ -21,6 +21,7 @@ JWT auth, multi-type accounts, category tree + tags, cash ledger + transfers, CS
 | Accounts HTTP routes | `backend/src/routes/accountsRoutes.ts` |
 | Categories HTTP routes | `backend/src/routes/categoriesRoutes.ts` |
 | Tags HTTP routes | `backend/src/routes/tagsRoutes.ts` |
+| Shared cost pools | `backend/src/domain/sharedPools.ts`; routes `sharedPoolsRoutes.ts`; UI `SharedPoolsPage` / `SharedPoolDetailPage`; client `sharedPoolsApi.ts`. How-to: [shared-cost-pools.md](../how-to/shared-cost-pools.md) |
 | Cash transactions routes | `backend/src/routes/cashTransactionsRoutes.ts` (CRUD + CSV export; month list capped) |
 | Cash ledger CSV import routes | `backend/src/routes/cashImportRoutes.ts` (preview/commit ledger + columns; description suggest) |
 | Owned-account helper | `backend/src/domain/ownedAccount.ts` |

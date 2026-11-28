@@ -37,6 +37,7 @@ Shipped capabilities: [docs/reference/requirements.md](docs/reference/requiremen
 | [docs/how-to/run-tests-and-coverage.md](docs/how-to/run-tests-and-coverage.md) | Verify before finishing logic work |
 | [docs/how-to/account-settings.md](docs/how-to/account-settings.md) | Profile, email, password |
 | [docs/how-to/budgets-and-categories.md](docs/how-to/budgets-and-categories.md) | Category tree + cash tags (`/tags`) |
+| [docs/how-to/shared-cost-pools.md](docs/how-to/shared-cost-pools.md) | Shared flats and trips: who paid, who owes |
 | [docs/how-to/internal-transfers.md](docs/how-to/internal-transfers.md) | Move cash between owned accounts |
 | [docs/how-to/import-csv-column-map.md](docs/how-to/import-csv-column-map.md) | Map arbitrary CSV columns + description category suggest on account Upload |
 | [docs/how-to/dashboard-and-statistics.md](docs/how-to/dashboard-and-statistics.md) | Dashboard KPIs, net worth, rolling 12m, statistics period/chart/breakdown |

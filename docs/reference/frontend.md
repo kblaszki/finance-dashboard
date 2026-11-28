@@ -8,6 +8,7 @@ related_code:
   - frontend/src/api/accountsApi.ts
   - frontend/src/api/categoriesApi.ts
   - frontend/src/api/tagsApi.ts
+  - frontend/src/api/sharedPoolsApi.ts
   - frontend/src/api/transactionsApi.ts
   - frontend/src/api/transfersApi.ts
   - frontend/src/api/statisticsApi.ts
@@ -44,8 +45,10 @@ Hub: [docs/README.md](../README.md).
 | `/tax/:year` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxPit38Page` — PIT-38 sells + carryforward CRUD, freeze, CSV; client `taxApi.ts`. Pre-sell estimate on `BrokerageHoldingsPanel` (SELL) |
 | `/tax/calendar` | Protected | Under `WealthLayout` + `TaxLayout`. `TaxCalendarPage` — year picker (`?year=`), filing-window blurb, checklist toggles, stale snapshot banner; client `fetchTaxChecklist` / `fetchTaxOverview` / `setTaxChecklistItem` |
 | `/organize` | Protected | Redirect → `/organize/categories` |
-| `/organize/categories` | Protected | Under `OrganizeLayout` (Categories \| Tags). `CategoriesPage` (Income / Expense / Transfers sections; optional `?ledgerType=INCOME\|EXPENSE\|TRANSFER` scrolls/focuses that section; CSV Download/Upload merge import — preview summary then Confirm; create/row UI in `components/categories/{CategoryCreateRow,CategoryRow}`; sortable Name column; double-click Name/Parent + Enter to PATCH, Escape or blur cancels; delete; section fixes `ledgerType`; **Description rules** via `DescriptionRulesPanel`) |
+| `/organize/categories` | Protected | Under `OrganizeLayout` (Categories \| Tags \| Shared). `CategoriesPage` (Income / Expense / Transfers sections; optional `?ledgerType=INCOME\|EXPENSE\|TRANSFER` scrolls/focuses that section; CSV Download/Upload merge import — preview summary then Confirm; create/row UI in `components/categories/{CategoryCreateRow,CategoryRow}`; sortable Name column; double-click Name/Parent + Enter to PATCH, Escape or blur cancels; delete; section fixes `ledgerType`; **Description rules** via `DescriptionRulesPanel`) |
 | `/organize/tags` | Protected | Under `OrganizeLayout`. `TagsPage` (flat Name + Actions table; sortable Name; inline create; double-click name + Enter to rename; delete with confirm) |
+| `/organize/shared` | Protected | Under `OrganizeLayout`. `SharedPoolsPage` — list pools (total, your balance) and create (name, currency, equal or weights) |
+| `/organize/shared/:id` | Protected | `SharedPoolDetailPage` — rules (expense categories + tags), members and weights, ledger exclude/partial, manual payments, settlement summary |
 | `/categories` | Protected | Redirect → `/organize/categories` |
 | `/tags` | Protected | Redirect → `/organize/tags` |
 | `/transfers` | Protected | Not in top nav (linked from Cashflow / account Transfer out). `TransfersPage` (uses `CurrencyProvider` accounts + `useTransferImport`; editable table in `components/transfers/TransferTable` + `TransferCreateRow`; month / All-time pager + Load more + client filter bar; client column sort on Date/amounts/Description; inline create with optional TRANSFER category; `?fromAccountId=` prefills From then clears via replace; CSV via `TransferImportPanel` — preview always returns `rows` (empty until mappings); double-click edit; amount-to editable only for cross-currency; delete with confirm; refreshes topbar balances) |
@@ -99,6 +102,7 @@ Production Docker serves `frontend/dist` from Express (`STATIC_DIR`); deep links
 | `frontend/src/api/categoriesApi.ts` | list/create/patch/delete + CSV export/preview/import → `/api/categories` (`exportCategoriesCsv`, `previewCategoriesImport`, `importCategoriesCsv`); `CategoryLedgerType` includes `TRANSFER`; `flattenCategoryTree` |
 | `frontend/src/api/categoryDescriptionRulesApi.ts` | CRUD → `/api/category-description-rules` |
 | `frontend/src/api/tagsApi.ts` | list/create/patch/delete → `/api/tags` |
+| `frontend/src/api/sharedPoolsApi.ts` | people + pools CRUD, contributions, ledger overrides → `/api/shared-people`, `/api/shared-pools` |
 | `frontend/src/api/transactionsApi.ts` | list/create/delete/export/import cash txs under `/api/accounts/:id/transactions` (optional `categoryId`, `tagIds`; `transferId` on rows; CSV export via `getBlob`; import preview/commit include `descriptionSuggestions` / `descriptionMappings`, `skippedTransfers` + `skippedDuplicates` / `duplicateCount`; flexible column map + account CSV presets) |
 | `frontend/src/api/transfersApi.ts` | list/create/patch/delete + CSV export/preview/import → `/api/transfers` (`categoryId` on transfer DTOs; `exportTransfersCsv`, `previewTransfersImport`, `importTransfersCsv`) |
 | `frontend/src/api/statisticsApi.ts` | `fetchCategoryBreakdown`, `fetchPeriodSummary`, `fetchTagBreakdown`, `fetchCashflowHistory`, `fetchNetWorth`, `fetchNetWorthHistory`, `fetchCashflowRolling12m`, `fetchRecentActivity` → `/api/statistics/*` (optional `period`; net-worth responses include `asOf` / `ratesUsed`) |

@@ -115,6 +115,22 @@ import {
   deleteTag,
 } from './tagsApi'
 import {
+  fetchSharedPeople,
+  createSharedPerson,
+  updateSharedPerson,
+  deleteSharedPerson,
+  fetchSharedPools,
+  fetchSharedPool,
+  createSharedPool,
+  updateSharedPool,
+  deleteSharedPool,
+  createSharedContribution,
+  updateSharedContribution,
+  deleteSharedContribution,
+  setSharedPoolTransaction,
+  clearSharedPoolTransaction,
+} from './sharedPoolsApi'
+import {
   fetchCategoryDescriptionRules,
   createCategoryDescriptionRule,
   updateCategoryDescriptionRule,
@@ -422,6 +438,69 @@ describe('API modules', () => {
 
     await deleteTag(2)
     expect(apiClient.delete).toHaveBeenCalledWith('/api/tags/2')
+  })
+
+  it('sharedPoolsApi calls correct endpoints', async () => {
+    await fetchSharedPeople()
+    expect(apiClient.get).toHaveBeenCalledWith('/api/shared-people')
+
+    await createSharedPerson({ name: 'Anna' })
+    expect(apiClient.post).toHaveBeenCalledWith('/api/shared-people', { name: 'Anna' })
+
+    await updateSharedPerson(3, { name: 'Ann' })
+    expect(apiClient.patch).toHaveBeenCalledWith('/api/shared-people/3', { name: 'Ann' })
+
+    await deleteSharedPerson(3)
+    expect(apiClient.delete).toHaveBeenCalledWith('/api/shared-people/3')
+
+    await fetchSharedPools()
+    expect(apiClient.get).toHaveBeenCalledWith('/api/shared-pools')
+
+    await fetchSharedPool(4)
+    expect(apiClient.get).toHaveBeenCalledWith('/api/shared-pools/4')
+
+    await createSharedPool({ name: 'Flat', currency: 'PLN' })
+    expect(apiClient.post).toHaveBeenCalledWith('/api/shared-pools', {
+      name: 'Flat',
+      currency: 'PLN',
+    })
+
+    await updateSharedPool(4, { shareMode: 'EQUAL' })
+    expect(apiClient.patch).toHaveBeenCalledWith('/api/shared-pools/4', { shareMode: 'EQUAL' })
+
+    await deleteSharedPool(4)
+    expect(apiClient.delete).toHaveBeenCalledWith('/api/shared-pools/4')
+
+    await createSharedContribution(4, {
+      personId: null,
+      amount: 10,
+      occurredAt: '2026-03-01',
+    })
+    expect(apiClient.post).toHaveBeenCalledWith('/api/shared-pools/4/contributions', {
+      personId: null,
+      amount: 10,
+      occurredAt: '2026-03-01',
+    })
+
+    await updateSharedContribution(4, 8, {
+      personId: 3,
+      amount: 12,
+      occurredAt: '2026-03-02',
+    })
+    expect(apiClient.patch).toHaveBeenCalledWith('/api/shared-pools/4/contributions/8', {
+      personId: 3,
+      amount: 12,
+      occurredAt: '2026-03-02',
+    })
+
+    await deleteSharedContribution(4, 8)
+    expect(apiClient.delete).toHaveBeenCalledWith('/api/shared-pools/4/contributions/8')
+
+    await setSharedPoolTransaction(4, 9, { amount: 5 })
+    expect(apiClient.put).toHaveBeenCalledWith('/api/shared-pools/4/transactions/9', { amount: 5 })
+
+    await clearSharedPoolTransaction(4, 9)
+    expect(apiClient.delete).toHaveBeenCalledWith('/api/shared-pools/4/transactions/9')
   })
 
   it('statisticsApi calls correct endpoints', async () => {

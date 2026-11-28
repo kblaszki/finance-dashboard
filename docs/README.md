@@ -52,6 +52,7 @@ Never load all docs. Prefer reference for facts, how-to for tasks, explanation f
 | [run-tests-and-coverage.md](how-to/run-tests-and-coverage.md) | Verification gate |
 | [account-settings.md](how-to/account-settings.md) | Profile, email, password |
 | [budgets-and-categories.md](how-to/budgets-and-categories.md) | Category tree + tag cash txs |
+| [shared-cost-pools.md](how-to/shared-cost-pools.md) | Split a flat or trip with someone who has no account |
 | [internal-transfers.md](how-to/internal-transfers.md) | Move cash between owned accounts |
 | [import-csv-column-map.md](how-to/import-csv-column-map.md) | Map arbitrary CSV columns + description category suggest on account Upload |
 | [dashboard-and-statistics.md](how-to/dashboard-and-statistics.md) | Home net worth / rolling 12m; period KPIs, chart, category breakdown |

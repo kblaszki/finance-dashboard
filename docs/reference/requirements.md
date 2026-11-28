@@ -11,7 +11,7 @@ related_docs:
 
 Hub: [docs/README.md](../README.md).
 
-**Shipped in code** = auth + multi-type accounts + category tree + tags + cash ledger (optional `categoryId`, CSV export/import) + internal cash transfers + statistics (category breakdown, period KPIs, cashflow history, FX-aware net worth + history, rolling 12m averages) + NBP FX + Markets/watchlist + brokerage holdings/FIFO + treasury bonds + precious-metal bullion MTM + Polish tax hub below. Remaining backlog: [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) and `mvp/features/*`. Checklist: **50 done / 0 in_progress / 24 planned / 1 backlog** (as of 2026-11-14; matches master table in CHECKLIST).
+**Shipped in code** = auth + multi-type accounts + category tree + tags + shared cost pools + cash ledger (optional `categoryId`, CSV export/import) + internal cash transfers + statistics (category breakdown, period KPIs, cashflow history, FX-aware net worth + history, rolling 12m averages) + NBP FX + Markets/watchlist + brokerage holdings/FIFO + treasury bonds + precious-metal bullion MTM + Polish tax hub below. Remaining backlog: [mvp/CHECKLIST.md](../../mvp/CHECKLIST.md) and `mvp/features/*`. Checklist: **51 done / 0 in_progress / 24 planned / 1 backlog** (as of 2026-11-28; matches master table in CHECKLIST).
 
 ## Shipped
 
@@ -35,6 +35,7 @@ Hub: [docs/README.md](../README.md).
 | MVP-025 | Import category suggest from description | `CategoryDescriptionRule`; `domain/categoryDescriptionSuggest.ts`; import `descriptionSuggestions` / `descriptionMappings`; rules CRUD |
 | FR-015 | Category tree CRUD | `Category`; `domain/categories.ts`; `/api/categories`; `/categories`; empty on register (user-defined) |
 | FR-018 | Transaction categories | Optional `CashTransaction.categoryId` on ledger create/list; multi-line splits deferred |
+| FR-051 | Shared cost pools | `SharedPool` + people; category/tag rules on `EXPENSE`; manual off-ledger payments; equal or weighted settlement; [shared-cost-pools.md](../how-to/shared-cost-pools.md) |
 | FR-016 | Category spend breakdown | `GET /api/statistics/category-breakdown`; `/statistics` month Income/Expense lists (UTC, no FX) |
 | FR-003 | Statistics period cashflow summary | `GET /api/statistics/period-summary`; reporting-currency KPIs (all-account NBP FX); `/statistics` + `/dashboard` strip |
 | FR-004 | Cashflow history chart | `GET /api/statistics/cashflow-history`; reporting-currency series (`months` 6\|12\|24); `/statistics` Recharts |

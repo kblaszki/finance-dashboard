@@ -51,6 +51,8 @@ export async function createTestPrisma(): Promise<PrismaClient> {
 }
 
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
+  await prisma.sharedPool.deleteMany();
+  await prisma.sharedPerson.deleteMany();
   await prisma.cashTransaction.deleteMany();
   await prisma.cashTransfer.deleteMany();
   await prisma.lotClose.deleteMany();

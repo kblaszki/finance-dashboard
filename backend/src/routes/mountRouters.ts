@@ -20,6 +20,7 @@ import { createCashImportRouter } from "./cashImportRoutes";
 import { createStatisticsRouter } from "./statisticsRoutes";
 import { createTransfersRouter } from "./transfersRoutes";
 import { createTagsRouter } from "./tagsRoutes";
+import { createSharedPoolsRouter } from "./sharedPoolsRoutes";
 import { createCsvImportPresetsRouter } from "./csvImportPresetsRoutes";
 import { createCategoryDescriptionRulesRouter } from "./categoryDescriptionRulesRoutes";
 import { createMarketsRouter } from "./marketsRoutes";
@@ -69,6 +70,13 @@ export function mountApiRouters(app: Express, prisma: PrismaClient): void {
   );
   app.use(
     createTagsRouter({
+      prisma,
+      requireAuth,
+      uid,
+    }),
+  );
+  app.use(
+    createSharedPoolsRouter({
       prisma,
       requireAuth,
       uid,
