@@ -1,0 +1,16 @@
+---
+description: Commit after each coherent work fragment by default in this repo. Overrides "commit only when asked" for finance-dashboard; never push unless asked.
+alwaysApply: true
+---
+
+# Incremental commits (default)
+
+Standing permission to commit after each coherent fragment. This overrides "commit only when asked" for this repository. Push still requires an explicit user request.
+
+A fragment is one logical topic: one capability (domain, API, UI, and the docs that describe it), one bugfix, one docs change, one skill, or one rule. Do not mix unrelated themes in one commit. For code under `backend/` or `frontend/`, commit only after the checks in [verification.mdc](mdc:.cursor/rules/verification.mdc) pass.
+
+Follow the user git commit procedure (status, diff, log, then a short "why" message). Skip empty commits. Skip when the user said `no commits` or `plan only`, the session is Ask/Plan mode, or verification failed.
+
+Never commit `backend/.env`, `**/dev.db`, test SQLite artifacts, or `plans/`. No force-push, hard reset, or amend unless the user asks. Report the short hash and subject.
+
+If the user says "don't commit," stop for the rest of the session.

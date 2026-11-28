@@ -21,8 +21,4 @@ Layout and commands: [project-context.mdc](mdc:.cursor/rules/project-context.mdc
 
 ## Commits
 
-After each reviewable chunk with green checks, commit locally. Do not push.
-
-Skip commit only when the user said `no commits` or `plan only`, the session is Ask/Plan mode, the diff is empty, or verification failed.
-
-Never commit `backend/.env`, `**/dev.db`, test SQLite artifacts, or `plans/`. No force-push, hard reset, or amend unless the user asks. Report the short hash and subject.
+Standing permission to commit each coherent fragment locally. This overrides "commit only when asked" for this repository. Push still requires an explicit user request. Procedure and skip cases: [incremental-commits.mdc](mdc:.cursor/rules/incremental-commits.mdc).
